@@ -1,5 +1,7 @@
 import { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { cache } from "react";
 
 import { SimilarStudios } from "@/components/directory/SimilarStudios";
 import { StudioPageContent } from "@/components/page-contents/studio/StudioPageContent";
@@ -37,15 +39,17 @@ interface StudioPageProps {
  * The managed lookup is tried first and the directory is the fallback. The two sets never
  * overlap — the backend asserts it — so the order is about cost, not correctness.
  */
-async function resolve(slug: string) {
-  const studio = await getStudio(slug);
+const resolve = cache(async (slug: string) => {
+  // A reload after saving the profile should use the current owner-authored prices and notes.
+  await connection();
+  const studio = await getStudio(slug, { fresh: true });
   if (studio) return { kind: "managed" as const, studio };
 
   const listing = await getDirectoryStudio(slug);
   if (listing) return { kind: "directory" as const, listing };
 
   return null;
-}
+});
 
 /** The breadcrumb as structured data — the same trail `DirectoryBreadcrumb` renders on an
  *  unclaimed listing. The city is a step only when it has a page; a studio in a town below

@@ -76,6 +76,7 @@ export interface StudioFormValues {
   instructor_ids: string[];
   instructors: StudioInstructor[];
   drop_in_price: number | string;
+  pricing_notes?: string;
   currency: string;
   passes: StudioPass[];
   accepts_sport_cards: boolean | null;
@@ -104,6 +105,7 @@ export interface StudioApiResponse {
   image_id?: string | null;
   image_ids?: string[] | null;
   drop_in_price?: number | null;
+  pricing_notes?: string | null;
   currency?: string | null;
   accepts_sport_cards?: boolean | null;
   is_listed?: boolean;
@@ -154,6 +156,7 @@ export interface StudioPayload {
   address?: string | null;
   location_id?: string | null;
   drop_in_price?: number | null;
+  pricing_notes?: string;
   currency?: string | null;
   accepts_sport_cards?: boolean | null;
   is_listed?: boolean;

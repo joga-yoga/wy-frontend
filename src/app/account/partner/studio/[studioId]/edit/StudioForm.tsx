@@ -58,6 +58,7 @@ import { EventPhotosSection } from "../../../components/EventForm/components/Eve
 import { EventHelpBarProvider } from "../../../components/EventForm/contexts/EventHelpBarContext";
 import { OfferPassRow } from "./OfferPassRow";
 import { PassModal } from "./PassModal";
+import { PricingNotesEditor } from "./PricingNotesEditor";
 import { SportCardModal } from "./SportCardModal";
 import { StudioDashboardSidebar } from "./StudioDashboardSidebar";
 import { draftFormValues, type StudioDraftProfile } from "./studioDraftPrefill";
@@ -475,7 +476,14 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
         operationKey.current = sameStudio ? saved.operationKey : crypto.randomUUID();
         restoredDirty.current = sameStudio ? saved.dirtyFields || [] : [];
         touchedFields.current = new Set(restoredDirty.current);
-        reset(sameStudio && saved.values ? saved.values : formValues);
+        reset(
+          sameStudio && saved.values
+            ? {
+                ...saved.values,
+                pricing_notes: saved.values.pricing_notes ?? formValues.pricing_notes,
+              }
+            : formValues,
+        );
         if (params.get("reviewSetup"))
           setReviewInput(readSetup(params.get("reviewSetup")!, ownerId));
         setReadyKey(contextKey);
@@ -593,6 +601,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
       setCurrentIsPublic(response.data.is_listed !== false);
       reset({
         ...values,
+        pricing_notes: response.data.pricing_notes ?? undefined,
         is_public: response.data.is_listed !== false,
         is_listed: response.data.is_listed !== false,
       });
@@ -1307,6 +1316,11 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                       editPass={editingPass}
                     />
                   </div>
+
+                  <PricingNotesEditor
+                    value={values.pricing_notes}
+                    onChange={(notes) => setDirtyValue("pricing_notes", notes)}
+                  />
 
                   {/* Karty sportowe tri-state */}
                   <div>

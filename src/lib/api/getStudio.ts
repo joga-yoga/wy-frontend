@@ -18,18 +18,13 @@ import type { StudioPublic } from "@/types/studio";
  *
  * A sentinel value crosses the boundary intact; an exception does not.
  */
-async function getCachedStudio(slug: string): Promise<StudioPublic | null> {
-  "use cache";
-
-  cacheLife({ stale: 900, revalidate: 900, expire: 3600 });
-  cacheTag("studios", `studio:${slug}`);
-
+async function fetchStudio(slug: string, init?: RequestInit): Promise<StudioPublic | null> {
   const baseUrl = process.env.NEXT_PUBLIC_API_ENDPOINT;
   if (!baseUrl) {
     throw new Error("NEXT_PUBLIC_API_ENDPOINT is not configured");
   }
 
-  const res = await fetch(`${baseUrl}/public/studios/${slug}`);
+  const res = await fetch(`${baseUrl}/public/studios/${slug}`, init);
 
   if (res.status === 404) {
     return null;
@@ -42,9 +37,20 @@ async function getCachedStudio(slug: string): Promise<StudioPublic | null> {
   return res.json();
 }
 
-export async function getStudio(slug: string): Promise<StudioPublic | null> {
+async function getCachedStudio(slug: string): Promise<StudioPublic | null> {
+  "use cache";
+
+  cacheLife({ stale: 900, revalidate: 900, expire: 3600 });
+  cacheTag("studios", `studio:${slug}`);
+  return fetchStudio(slug);
+}
+
+export async function getStudio(
+  slug: string,
+  { fresh = false }: { fresh?: boolean } = {},
+): Promise<StudioPublic | null> {
   try {
-    return await getCachedStudio(slug);
+    return await (fresh ? fetchStudio(slug, { cache: "no-store" }) : getCachedStudio(slug));
   } catch (error) {
     // A genuine failure — unreachable API or a 5xx. Still caught and rethrown so the reason
     // reaches the server log before the error boundary redacts it.

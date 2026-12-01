@@ -26,8 +26,8 @@ import { axiosInstance } from "@/lib/axiosInstance";
 import { cn } from "@/lib/utils";
 import type { StudioPublic } from "@/types/studio";
 
-import { OtherStudioOffers } from "./OtherStudioOffers";
 import { hasPassPricing, PassList } from "./PassList";
+import { PricingNotes } from "./PricingNotes";
 import {
   formatSneakDayHeader,
   formatWarsawDateShort,
@@ -85,7 +85,7 @@ function StudioScheduleSneak({
         href={`/studio/${studioSlug}/grafik`}
         className={cn(
           buttonVariants({ variant: "muted" }),
-          "relative mt-3 h-12 w-full rounded-xl grid grid-cols-[16px_1fr_16px] items-center gap-3 px-4!",
+          "relative mt-3 h-12 w-full rounded-full grid grid-cols-[16px_1fr_16px] items-center gap-3 px-4!",
         )}
       >
         <Calendar className="h-4 w-4 shrink-0" />
@@ -258,7 +258,7 @@ function HeroSection({ studio }: { studio: StudioPublic }) {
 }
 
 function PricingSection({ studio }: { studio: StudioPublic }) {
-  if (!hasPassPricing(studio.passes, studio.drop_in_price) && !studio.other_offers?.length)
+  if (!hasPassPricing(studio.passes, studio.drop_in_price) && !studio.pricing_notes?.trim())
     return null;
 
   return (
@@ -269,7 +269,7 @@ function PricingSection({ studio }: { studio: StudioPublic }) {
         dropInPrice={studio.drop_in_price}
         currency={studio.currency}
       />
-      <OtherStudioOffers offers={studio.other_offers ?? []} currency={studio.currency} />
+      <PricingNotes notes={studio.pricing_notes} />
     </section>
   );
 }

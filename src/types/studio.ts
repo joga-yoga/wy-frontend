@@ -85,6 +85,7 @@ export interface StudioPublic {
   rooms: StudioRoom[];
   passes: StudioPass[];
   other_offers?: DirectoryOffer[];
+  pricing_notes?: string | null;
   sport_card_acceptances: StudioSportCardAcceptance[];
   amenities: StudioAmenity[];
   /** Computed server-side from the classes with future sessions scheduled here —
@@ -229,6 +230,7 @@ export interface DirectoryStudioDetail extends StudioDirectoryItem {
   currency: string | null;
   passes: DirectoryPass[];
   other_offers: DirectoryOffer[];
+  pricing_notes?: string;
   /** The city's URL segment, or `null` when that city has no page — a studio in a town below
    *  the three-published threshold has a city name and nowhere to link it to. */
   city_slug: string | null;

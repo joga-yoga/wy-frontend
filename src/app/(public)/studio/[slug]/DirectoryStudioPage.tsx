@@ -7,7 +7,7 @@ import { ProfileLinks } from "@/components/common/ProfileLinks";
 import { DirectoryBreadcrumb } from "@/components/directory/DirectoryBreadcrumb";
 import { ManageStudioDrawer } from "@/components/directory/ManageStudioDrawer";
 import { PublicHeader } from "@/components/layout/Header";
-import { OtherStudioOffers } from "@/components/page-contents/studio/OtherStudioOffers";
+import { PricingNotes } from "@/components/page-contents/studio/PricingNotes";
 import { PassList } from "@/components/page-contents/studio/PassList";
 import { Button } from "@/components/ui/button";
 import { cityStudiosPath } from "@/lib/directoryPaths";
@@ -198,9 +198,7 @@ export function DirectoryStudioPage({
 function PricingSection({ listing }: { listing: DirectoryStudioDetail }) {
   const dropIn = listing.drop_in_price;
   const passes = listing.passes ?? [];
-  const others = listing.other_offers ?? [];
-
-  if (dropIn == null && passes.length === 0 && others.length === 0) return null;
+  if (dropIn == null && passes.length === 0 && !listing.pricing_notes?.trim()) return null;
 
   return (
     <section id="pricing-section" className="px-4 py-5">
@@ -225,7 +223,7 @@ function PricingSection({ listing }: { listing: DirectoryStudioDetail }) {
         />
       )}
 
-      <OtherStudioOffers offers={others} currency={listing.currency} />
+      <PricingNotes notes={listing.pricing_notes} />
     </section>
   );
 }

@@ -106,6 +106,7 @@ export function buildStudioPayload(values: StudioFormValues): StudioPayload {
     address: cleanString(values.address),
     location_id: values.location_id ?? null,
     drop_in_price: cleanNumber(values.drop_in_price),
+    pricing_notes: values.pricing_notes,
     currency: cleanString(values.currency),
     accepts_sport_cards: values.accepts_sport_cards,
     is_listed: values.is_listed,
@@ -142,6 +143,7 @@ export function formValuesFromStudio(
     instructor_ids: (studio.instructor_links ?? []).map((l) => l.instructor_id),
     instructors: [],
     drop_in_price: studio.drop_in_price ?? "",
+    pricing_notes: studio.pricing_notes ?? undefined,
     currency: studio.currency ?? "PLN",
     passes: (studio.passes ?? []).map((p) => ({
       id: p.id,
