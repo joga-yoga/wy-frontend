@@ -7,8 +7,8 @@ import { ProfileLinks } from "@/components/common/ProfileLinks";
 import { DirectoryBreadcrumb } from "@/components/directory/DirectoryBreadcrumb";
 import { ManageStudioDrawer } from "@/components/directory/ManageStudioDrawer";
 import { PublicHeader } from "@/components/layout/Header";
-import { PricingNotes } from "@/components/page-contents/studio/PricingNotes";
 import { PassList } from "@/components/page-contents/studio/PassList";
+import { PricingNotes } from "@/components/page-contents/studio/PricingNotes";
 import { Button } from "@/components/ui/button";
 import { cityStudiosPath } from "@/lib/directoryPaths";
 import type { DirectoryStudioDetail } from "@/types/studio";
@@ -136,10 +136,18 @@ export function DirectoryStudioPage({
           />
         )}
 
-        {links.length > 0 && (
+        {(links.length > 0 || listing.phone) && (
           <section className="px-4 py-5">
             <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Linki</h2>
             <ProfileLinks links={links} />
+            {listing.phone && (
+              <a
+                href={`tel:${listing.phone.replace(/[^+\d]/g, "")}`}
+                className="mt-2 inline-block text-brand-blue"
+              >
+                {listing.phone}
+              </a>
+            )}
           </section>
         )}
 

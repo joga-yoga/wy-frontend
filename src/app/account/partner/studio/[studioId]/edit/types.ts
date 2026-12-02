@@ -64,6 +64,7 @@ export interface StudioLocation {
 }
 
 export interface StudioFormValues {
+  public_phone?: string;
   name: string;
   slug: string;
   description: string;
@@ -94,6 +95,9 @@ export interface StudioFormValues {
 }
 
 export interface StudioApiResponse {
+  public_phone?: string | null;
+  published_slug?: string | null;
+  is_published?: boolean;
   solo_instructor_id?: string | null;
   migration_pending?: boolean;
   id: string;
@@ -148,6 +152,7 @@ export interface StudioApiResponse {
 }
 
 export interface StudioPayload {
+  public_phone?: string | null;
   name: string;
   slug?: string | null;
   description?: string | null;

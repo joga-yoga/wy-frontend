@@ -44,6 +44,7 @@ async function load(params: StyleHubPageProps["params"]) {
 }
 
 export async function generateMetadata({ params }: StyleHubPageProps): Promise<Metadata> {
+  await connection();
   const { style, payload, copy } = await load(params);
   return buildPageMetadata({
     project: "workshops",

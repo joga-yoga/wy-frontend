@@ -88,10 +88,7 @@ export default async function CityPage({ params }: CityPageProps) {
   // with the body. (`dynamicParams = false` would also work and would keep the shell
   // static, but Next rejects it outright under `cacheComponents`.)
   //
-  // **The cost is smaller than it looks:** the page renders per request, but
-  // `getCityDirectory` is a `"use cache"` function, so the database is not touched per
-  // request — only the HTML assembly is repeated. In exchange, §3 keeps healing itself: a
-  // city crossing the three-published threshold appears on the next import with no deploy.
+  // Resolve the current city after each request so a completed claim cannot leave stale links.
   await connection();
 
   const { miasto } = await params;

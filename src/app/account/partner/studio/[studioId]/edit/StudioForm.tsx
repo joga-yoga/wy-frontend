@@ -176,6 +176,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
     requires_choice?: boolean;
   } | null>(null);
   const [draftCity, setDraftCity] = useState("");
+  const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
   const [publicSource, setPublicSource] = useState<{ slug: string } | null>(null);
   const [enrichment, setEnrichment] = useState<string | null>(null);
   const { toast } = useToast();
@@ -276,6 +277,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
   useEffect(() => {
     if (!isCreateRoute || !setupKey || !ownerId) return;
     setStudioId(null);
+    setPublishedSlug(null);
     setIsLoading(false);
     setLoadError(null);
     setCurrentIsPublic(false);
@@ -345,6 +347,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
           enrichment_state: string | null;
           source_public?: boolean;
           source_slug?: string | null;
+          source_slug_locked?: boolean;
         }>(`/studio-setup/drafts/${draftToken}`);
         if (!active) return;
         sourceIdentity.current = data.identity;
@@ -353,8 +356,10 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
         setEnrichment(data.enrichment_state);
         setPublicSource(data.source_public && data.source_slug ? { slug: data.source_slug } : null);
         const incoming = draftFormValues(data.profile);
-        if (data.source_public && data.source_slug)
+        if ((data.source_public || data.source_slug_locked) && data.source_slug) {
+          setPublishedSlug(data.source_slug);
           setValue("slug", data.source_slug, { shouldDirty: false });
+        }
         const protectedFields = new Set([
           ...touchedFields.current,
           ...restoredDirty.current,
@@ -457,6 +462,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
       .get<StudioApiResponse>(`/studios/${studioId}`)
       .then(async (response) => {
         setMigrationPending(response.data.migration_pending === true);
+        setPublishedSlug(response.data.published_slug ?? null);
         const formValues = formValuesFromStudio(response.data);
         setCurrentIsPublic(formValues.is_public);
         if (formValues.location_id) {
@@ -481,6 +487,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
             ? {
                 ...saved.values,
                 pricing_notes: saved.values.pricing_notes ?? formValues.pricing_notes,
+                slug: response.data.published_slug ?? saved.values.slug,
               }
             : formValues,
         );
@@ -557,6 +564,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
     const values = getValues();
     const payload = buildStudioPayload(values);
     if (intent === "publish") payload.is_listed = true;
+    if (publishedSlug) payload.slug = publishedSlug;
     try {
       let response;
       if (studioId && !identity) {
@@ -598,11 +606,13 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
       removeSetup(setupKey, ownerId);
       touchedFields.current.clear();
       restoredDirty.current = [];
-      setCurrentIsPublic(response.data.is_listed !== false);
+      setPublishedSlug(response.data.published_slug ?? null);
+      setCurrentIsPublic(response.data.is_published !== false && response.data.is_listed !== false);
       reset({
         ...values,
         pricing_notes: response.data.pricing_notes ?? undefined,
-        is_public: response.data.is_listed !== false,
+        slug: response.data.slug ?? values.slug,
+        is_public: response.data.is_published !== false && response.data.is_listed !== false,
         is_listed: response.data.is_listed !== false,
       });
       toast({
@@ -973,12 +983,13 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                       Adres URL studia
                     </label>
                     <p className={fieldDescriptionClass}>
-                      Unikalny identyfikator studia, który jest częścią linku do Twojej strony
-                      publicznej.
+                      {publishedSlug
+                        ? "Adres jest stały od pierwszej publikacji."
+                        : "Wybierz adres przed pierwszą publikacją."}
                     </p>
                     <Input
                       id="slug"
-                      readOnly={pendingPublicClaim}
+                      readOnly={Boolean(publishedSlug)}
                       value={values.slug}
                       onChange={(e: ChangeEvent<HTMLInputElement>) => {
                         slugManuallyEditedRef.current = true;
@@ -999,6 +1010,8 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                       </p>
                       <button
                         type="button"
+                        aria-label="Skopiuj adres URL studia"
+                        disabled={!values.slug}
                         className="ml-auto shrink-0 rounded-md p-1 text-muted-foreground hover:bg-background hover:text-foreground transition-colors"
                         onClick={() => {
                           navigator.clipboard.writeText(`https://joga.yoga/studio/${values.slug}`);
@@ -1026,6 +1039,18 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                       spellCheck={false}
                     />
                     <FieldError message={errors.description?.message} />
+                  </div>
+
+                  <div>
+                    <label className={fieldHeadingClass} htmlFor="public_phone">
+                      Publiczny telefon studia
+                    </label>
+                    <Input
+                      id="public_phone"
+                      type="tel"
+                      {...register("public_phone")}
+                      className={fieldClass()}
+                    />
                   </div>
 
                   {/* Widoczność */}

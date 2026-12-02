@@ -45,6 +45,7 @@ async function load(params: CityStylePageProps["params"]) {
 }
 
 export async function generateMetadata({ params }: CityStylePageProps): Promise<Metadata> {
+  await connection();
   const { miasto, style, payload, copy } = await load(params);
   const title = `${styleInCity(copy.heading, payload.city)} – ${studios(payload.studios.length)} | joga.yoga`;
   return buildPageMetadata({

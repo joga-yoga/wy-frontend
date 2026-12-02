@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 
 import { StudioCard } from "@/components/common/StudioCard";
 import { DetailPageLink } from "@/components/navigation/DetailPageLink";
@@ -39,6 +40,7 @@ function describe(cityCount: number, townCount: number, studioCount: number) {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  await connection();
   const { cities, towns } = await getStudiosIndex();
   return buildPageMetadata({
     project: "workshops",
@@ -76,6 +78,7 @@ function studiosWithPages(
  * inline here is what keeps them internally linked.
  */
 export default async function StudiosIndexPage() {
+  await connection();
   const [{ cities, towns }, hubs] = await Promise.all([getStudiosIndex(), getStyleHubs()]);
   const styleLinks = hubs.flatMap((hub) => {
     const copy = getStyleCopy(hub.slug);

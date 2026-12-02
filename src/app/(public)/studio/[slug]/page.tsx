@@ -48,13 +48,14 @@ const resolve = cache(async (slug: string) => {
   const listing = await getDirectoryStudio(slug);
   if (listing) return { kind: "directory" as const, listing };
 
-  return null;
+  // The transfer may have committed between the managed and directory lookups.
+  const transferred = await getStudio(slug, { fresh: true, retry: true });
+  return transferred ? { kind: "managed" as const, studio: transferred } : null;
 });
 
 /** The breadcrumb as structured data — the same trail `DirectoryBreadcrumb` renders on an
  *  unclaimed listing. The city is a step only when it has a page; a studio in a town below
- *  the threshold has a city name and nowhere to link it. A managed studio's payload does not
- *  know its city page, so its trail is the directory and the studio. */
+ *  the threshold has a city name and nowhere to link it. */
 function studioBreadcrumb(
   slug: string,
   name: string,
@@ -125,7 +126,7 @@ export async function generateMetadata(
   const metadata = buildPageMetadata({
     project: "workshops",
     ...managedMeta(studio),
-    path: `/studio/${slug}`,
+    path: `/studio/${studio.slug ?? slug}`,
     image: imageUrl || undefined,
   });
 
@@ -179,6 +180,7 @@ export default async function StudioPage({ params }: StudioPageProps) {
   }
 
   const { studio } = resolved;
+  const canonicalSlug = studio.slug ?? slug;
   const schedulePreview = await getStudioSchedulePreview(studio.id).catch((error) => {
     console.error("Error fetching studio schedule preview:", error);
     return null;
@@ -193,12 +195,17 @@ export default async function StudioPage({ params }: StudioPageProps) {
         <>
           <JsonLd
             data={buildStudioJsonLd({
-              path: `/studio/${slug}`,
+              path: `/studio/${canonicalSlug}`,
               studio,
               imageUrl: imageUrl || undefined,
             })}
           />
-          <JsonLd data={studioBreadcrumb(slug, studio.name)} />
+          <JsonLd
+            data={studioBreadcrumb(canonicalSlug, studio.name, {
+              name: studio.location?.city ?? null,
+              slug: studio.city_slug ?? null,
+            })}
+          />
         </>
       )}
       {/* No "Studia jogi w pobliżu" here: a claimed studio's page is its owner's own page, and

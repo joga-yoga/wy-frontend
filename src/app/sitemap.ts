@@ -141,7 +141,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // the same one `/studio/[slug]` reads for its `noIndex` and its structured data.
   let studioRoutes: MetadataRoute.Sitemap = [];
   try {
-    const res = await fetch(`${API_URL}/public/studios/slugs`);
+    const res = await fetch(`${API_URL}/public/studios/slugs`, { cache: "no-store" });
     if (res.ok) {
       const slugs: string[] = await res.json();
       studioRoutes = slugs.map((slug) => ({

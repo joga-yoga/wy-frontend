@@ -260,6 +260,7 @@ export function buildStudioJsonLd({
     "@context": "https://schema.org",
     "@type": "HealthAndBeautyBusiness",
     name: studio.name,
+    telephone: studio.public_phone,
     description: stripHtml(studio.description),
     image: imageUrl,
     url: absoluteUrl("workshops", path),

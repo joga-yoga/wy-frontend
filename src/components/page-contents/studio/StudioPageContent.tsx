@@ -23,6 +23,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { amenityIcon } from "@/lib/amenityIcons";
 import { axiosInstance } from "@/lib/axiosInstance";
+import { cityStudiosPath } from "@/lib/directoryPaths";
 import { cn } from "@/lib/utils";
 import type { StudioPublic } from "@/types/studio";
 
@@ -293,12 +294,20 @@ function LinksSection({ studio }: { studio: StudioPublic }) {
   // Guarded here as well as inside `ProfileLinks`, because the heading is this page's and the
   // component cannot suppress it — a "Znajdziesz nas też tutaj" over nothing is worse than no
   // section at all.
-  if (!studio.social_links || studio.social_links.length === 0) return null;
+  if (!studio.public_phone && !studio.social_links?.length) return null;
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-5">
       <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Znajdziesz nas też tutaj</h2>
       <ProfileLinks links={studio.social_links} />
+      {studio.public_phone && (
+        <a
+          href={`tel:${studio.public_phone.replace(/[^+\d]/g, "")}`}
+          className="mt-2 inline-block text-brand-blue"
+        >
+          {studio.public_phone}
+        </a>
+      )}
     </section>
   );
 }
@@ -332,6 +341,14 @@ function LocationSection({ studio }: { studio: StudioPublic }) {
   return (
     <section id="location-section" className="mx-auto max-w-5xl px-4 py-5">
       <PublicLocation location={publicLocation} title={studio.name} />
+      {studio.city_slug && location?.city && (
+        <Link
+          href={cityStudiosPath(studio.city_slug)}
+          className="mt-2 inline-block text-brand-blue"
+        >
+          {location.city}
+        </Link>
+      )}
     </section>
   );
 }

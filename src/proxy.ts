@@ -29,27 +29,32 @@ import { getStyleCopy } from "@/lib/yogaStyleCopy";
  * directory existed. That is a real problem and a separate one.
  */
 
-function cachedList(path: string, toKeys: (body: unknown) => string[]) {
-  return cachedDirectoryList(async () => {
-    const apiUrl = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
-    if (!apiUrl) return null;
-
-    const response = await fetch(`${apiUrl}${path}`, { signal: AbortSignal.timeout(5000) });
-    if (!response.ok) return null;
-    return toKeys(await response.json());
-  });
+async function loadDirectoryList<T>(path: string): Promise<T[] | null> {
+  const apiUrl = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
+  if (!apiUrl) return null;
+  const response = await fetch(`${apiUrl}${path}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  }).catch(() => null);
+  return response?.ok ? response.json().catch(() => null) : null;
 }
 
 const lists = {
-  cities: cachedList("/directory/cities", (body) =>
-    (body as { slug: string }[]).map((city) => city.slug),
-  ),
+  async cities(): Promise<Set<string> | null> {
+    const cities = await loadDirectoryList<{ slug: string }>("/directory/cities");
+    return cities && new Set(cities.map((city) => city.slug));
+  },
   // A gated style with no text in `yogaStyleCopy.ts` is left out: its page refuses to render.
-  stylePages: cachedList("/directory/style-pages", (body) =>
-    (body as { city_slug: string | null; style_slug: string }[])
-      .filter((page) => getStyleCopy(page.style_slug))
-      .map((page) => `${page.city_slug ?? ""}/${page.style_slug}`),
-  ),
+  stylePages: cachedDirectoryList(async () => {
+    const pages = await loadDirectoryList<{ city_slug: string | null; style_slug: string }>(
+      "/directory/style-pages",
+    );
+    return (
+      pages
+        ?.filter((page) => getStyleCopy(page.style_slug))
+        .map((page) => `${page.city_slug ?? ""}/${page.style_slug}`) ?? null
+    );
+  }),
 };
 
 function redirectToCanonicalBlog(
@@ -62,6 +67,34 @@ function redirectToCanonicalBlog(
   if (pathname === "/blog" && normalizeBlogPage(target.searchParams) === "invalid") {
     return blogProblemResponse(404, blogHome);
   }
+  return NextResponse.redirect(target, 308);
+}
+
+async function redirectStudioAlias(request: NextRequest): Promise<NextResponse | null> {
+  const [, root, slug, section, classSlug, extra] = request.nextUrl.pathname.split("/");
+  if (root !== "studio" || !slug || slug === "dodaj" || extra) return null;
+  const classes = section === "zajecia" || section === "classes";
+  const schedule = section === "grafik" || section === "schedule";
+  if ((section && !classes && !schedule) || (classSlug && !classes)) return null;
+  const apiUrl = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
+  if (!apiUrl) return null;
+  const response = await fetch(`${apiUrl}/public/studio-url-aliases/${slug}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  }).catch(() => null);
+  if (!response?.ok) return null;
+  const alias: { slug: string } = await response.json();
+  const canonical = encodeURIComponent(alias.slug);
+  if (classSlug) {
+    const destination = await fetch(
+      `${apiUrl}/public/studios/${canonical}/class-templates/${classSlug}`,
+      { cache: "no-store", signal: AbortSignal.timeout(5000) },
+    ).catch(() => null);
+    if (destination?.status === 404) return new NextResponse(null, { status: 404 });
+    if (!destination?.ok) return null;
+  }
+  const target = request.nextUrl.clone();
+  target.pathname = `/studio/${canonical}${schedule ? "/grafik" : classes ? "/zajecia" : ""}${classSlug ? `/${classSlug}` : ""}`;
   return NextResponse.redirect(target, 308);
 }
 
@@ -86,11 +119,14 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const alias = blogArticleAliasTarget(pathname);
   if (alias) return redirectToCanonicalBlog(request, alias);
 
+  const studioAlias = await redirectStudioAlias(request);
+  if (studioAlias) return studioAlias;
+
   const blogStatus = await blogRouteStatus(pathname);
   if (blogStatus) return blogProblemResponse(blogStatus);
   const waitUntil = (task: Promise<unknown>) => event.waitUntil(task);
   const decision = await decideRoute(pathname, {
-    cities: () => lists.cities(waitUntil),
+    cities: lists.cities,
     stylePages: () => lists.stylePages(waitUntil),
   });
 

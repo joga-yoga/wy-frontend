@@ -70,6 +70,9 @@ export interface StudioPublicLocation {
 }
 
 export interface StudioPublic {
+  public_phone?: string | null;
+  city_slug?: string | null;
+  is_published?: boolean;
   id: string;
   name: string;
   slug?: string | null;

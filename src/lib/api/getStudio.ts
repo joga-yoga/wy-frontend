@@ -47,10 +47,15 @@ async function getCachedStudio(slug: string): Promise<StudioPublic | null> {
 
 export async function getStudio(
   slug: string,
-  { fresh = false }: { fresh?: boolean } = {},
+  { fresh = false, retry = false }: { fresh?: boolean; retry?: boolean } = {},
 ): Promise<StudioPublic | null> {
   try {
-    return await (fresh ? fetchStudio(slug, { cache: "no-store" }) : getCachedStudio(slug));
+    return await (fresh
+      ? fetchStudio(slug, {
+          cache: "no-store",
+          signal: retry ? AbortSignal.timeout(5000) : undefined,
+        })
+      : getCachedStudio(slug));
   } catch (error) {
     // A genuine failure — unreachable API or a 5xx. Still caught and rethrown so the reason
     // reaches the server log before the error boundary redacts it.
