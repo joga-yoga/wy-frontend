@@ -153,7 +153,8 @@ function slugify(text: string): string {
 export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
   const router = useRouter();
   const params = useSearchParams();
-  const draftToken = params.get("draft");
+  const [selectedDraft, setSelectedDraft] = useState<string | null>(null);
+  const draftToken = selectedDraft ?? params.get("draft");
   const importJob = params.get("importJob");
   const importBranch = params.get("importBranch");
   const { user } = useAuth();
@@ -179,8 +180,21 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
   const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
   const [publicSource, setPublicSource] = useState<{ slug: string } | null>(null);
   const [enrichment, setEnrichment] = useState<string | null>(null);
+  const [selectingMatch, setSelectingMatch] = useState(false);
+  const [pricingNotesSupported, setPricingNotesSupported] = useState(false);
   const { toast } = useToast();
   const { refetch: refetchCapabilities } = usePartnerCapabilities();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void axiosInstance
+      .get<{ pricing_notes: boolean }>("/studio-setup/capabilities", {
+        signal: controller.signal,
+      })
+      .then(({ data }) => setPricingNotesSupported(data.pricing_notes === true))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
   const savingRef = useRef(false);
   const [isSavingBusiness, setIsSavingBusiness] = useState(false);
   const isCreateRoute = routeId === "create";
@@ -549,7 +563,18 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
       return;
     }
 
-    if (savingRef.current) return;
+    if (savingRef.current || selectingMatch) return;
+    if (
+      !pricingNotesSupported &&
+      (touchedFields.current.has("pricing_notes") ||
+        restoredDirty.current.includes("pricing_notes"))
+    ) {
+      toast({
+        description: "Edycja uwag do ceny jest chwilowo niedostępna.",
+        variant: "destructive",
+      });
+      return;
+    }
     savingRef.current = true;
     setIsSavingBusiness(true);
     try {
@@ -563,6 +588,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
   async function saveValidatedStudio(intent: SubmitIntent) {
     const values = getValues();
     const payload = buildStudioPayload(values);
+    if (!pricingNotesSupported) delete payload.pricing_notes;
     if (intent === "publish") payload.is_listed = true;
     if (publishedSlug) payload.slug = publishedSlug;
     try {
@@ -585,6 +611,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
               ? draftToken
               : null,
           identity,
+          publish: intent === "publish",
           duplicate_ack: duplicateAck,
           city: values.location?.city || draftCity,
         });
@@ -592,6 +619,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
         setReadyKey(null);
         refetchCapabilities();
         setIdentity(undefined);
+        setSelectedDraft(null);
         operationKey.current = "";
         setStudioId(response.data.id);
         const editorQuery = new URLSearchParams({
@@ -602,6 +630,13 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
         router.replace(
           `/account/partner/studio/${response.data.id}/edit${editorQuery.size ? `?${editorQuery}` : ""}`,
         );
+      }
+      if (payload.pricing_notes !== undefined && response.data.pricing_notes === undefined) {
+        toast({
+          description: "Nie udało się potwierdzić zapisu uwag do ceny.",
+          variant: "destructive",
+        });
+        return;
       }
       removeSetup(setupKey, ownerId);
       touchedFields.current.clear();
@@ -616,7 +651,12 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
         is_listed: response.data.is_listed !== false,
       });
       toast({
-        description: intent === "publish" ? "Studio opublikowane." : "Zmiany zapisane.",
+        description:
+          intent === "publish"
+            ? response.data.is_published && response.data.is_listed
+              ? "Studio opublikowane."
+              : "Studio zapisano jako niepubliczne."
+            : "Zmiany zapisane.",
       });
       router.refresh();
     } catch (error: any) {
@@ -637,6 +677,39 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
         description: (typeof detail === "string" && detail) || "Spróbuj ponownie.",
         variant: "destructive",
       });
+    }
+  }
+
+  async function selectClaimMatch(item: StudioIdentity) {
+    setSelectingMatch(true);
+    try {
+      if (!studioId) {
+        const { data } = await axiosInstance.post<{
+          public_token: string;
+          source_public?: boolean;
+          source_slug?: string | null;
+          source_slug_locked?: boolean;
+        }>("/studio-setup/drafts", item);
+        sourceIdentity.current = item;
+        setPublishedSlug(
+          data.source_public || data.source_slug_locked ? (data.source_slug ?? null) : null,
+        );
+        setPublicSource(data.source_public && data.source_slug ? { slug: data.source_slug } : null);
+        if ((data.source_public || data.source_slug_locked) && data.source_slug) {
+          setValue("slug", data.source_slug, { shouldDirty: false });
+        }
+        setSelectedDraft(data.public_token);
+        const target = new URLSearchParams(params.toString());
+        target.set("setup", setupKey);
+        target.set("draft", data.public_token);
+        router.replace("?" + target.toString());
+      }
+      setIdentity(item);
+      setDuplicateResult(null);
+    } catch {
+      toast({ description: "Nie udało się wczytać profilu studia.", variant: "destructive" });
+    } finally {
+      setSelectingMatch(false);
     }
   }
 
@@ -906,6 +979,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                           <Button
                             type="button"
                             variant="outline"
+                            disabled={selectingMatch}
                             onClick={() => {
                               if (item.action === "edit") {
                                 router.push(
@@ -913,8 +987,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                                 );
                                 return;
                               }
-                              setIdentity({ kind: item.kind, id: item.id });
-                              setDuplicateResult(null);
+                              void selectClaimMatch({ kind: item.kind, id: item.id });
                             }}
                           >
                             To moje studio
@@ -1342,10 +1415,12 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                     />
                   </div>
 
-                  <PricingNotesEditor
-                    value={values.pricing_notes}
-                    onChange={(notes) => setDirtyValue("pricing_notes", notes)}
-                  />
+                  {pricingNotesSupported && (
+                    <PricingNotesEditor
+                      value={values.pricing_notes}
+                      onChange={(notes) => setDirtyValue("pricing_notes", notes)}
+                    />
+                  )}
 
                   {/* Karty sportowe tri-state */}
                   <div>
@@ -1561,7 +1636,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
             !migrationPending && !pendingPublicClaim && (!draftToken || enrichment !== null)
           }
           isPublished={currentIsPublic || pendingPublicClaim}
-          isPublishing={isSubmitting || isSavingBusiness}
+          isPublishing={isSubmitting || isSavingBusiness || selectingMatch}
           onPublishToggle={() => persist("publish")}
           publishButtonLabel="Opublikuj studio"
           publishButtonLabelShort="Opublikuj"
@@ -1573,7 +1648,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
           updateLabel="Zapisz"
           updateLabelShort="Zapisz"
           updateIcon={<Save className="size-4" />}
-          isSaveDisabled={isSubmitting || isSavingBusiness}
+          isSaveDisabled={isSubmitting || isSavingBusiness || selectingMatch}
         />
       </form>
 

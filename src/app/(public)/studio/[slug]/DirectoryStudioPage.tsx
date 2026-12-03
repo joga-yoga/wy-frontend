@@ -11,6 +11,7 @@ import { PassList } from "@/components/page-contents/studio/PassList";
 import { PricingNotes } from "@/components/page-contents/studio/PricingNotes";
 import { Button } from "@/components/ui/button";
 import { cityStudiosPath } from "@/lib/directoryPaths";
+import { studioPricingNotes } from "@/lib/studioPricingNotes";
 import type { DirectoryStudioDetail } from "@/types/studio";
 
 /**
@@ -206,7 +207,8 @@ export function DirectoryStudioPage({
 function PricingSection({ listing }: { listing: DirectoryStudioDetail }) {
   const dropIn = listing.drop_in_price;
   const passes = listing.passes ?? [];
-  if (dropIn == null && passes.length === 0 && !listing.pricing_notes?.trim()) return null;
+  const notes = studioPricingNotes(listing.pricing_notes, listing.other_offers, listing.currency);
+  if (dropIn == null && passes.length === 0 && !notes.trim()) return null;
 
   return (
     <section id="pricing-section" className="px-4 py-5">
@@ -231,7 +233,7 @@ function PricingSection({ listing }: { listing: DirectoryStudioDetail }) {
         />
       )}
 
-      <PricingNotes notes={listing.pricing_notes} />
+      <PricingNotes notes={notes} />
     </section>
   );
 }

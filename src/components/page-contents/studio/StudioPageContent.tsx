@@ -24,6 +24,7 @@ import { useAuth } from "@/context/AuthContext";
 import { amenityIcon } from "@/lib/amenityIcons";
 import { axiosInstance } from "@/lib/axiosInstance";
 import { cityStudiosPath } from "@/lib/directoryPaths";
+import { studioPricingNotes } from "@/lib/studioPricingNotes";
 import { cn } from "@/lib/utils";
 import type { StudioPublic } from "@/types/studio";
 
@@ -259,8 +260,8 @@ function HeroSection({ studio }: { studio: StudioPublic }) {
 }
 
 function PricingSection({ studio }: { studio: StudioPublic }) {
-  if (!hasPassPricing(studio.passes, studio.drop_in_price) && !studio.pricing_notes?.trim())
-    return null;
+  const notes = studioPricingNotes(studio.pricing_notes, studio.other_offers, studio.currency);
+  if (!hasPassPricing(studio.passes, studio.drop_in_price) && !notes.trim()) return null;
 
   return (
     <section id="pricing-section" className="mx-auto max-w-5xl px-4 py-5">
@@ -270,7 +271,7 @@ function PricingSection({ studio }: { studio: StudioPublic }) {
         dropInPrice={studio.drop_in_price}
         currency={studio.currency}
       />
-      <PricingNotes notes={studio.pricing_notes} />
+      <PricingNotes notes={notes} />
     </section>
   );
 }

@@ -40,9 +40,23 @@ async function loadDirectoryList<T>(path: string): Promise<T[] | null> {
 }
 
 const lists = {
-  async cities(): Promise<Set<string> | null> {
+  async cities(slug: string): Promise<{ keys: Set<string>; version?: string } | null> {
+    const apiUrl = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
+    if (!apiUrl) return null;
+    const response = await fetch(`${apiUrl}/directory/city-status/${encodeURIComponent(slug)}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    }).catch(() => null);
+    if (response?.ok) {
+      const city: { exists: boolean; version?: string } | null = await response
+        .json()
+        .catch(() => null);
+      return city ? { keys: new Set(city.exists ? [slug] : []), version: city.version } : null;
+    }
+    if (response?.status !== 404) return null;
+    // The previous backend exposes only the index.
     const cities = await loadDirectoryList<{ slug: string }>("/directory/cities");
-    return cities && new Set(cities.map((city) => city.slug));
+    return cities && { keys: new Set(cities.map((city) => city.slug)) };
   },
   // A gated style with no text in `yogaStyleCopy.ts` is left out: its page refuses to render.
   stylePages: cachedDirectoryList(async () => {
@@ -77,13 +91,17 @@ async function redirectStudioAlias(request: NextRequest): Promise<NextResponse |
   const schedule = section === "grafik" || section === "schedule";
   if ((section && !classes && !schedule) || (classSlug && !classes)) return null;
   const apiUrl = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
-  if (!apiUrl) return null;
+  if (!apiUrl) return new NextResponse(null, { status: 503 });
   const response = await fetch(`${apiUrl}/public/studio-url-aliases/${slug}`, {
     cache: "no-store",
     signal: AbortSignal.timeout(5000),
   }).catch(() => null);
-  if (!response?.ok) return null;
-  const alias: { slug: string } = await response.json();
+  if (response?.status === 404) return null;
+  if (!response?.ok) return new NextResponse(null, { status: 503 });
+  const alias: { slug: string } | null = await response.json().catch(() => null);
+  if (!alias || typeof alias.slug !== "string" || !alias.slug) {
+    return new NextResponse(null, { status: 503 });
+  }
   const canonical = encodeURIComponent(alias.slug);
   if (classSlug) {
     const destination = await fetch(
@@ -91,7 +109,7 @@ async function redirectStudioAlias(request: NextRequest): Promise<NextResponse |
       { cache: "no-store", signal: AbortSignal.timeout(5000) },
     ).catch(() => null);
     if (destination?.status === 404) return new NextResponse(null, { status: 404 });
-    if (!destination?.ok) return null;
+    if (!destination?.ok) return new NextResponse(null, { status: 503 });
   }
   const target = request.nextUrl.clone();
   target.pathname = `/studio/${canonical}${schedule ? "/grafik" : classes ? "/zajecia" : ""}${classSlug ? `/${classSlug}` : ""}`;
@@ -125,8 +143,13 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const blogStatus = await blogRouteStatus(pathname);
   if (blogStatus) return blogProblemResponse(blogStatus);
   const waitUntil = (task: Promise<unknown>) => event.waitUntil(task);
+  let cityVersion: string | undefined;
   const decision = await decideRoute(pathname, {
-    cities: lists.cities,
+    cities: async () => {
+      const city = await lists.cities(pathname.split("/")[1]);
+      cityVersion = city?.version;
+      return city?.keys ?? null;
+    },
     stylePages: () => lists.stylePages(waitUntil),
   });
 
@@ -141,7 +164,10 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     case "rewrite": {
       const url = request.nextUrl.clone();
       url.pathname = decision.to;
-      return NextResponse.rewrite(url);
+      const headers = new Headers(request.headers);
+      headers.delete("x-joga-catalogue-version");
+      if (cityVersion) headers.set("x-joga-catalogue-version", cityVersion);
+      return NextResponse.rewrite(url, { request: { headers } });
     }
     default:
       return NextResponse.next();

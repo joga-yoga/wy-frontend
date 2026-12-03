@@ -13,6 +13,7 @@ const fixture = fixturesFile
       legacy: { id: string; slug: string };
       managed: { id: string; slug: string };
       editor: { id: string; slug: string };
+      manual?: { id: string; slug: string; address: string };
     })
   : undefined;
 const site = "https://joga.yoga";
@@ -47,7 +48,9 @@ for (const kind of ["direct", "draft"] as const) {
           .filter({ visible: true })
           .first(),
       ).toBeVisible();
-      await expect(page.getByText("Dopłata za matę — 5 zł", { exact: true })).toBeVisible();
+      await expect(
+        page.getByText("Dopłata za matę — 5 zł", { exact: true }).filter({ visible: true }).first(),
+      ).toBeVisible();
       await expect(page.getByRole("link", { name: "+48121234567" })).toHaveAttribute(
         "href",
         "tel:+48121234567",
@@ -233,4 +236,39 @@ test("studio editor and API protect the published slug through hide and republis
     data: { slug: published, is_listed: true },
   });
   expect((await republished.json()).published_slug).toBe(published);
+});
+
+test("choosing an existing directory match locks its published slug and retains edits", async ({
+  context,
+  page,
+  request,
+}) => {
+  const { api, token, manual } = fixture!;
+  test.skip(!manual, "Needs a separate published directory fixture for the manual form.");
+  await context.addInitScript((value) => localStorage.setItem("access_token", value), token);
+  await page.goto(`/account/partner/studio/create?step=manual&setup=${crypto.randomUUID()}`);
+  await page.locator("#name").fill("Joga z ręcznym wyborem");
+  await page.locator('input[name="address"]').fill(manual!.address);
+  await page.locator("#description").fill("Opis wpisany przed wybraniem studia.");
+  await page
+    .getByRole("region", { name: "Czy to Twoje studio?" })
+    .getByText(manual!.address)
+    .locator("..")
+    .getByRole("button", { name: "To moje studio", exact: true })
+    .click();
+  await expect(page.locator("#slug")).toHaveValue(manual!.slug);
+  await expect(page.locator("#slug")).toHaveAttribute("readonly", "");
+  await expect(page.locator("#description")).toHaveValue("Opis wpisany przed wybraniem studia.");
+  const save = page.waitForResponse(
+    (response) =>
+      response.url() === `${api}/studio-setup/save` && response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Zapisz", exact: true }).click();
+  expect((await save).status()).toBe(200);
+  const published = await request.get(`${api}/public/studios/${manual!.slug}`);
+  expect(await published.json()).toMatchObject({
+    slug: manual!.slug,
+    is_listed: true,
+    description: "Opis wpisany przed wybraniem studia.",
+  });
 });

@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { headers } from "next/headers";
 import { cache } from "react";
 
 import type {
@@ -47,18 +48,26 @@ export async function getDirectoryCities(): Promise<CityIndexItem[]> {
  * The studio list arrives already ordered: published first, then the rest, alphabetically
  * under Polish collation within each group. Do not re-sort it here.
  */
-export const getCityDirectory = cache(
-  async (slug: string): Promise<CityDirectoryPayload | null> => {
-    const response = await fetch(`${baseUrl()}/directory/cities/${encodeURIComponent(slug)}`, {
-      cache: "no-store",
-    });
-    if (response.status === 404) return null;
-    if (!response.ok) {
-      throw new Error(`Failed to fetch city directory: ${response.status}`);
-    }
-    return response.json();
-  },
-);
+async function fetchCityDirectory(slug: string): Promise<CityDirectoryPayload | null> {
+  const response = await fetch(`${baseUrl()}/directory/cities/${encodeURIComponent(slug)}`, {
+    cache: "no-store",
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Failed to fetch city directory: ${response.status}`);
+  return response.json();
+}
+
+async function getCityDirectoryAtSnapshot(slug: string, version: string) {
+  "use cache";
+  cacheLife({ stale: 0, revalidate: 300, expire: 900 });
+  cacheTag(`city:${slug}:${version}`);
+  return fetchCityDirectory(slug);
+}
+
+export const getCityDirectory = cache(async (slug: string) => {
+  const version = (await headers()).get("x-joga-catalogue-version");
+  return version ? getCityDirectoryAtSnapshot(slug, version) : fetchCityDirectory(slug);
+});
 
 /** `/studia` — the city index, then the towns that did not earn a page but whose studios
  * still need to be reachable from somewhere other than the sitemap. */
