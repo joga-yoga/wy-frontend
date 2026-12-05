@@ -21,13 +21,13 @@ import { PhotoGallery } from "@/components/custom/PhotoGallery";
 import { WyImage } from "@/components/custom/WyImage";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
-import { amenityIcon } from "@/lib/amenityIcons";
 import { axiosInstance } from "@/lib/axiosInstance";
 import { cityStudiosPath } from "@/lib/directoryPaths";
 import { studioPricingNotes } from "@/lib/studioPricingNotes";
 import { cn } from "@/lib/utils";
 import type { StudioPublic } from "@/types/studio";
 
+import { AmenitiesSection } from "./AmenitiesSection";
 import { hasPassPricing, PassList } from "./PassList";
 import { PricingNotes } from "./PricingNotes";
 import {
@@ -295,20 +295,12 @@ function LinksSection({ studio }: { studio: StudioPublic }) {
   // Guarded here as well as inside `ProfileLinks`, because the heading is this page's and the
   // component cannot suppress it — a "Znajdziesz nas też tutaj" over nothing is worse than no
   // section at all.
-  if (!studio.public_phone && !studio.social_links?.length) return null;
+  if (!studio.social_links?.length) return null;
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-5">
       <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Znajdziesz nas też tutaj</h2>
       <ProfileLinks links={studio.social_links} />
-      {studio.public_phone && (
-        <a
-          href={`tel:${studio.public_phone.replace(/[^+\d]/g, "")}`}
-          className="mt-2 inline-block text-brand-blue"
-        >
-          {studio.public_phone}
-        </a>
-      )}
     </section>
   );
 }
@@ -354,53 +346,6 @@ function LocationSection({ studio }: { studio: StudioPublic }) {
   );
 }
 
-const AMENITIES_PREVIEW_COUNT = 10;
-
-function amenityCountLabel(count: number) {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (count === 1) return "udogodnienie";
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return "udogodnienia";
-  return "udogodnień";
-}
-
-function AmenitiesSection({ studio }: { studio: StudioPublic }) {
-  const [showAll, setShowAll] = useState(false);
-
-  if (!studio.amenities || studio.amenities.length === 0) return null;
-
-  const amenities = studio.amenities;
-  const hasMore = amenities.length > AMENITIES_PREVIEW_COUNT;
-  const visibleAmenities =
-    showAll || !hasMore ? amenities : amenities.slice(0, AMENITIES_PREVIEW_COUNT);
-
-  return (
-    <section className="mx-auto max-w-5xl px-4 py-5">
-      <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Udogodnienia</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {visibleAmenities.map((amenity) => {
-          const Icon = amenityIcon(amenity.icon_id);
-          return (
-            <div key={amenity.id} className="flex items-center gap-2">
-              <Icon className="h-5 w-5 shrink-0 text-gray-500" />
-              <span className="text-sm text-[#444444]">{amenity.name}</span>
-            </div>
-          );
-        })}
-      </div>
-      {hasMore && !showAll && (
-        <Button
-          variant="muted"
-          className="mt-4 h-12 w-full rounded-xl"
-          onClick={() => setShowAll(true)}
-        >
-          Pokaż wszystkie {amenities.length} {amenityCountLabel(amenities.length)}
-        </Button>
-      )}
-    </section>
-  );
-}
-
 export function StudioPageContent({
   studio,
   initialSchedulePreview,
@@ -423,7 +368,7 @@ export function StudioPageContent({
       <InstructorsSection studio={studio} />
       <PricingSection studio={studio} />
       <SportCardsSection studio={studio} />
-      <AmenitiesSection studio={studio} />
+      <AmenitiesSection amenities={studio.amenities} />
       <LinksSection studio={studio} />
       <LocationSection studio={studio} />
       {bottomPrimaryAction && (

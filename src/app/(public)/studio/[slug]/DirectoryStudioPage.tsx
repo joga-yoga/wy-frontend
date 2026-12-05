@@ -7,6 +7,7 @@ import { ProfileLinks } from "@/components/common/ProfileLinks";
 import { DirectoryBreadcrumb } from "@/components/directory/DirectoryBreadcrumb";
 import { ManageStudioDrawer } from "@/components/directory/ManageStudioDrawer";
 import { PublicHeader } from "@/components/layout/Header";
+import { AmenitiesSection } from "@/components/page-contents/studio/AmenitiesSection";
 import { PassList } from "@/components/page-contents/studio/PassList";
 import { PricingNotes } from "@/components/page-contents/studio/PricingNotes";
 import { Button } from "@/components/ui/button";
@@ -117,6 +118,7 @@ export function DirectoryStudioPage({
         )}
 
         <PricingSection listing={listing} />
+        <AmenitiesSection amenities={listing.amenities} />
 
         {hasLocation && (
           // `PublicLocation` is itself a `<section>` with its own heading — wrapping it in
@@ -137,20 +139,12 @@ export function DirectoryStudioPage({
           />
         )}
 
-        {(links.length > 0 || listing.phone) && (
+        {links.length > 0 ? (
           <section className="px-4 py-5">
             <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Linki</h2>
             <ProfileLinks links={links} />
-            {listing.phone && (
-              <a
-                href={`tel:${listing.phone.replace(/[^+\d]/g, "")}`}
-                className="mt-2 inline-block text-brand-blue"
-              >
-                {listing.phone}
-              </a>
-            )}
           </section>
-        )}
+        ) : null}
 
         {nearby}
 

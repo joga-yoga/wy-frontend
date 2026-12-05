@@ -1114,18 +1114,6 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                     <FieldError message={errors.description?.message} />
                   </div>
 
-                  <div>
-                    <label className={fieldHeadingClass} htmlFor="public_phone">
-                      Publiczny telefon studia
-                    </label>
-                    <Input
-                      id="public_phone"
-                      type="tel"
-                      {...register("public_phone")}
-                      className={fieldClass()}
-                    />
-                  </div>
-
                   {/* Widoczność */}
                   {!pendingPublicClaim && (
                     <div className="flex items-center justify-between rounded-lg border px-4 py-3">

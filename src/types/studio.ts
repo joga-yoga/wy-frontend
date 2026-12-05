@@ -234,6 +234,7 @@ export interface DirectoryStudioDetail extends StudioDirectoryItem {
   passes: DirectoryPass[];
   other_offers: DirectoryOffer[];
   pricing_notes?: string;
+  amenities: StudioAmenity[];
   /** The city's URL segment, or `null` when that city has no page — a studio in a town below
    *  the three-published threshold has a city name and nowhere to link it to. */
   city_slug: string | null;
