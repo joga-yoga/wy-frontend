@@ -7,9 +7,10 @@ import {
   isBlogRedirectHost,
   mirrorBlogRoute,
 } from "@/app/(public)/blog/mirror";
-import { blogIndexPath, normalizeBlogPage } from "@/app/(public)/blog/pagination";
+import { blogIndexPath, normalizeBlogList } from "@/app/(public)/blog/pagination";
 import { blogProblemResponse } from "@/app/(public)/blog/problem-response";
 import { blogRouteStatus } from "@/app/(public)/blog/routing";
+import { blogRubricForPath } from "@/app/(public)/blog/rubrics";
 import { blogUrl } from "@/app/(public)/blog/seo";
 import { cachedDirectoryList } from "@/lib/directoryListCache";
 import { decideRoute } from "@/lib/directoryRouting";
@@ -79,7 +80,10 @@ function redirectToCanonicalBlog(
 ): NextResponse {
   const target = new URL(pathname, "https://joga.yoga");
   target.search = request.nextUrl.search;
-  if (pathname === "/blog" && normalizeBlogPage(target.searchParams) === "invalid") {
+  if (
+    (pathname === "/blog" || blogRubricForPath(pathname)) &&
+    normalizeBlogList(target.searchParams) === "invalid"
+  ) {
     return blogProblemResponse(404, blogHome);
   }
   return NextResponse.redirect(target, 308);
@@ -131,13 +135,20 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     const target = blogArticleAliasTarget(blogPathname) ?? blogPathname;
     return redirectToCanonicalBlog(request, target);
   }
+  const rubric = blogRubricForPath(pathname);
+  const isBlogListing = pathname === "/blog" || !!rubric;
   let blogPage = 1;
-  if (pathname === "/blog") {
+  let blogQuery = "";
+  if (isBlogListing) {
     const url = request.nextUrl.clone();
-    const result = normalizeBlogPage(url.searchParams);
+    const result = normalizeBlogList(url.searchParams);
     if (result === "invalid") return blogProblemResponse(404);
-    if (result === "normalized") return NextResponse.redirect(url, 308);
+    url.pathname = blogIndexPath(1, rubric?.slug);
+    if (result === "normalized" || url.pathname !== pathname) {
+      return NextResponse.redirect(url, 308);
+    }
     blogPage = Number(url.searchParams.get("page") ?? 1);
+    blogQuery = url.searchParams.get("q") ?? "";
   }
   const alias = blogArticleAliasTarget(pathname);
   if (alias) return redirectToCanonicalBlog(request, alias);
@@ -145,13 +156,13 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const studioAlias = await redirectStudioAlias(request);
   if (studioAlias) return studioAlias;
 
-  const blogStatus = await blogRouteStatus(pathname, blogPage);
+  const blogStatus = await blogRouteStatus(pathname, blogPage, blogQuery);
   if (blogStatus) return blogProblemResponse(blogStatus);
   if (pathname === "/blog" || pathname.startsWith("/blog/")) {
-    const canonical =
-      pathname === "/blog"
-        ? new URL(blogIndexPath(blogPage), blogUrl()).href
-        : blogUrl(decodeURIComponent(pathname.slice("/blog/".length)));
+    if (blogQuery) return NextResponse.next({ headers: { "X-Robots-Tag": "noindex, follow" } });
+    const canonical = isBlogListing
+      ? new URL(blogIndexPath(blogPage, rubric?.slug), blogUrl()).href
+      : blogUrl(decodeURIComponent(pathname.slice("/blog/".length)));
     // Dynamic metadata can stream into the body. Send the same URL with the response headers.
     return NextResponse.next({ headers: { Link: `<${canonical}>; rel="canonical"` } });
   }

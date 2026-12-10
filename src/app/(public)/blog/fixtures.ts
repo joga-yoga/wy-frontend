@@ -1,3 +1,5 @@
+import type { ArticleFilters } from "./api";
+import { foldBlogText, getBlogRubric, hasBlogRubric } from "./rubrics";
 import type { ArticleDetail, ArticleList } from "./types";
 
 // Synthetic local development examples, not publication content. Only api.ts may enable
@@ -5,6 +7,7 @@ import type { ArticleDetail, ArticleList } from "./types";
 export const articleFixtures: ArticleDetail[] = [
   {
     slug: "lokalna-praktyka",
+    taxonomy: { categories: ["Joga", "Medytacja"], tags: ["oddech"] },
     title: "Spokojna praktyka — przykład lokalny",
     description: "Lokalny przykład artykułu o codziennej praktyce.",
     lead: "Przykładowy tekst do sprawdzenia widoku codziennej praktyki.",
@@ -32,6 +35,7 @@ export const articleFixtures: ArticleDetail[] = [
   },
   {
     slug: "lokalny-dlugi-artykul",
+    taxonomy: { categories: ["Joga", "Zdrowie"], tags: ["oddech"] },
     title: "Przygotowanie do praktyki — długi przykład lokalny",
     description: "Przykład kilku sekcji, list i formatowania tekstu.",
     lead: "Ten lokalny przykład służy do sprawdzenia dłuższej lektury na telefonie i komputerze.",
@@ -70,6 +74,7 @@ export const articleFixtures: ArticleDetail[] = [
   },
   {
     slug: "lokalne-faq",
+    taxonomy: { categories: ["Rozwój osobisty", "Filozofia jogi"], tags: [] },
     title: "Pytania o praktykę — przykład lokalny",
     description: "Lokalny przykład FAQ, cytowań i dostarczonej informacji medycznej.",
     lead: "Przykład pokazuje opcjonalne elementy dostarczone przez backend.",
@@ -105,11 +110,30 @@ export const articleFixtures: ArticleDetail[] = [
   },
 ];
 
-export function articleFixtureList(): ArticleList {
+export function articleFixtureList(
+  { q, category }: ArticleFilters = {},
+  articles = articleFixtures,
+): ArticleList {
+  const rubric = getBlogRubric(category);
+  const terms = foldBlogText(q ?? "")
+    .split(/\s+/u)
+    .filter(Boolean);
+  const matches = articles.filter((article) => {
+    if (rubric && !hasBlogRubric(article.taxonomy?.categories ?? [], rubric)) return false;
+    const searchable = foldBlogText(
+      [
+        article.title,
+        article.lead,
+        ...(article.taxonomy?.tags ?? []),
+        ...article.content.sections.map((section) => section.body),
+      ].join(" "),
+    );
+    return terms.every((term) => searchable.includes(term));
+  });
   return {
-    total: articleFixtures.length,
-    items: articleFixtures.map(
-      ({ slug, title, description, lead, canonical_url, updated_at, published_at }) => ({
+    total: matches.length,
+    items: matches.map(
+      ({ slug, title, description, lead, canonical_url, updated_at, published_at, taxonomy }) => ({
         slug,
         title,
         description,
@@ -117,6 +141,7 @@ export function articleFixtureList(): ArticleList {
         canonical_url,
         updated_at,
         published_at,
+        taxonomy,
       }),
     ),
   };

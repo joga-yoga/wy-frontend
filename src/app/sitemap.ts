@@ -2,7 +2,7 @@ import { MetadataRoute } from "next";
 import { connection } from "next/server";
 
 import { getPublishedArticles } from "@/app/(public)/blog/api";
-import { articleSitemapEntries } from "@/app/(public)/blog/seo";
+import { articleSitemapEntries, blogRubricSitemapEntries } from "@/app/(public)/blog/seo";
 import { cityStudiosPath, cityStylePath, styleHubPath } from "@/lib/directoryPaths";
 import { getStyleCopy } from "@/lib/yogaStyleCopy";
 
@@ -183,7 +183,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Fail the sitemap request on a blog outage rather than silently deleting published
   // URLs from a successful sitemap. Fixtures never participate, even during next dev.
-  const articleRoutes = articleSitemapEntries(await getPublishedArticles({ allowFixtures: false }));
+  const articles = await getPublishedArticles({ allowFixtures: false });
 
   return [
     ...staticRoutes,
@@ -196,6 +196,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...cityRoutes,
     ...styleRoutes,
     ...studioRoutes,
-    ...articleRoutes,
+    ...blogRubricSitemapEntries(articles),
+    ...articleSitemapEntries(articles),
   ];
 }
