@@ -227,23 +227,25 @@ async function main() {
     (await proxy(mirrorRequest("/_next/static/file.js"))).headers.get("x-middleware-rewrite"),
     null,
   );
-  const indexProxyRequests: string[] = [];
+  const indexProxyRequests: unknown[] = [];
   axiosInstance.defaults.adapter = async (config) => {
-    indexProxyRequests.push(config.method ?? "unknown");
+    const isIndex = config.url?.endsWith("/public/articles");
+    if (isIndex) indexProxyRequests.push(config.params);
     return {
-      data: config.url?.endsWith("/public/articles") ? articleFixtureList() : articleFixtures[0],
+      data: isIndex
+        ? { total: 13, items: articleFixtureList().items.slice(0, 1) }
+        : articleFixtures[0],
       status: 200,
       statusText: "OK",
       headers: {},
       config,
     };
   };
-  assert.equal(
-    (await proxy(mirrorRequest("/"))).headers.get("location"),
-    "https://joga.yoga/blog",
-  );
+  assert.equal((await proxy(mirrorRequest("/"))).headers.get("location"), "https://joga.yoga/blog");
   assert.deepEqual(indexProxyRequests, []);
-  assert.equal((await proxy(new NextRequest("http://localhost/blog?page=2"))).status, 200);
+  const secondPage = await proxy(new NextRequest("http://localhost/blog?page=2&utm_source=test"));
+  assert.equal(secondPage.status, 200);
+  assert.equal(secondPage.headers.get("link"), '<https://joga.yoga/blog?page=2>; rel="canonical"');
   for (const query of ["page=0", "page=nope", "page=1&page=2", "page="]) {
     assert.equal((await proxy(new NextRequest(`http://localhost/blog?${query}`))).status, 404);
   }
@@ -261,7 +263,7 @@ async function main() {
     canonicalAlias.headers.get("location"),
     "https://joga.yoga/blog/historia-i-filozofia-jogi-w-indiach?utm_source=legacy",
   );
-  assert.deepEqual(indexProxyRequests, []);
+  assert.deepEqual(indexProxyRequests, [{ limit: 1, offset: 0 }]);
   assert.equal(
     (await proxy(new NextRequest("http://localhost/blog/lokalna-praktyka"))).status,
     200,
@@ -291,10 +293,10 @@ async function main() {
   assert.match(await missingResponse.text(), /Nie znaleziono artykułu/);
   assert.equal(missingResponse.headers.get("cache-control"), "no-store");
   assert.equal(missingResponse.headers.get("x-robots-tag"), "noindex");
-  assert.equal(await blogRouteStatus("/blog"), null);
   axiosInstance.defaults.adapter = async () => {
     throw new AxiosError("offline", "ECONNREFUSED");
   };
+  assert.equal(await blogRouteStatus("/blog"), 503);
   assert.equal(await blogRouteStatus("/blog/lokalna-praktyka"), 503);
   assert.equal((await proxy(mirrorRequest("/"))).status, 308);
   const failedResponse = await proxy(new NextRequest("http://localhost/blog/lokalna-praktyka"));

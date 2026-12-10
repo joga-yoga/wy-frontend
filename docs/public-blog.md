@@ -63,11 +63,11 @@ is linked throughout the sequence. The complete unpaginated summary request is r
 the sitemap so every published article URL and its modification date remain discoverable.
 These choices follow [Google's pagination guidance](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading).
 
-Malformed or repeated page numbers return 404 in the proxy without an API call. Pages past
-the end call `notFound()` after the single paginated fetch; Next adds `noindex`. Under the
-existing shared streaming layout their HTTP status may already be 200. No availability or
-count probe is added to the proxy. React `cache` shares the result between metadata and page
-rendering, so the listing performs one backend request.
+Malformed or repeated page numbers return 404 in the proxy without an API call. For a
+normalized URL, the proxy requests one summary and the published count before streaming.
+Pages past the end return HTTP 404. A failed list probe returns HTTP 503 with `Retry-After`.
+Valid pages load their full page separately. React `cache` shares that fetch between metadata
+and page rendering.
 
 Release the backend pagination support before the frontend. The backend keeps the previous
 unpaginated contract for existing clients, and no database migration is required.
@@ -115,14 +115,13 @@ read fresh public data after `connection()`; React `cache` deduplicates article 
 metadata and content within the render. No persistent article cache or global revalidation
 setting is introduced, so edits are visible on the next server request.
 
-The public layout has a streaming Suspense boundary. `src/proxy.ts` checks article detail
-routes before streaming and returns complete HTML 404/503 responses, with no-store and
-noindex. Client navigation falls back to a document request with the same status. The blog
-index makes no API request in the proxy; its page loads the list once. If that read fails,
-the blog error boundary shows an error, but the streamed response may already have HTTP 200.
-The blog root is reserved in directory routing; dots in unknown article slugs also pass
-through the detail status guard. Diagnostic logs contain status/code/validation paths, not
-article bodies, credentials or axios request configuration.
+The public layout has a streaming Suspense boundary. `src/proxy.ts` checks blog list and
+detail routes before streaming. Its complete HTML 404/503 responses send no-store and
+noindex. Client navigation falls back to a document request with the same status. A
+successful blog response also sends the metadata URL in the HTTP `Link` header as
+`rel="canonical"`. A failure after the proxy check can still occur after streaming starts.
+Dotted unknown article slugs pass through the detail status guard. Diagnostic logs contain
+status/code/validation paths and exclude article bodies, credentials and request configuration.
 
 ## Verification commands
 
