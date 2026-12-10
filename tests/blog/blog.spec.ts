@@ -175,6 +175,11 @@ test("legacy event hosts normalize blog pagination before the general host redir
       ["/blog?page=1&utm_source=mail", "/blog?utm_source=mail"],
       ["/blog?page=02", "/blog?page=2"],
       ["/blog?page=2", "/blog?page=2"],
+      ["/blog/lokalna-praktyka", "/blog/lokalna-praktyka"],
+      [
+        "/blog/sankalpa-praktyka-jogi-i-zycia?utm_source=legacy",
+        "/blog/san-kalpa-praktyka-jogi-i-zycia?utm_source=legacy",
+      ],
       ["/", "/"],
       ["/retreats/nepal?utm_source=mail", "/retreats/nepal?utm_source=mail"],
     ]) {
@@ -200,6 +205,23 @@ test("legacy event hosts normalize blog pagination before the general host redir
       expect(response.status()).toBe(404);
       expect(response.headers()["x-robots-tag"]).toBe("noindex");
     }
+  }
+});
+
+test("public application and Vercel aliases redirect only blog paths to joga.yoga", async ({
+  request,
+}) => {
+  for (const host of ["app.joga.yoga", "www.app.joga.yoga", "wy-frontend.vercel.app"]) {
+    for (const [path, target] of [
+      ["/blog?page=01", "/blog"],
+      ["/blog/lokalna-praktyka", "/blog/lokalna-praktyka"],
+    ]) {
+      const response = await request.get(path, { headers: { host }, maxRedirects: 0 });
+      expect(response.status()).toBe(308);
+      expect(response.headers().location).toBe("https://joga.yoga" + target);
+    }
+    const contact = await request.get("/contact", { headers: { host }, maxRedirects: 0 });
+    expect(contact.status()).toBe(200);
   }
 });
 

@@ -37,8 +37,12 @@ export function isBlogMirrorHost(host: string | null): boolean {
   return hostname === BLOG_MIRROR_HOST || hostname === `www.${BLOG_MIRROR_HOST}`;
 }
 
-export function isLegacyEventsHost(host: string | null): boolean {
-  return /^(?:www\.)?(?:wyjazdy|wydarzenia)\.yoga$/i.test(host?.split(":")[0] ?? "");
+export function isBlogRedirectHost(host: string | null): boolean {
+  const hostname = host?.split(":")[0].toLowerCase() ?? "";
+  return (
+    hostname === "wy-frontend.vercel.app" ||
+    /^(?:www\.)?(?:wyjazdy\.yoga|wydarzenia\.yoga|app\.joga\.yoga)$/.test(hostname)
+  );
 }
 
 // Leave framework endpoints, metadata and public assets available on the mirror.

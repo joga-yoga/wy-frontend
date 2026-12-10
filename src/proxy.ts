@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   blogArticleAliasTarget,
   isBlogMirrorHost,
-  isLegacyEventsHost,
+  isBlogRedirectHost,
   mirrorBlogRoute,
 } from "@/app/(public)/blog/mirror";
 import { blogIndexPath, normalizeBlogPage } from "@/app/(public)/blog/pagination";
@@ -126,8 +126,10 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     if (!target) return NextResponse.next();
     return redirectToCanonicalBlog(request, target, "/");
   }
-  if (pathname.toLowerCase() === "/blog" && isLegacyEventsHost(host)) {
-    return redirectToCanonicalBlog(request, "/blog");
+  if (/^\/blog(?:\/|$)/i.test(pathname) && isBlogRedirectHost(host)) {
+    const blogPathname = `/blog${pathname.slice("/blog".length)}`;
+    const target = blogArticleAliasTarget(blogPathname) ?? blogPathname;
+    return redirectToCanonicalBlog(request, target);
   }
   let blogPage = 1;
   if (pathname === "/blog") {

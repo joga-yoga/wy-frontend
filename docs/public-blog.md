@@ -7,6 +7,8 @@ there is no search, CMS or editorial interface.
 The legacy hosts `wiedza.joga.yoga` and `www.wiedza.joga.yoga` permanently redirect
 `/` to `https://joga.yoga/blog` and `/artykuly/{slug}` to the corresponding article.
 Both redirects preserve the query string.
+Blog paths on the former events hosts, the account host and the public Vercel alias
+also redirect to `joga.yoga`. The proxy resolves known article aliases before redirecting.
 Canonical metadata, Open Graph URLs, structured data and sitemap URLs
 continue to point to `https://joga.yoga/blog` and `https://joga.yoga/blog/{slug}`.
 The detail-route guard preserves HTTP 404/503 responses on both domains; framework
