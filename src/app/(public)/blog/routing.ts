@@ -1,12 +1,11 @@
-import { getPublishedArticle } from "./api";
+import { getPublishedArticle, publishedArticlePageExists } from "./api";
 
-// Detail routes need an existence/status check before the public layout starts streaming.
-export async function blogRouteStatus(pathname: string): Promise<404 | 503 | null> {
-  if (pathname.startsWith("/blog/problem/")) return 404;
+// Resolve missing pages and upstream failures before the public layout sends headers.
+export async function blogRouteStatus(pathname: string, page = 1): Promise<404 | 503 | null> {
   if (pathname !== "/blog" && !pathname.startsWith("/blog/")) return null;
-  if (pathname === "/blog") return null;
-  if (!/^\/blog\/[^/]+$/.test(pathname)) return 404;
   try {
+    if (pathname === "/blog") return (await publishedArticlePageExists(page)) ? null : 404;
+    if (!/^\/blog\/[^/]+$/.test(pathname)) return 404;
     let slug: string;
     try {
       slug = decodeURIComponent(pathname.slice(6));

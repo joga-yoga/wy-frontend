@@ -30,16 +30,28 @@ async function requestArticles(
   return response.data;
 }
 
-export async function getPublishedArticles(
+export function getPublishedArticles(
   options: { allowFixtures?: boolean; page?: number } = {},
 ): Promise<ArticleList> {
+  const pagination =
+    options.page === undefined
+      ? undefined
+      : { limit: BLOG_PAGE_SIZE, offset: (options.page - 1) * BLOG_PAGE_SIZE };
+  return loadPublishedArticles(pagination, options.allowFixtures);
+}
+
+export async function publishedArticlePageExists(page: number): Promise<boolean> {
+  const { total } = await loadPublishedArticles({ limit: 1, offset: 0 });
+  return page === 1 || (page - 1) * BLOG_PAGE_SIZE < total;
+}
+
+async function loadPublishedArticles(
+  pagination?: { limit: number; offset: number },
+  allowFixtures = true,
+): Promise<ArticleList> {
   try {
-    const pagination =
-      options.page === undefined
-        ? undefined
-        : { limit: BLOG_PAGE_SIZE, offset: (options.page - 1) * BLOG_PAGE_SIZE };
     let data: unknown;
-    if (options.allowFixtures !== false && usesArticleFixtures()) {
+    if (allowFixtures && usesArticleFixtures()) {
       const fixtures = (await import("./fixtures")).articleFixtureList();
       data = pagination
         ? {

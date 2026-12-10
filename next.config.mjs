@@ -62,8 +62,8 @@ const nextConfig = {
   async redirects() {
     return [
       {
-        // The exact blog listing normalizes pagination in proxy before redirecting.
-        source: "/:path((?!blog/?$).*)",
+        // Blog pagination and historical slugs are canonicalized in the proxy.
+        source: "/:path((?!blog(?:/|$)).*)",
         has: [{ type: "host", value: "(?:www\\.)?(?:wyjazdy|wydarzenia)\\.yoga" }],
         destination: "https://joga.yoga/:path*",
         permanent: true,

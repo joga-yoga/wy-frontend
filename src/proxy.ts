@@ -4,12 +4,13 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   blogArticleAliasTarget,
   isBlogMirrorHost,
-  isLegacyEventsHost,
+  isBlogRedirectHost,
   mirrorBlogRoute,
 } from "@/app/(public)/blog/mirror";
-import { normalizeBlogPage } from "@/app/(public)/blog/pagination";
+import { blogIndexPath, normalizeBlogPage } from "@/app/(public)/blog/pagination";
 import { blogProblemResponse } from "@/app/(public)/blog/problem-response";
 import { blogRouteStatus } from "@/app/(public)/blog/routing";
+import { blogUrl } from "@/app/(public)/blog/seo";
 import { cachedDirectoryList } from "@/lib/directoryListCache";
 import { decideRoute } from "@/lib/directoryRouting";
 import { getStyleCopy } from "@/lib/yogaStyleCopy";
@@ -125,14 +126,18 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     if (!target) return NextResponse.next();
     return redirectToCanonicalBlog(request, target, "/");
   }
-  if (pathname.toLowerCase() === "/blog" && isLegacyEventsHost(host)) {
-    return redirectToCanonicalBlog(request, "/blog");
+  if (/^\/blog(?:\/|$)/i.test(pathname) && isBlogRedirectHost(host)) {
+    const blogPathname = `/blog${pathname.slice("/blog".length)}`;
+    const target = blogArticleAliasTarget(blogPathname) ?? blogPathname;
+    return redirectToCanonicalBlog(request, target);
   }
+  let blogPage = 1;
   if (pathname === "/blog") {
     const url = request.nextUrl.clone();
     const result = normalizeBlogPage(url.searchParams);
     if (result === "invalid") return blogProblemResponse(404);
     if (result === "normalized") return NextResponse.redirect(url, 308);
+    blogPage = Number(url.searchParams.get("page") ?? 1);
   }
   const alias = blogArticleAliasTarget(pathname);
   if (alias) return redirectToCanonicalBlog(request, alias);
@@ -140,8 +145,16 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const studioAlias = await redirectStudioAlias(request);
   if (studioAlias) return studioAlias;
 
-  const blogStatus = await blogRouteStatus(pathname);
+  const blogStatus = await blogRouteStatus(pathname, blogPage);
   if (blogStatus) return blogProblemResponse(blogStatus);
+  if (pathname === "/blog" || pathname.startsWith("/blog/")) {
+    const canonical =
+      pathname === "/blog"
+        ? new URL(blogIndexPath(blogPage), blogUrl()).href
+        : blogUrl(decodeURIComponent(pathname.slice("/blog/".length)));
+    // Dynamic metadata can stream into the body. Send the same URL with the response headers.
+    return NextResponse.next({ headers: { Link: `<${canonical}>; rel="canonical"` } });
+  }
   const waitUntil = (task: Promise<unknown>) => event.waitUntil(task);
   let cityVersion: string | undefined;
   const decision = await decideRoute(pathname, {

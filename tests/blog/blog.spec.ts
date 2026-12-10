@@ -15,6 +15,7 @@ test("published list and article HTML, metadata and optional content", async ({
 }, testInfo) => {
   const response = await request.get("/blog");
   expect(response.status()).toBe(200);
+  expect(response.headers().link).toContain('<https://joga.yoga/blog>; rel="canonical"');
   const html = await response.text();
   expect(html).toContain('href="/blog/lokalna-praktyka"');
   expect(html).toContain('href="/blog/lokalny-dlugi-artykul"');
@@ -35,6 +36,9 @@ test("published list and article HTML, metadata and optional content", async ({
 
   const article = await request.get("/blog/lokalny-dlugi-artykul");
   expect(article.status()).toBe(200);
+  expect(article.headers().link).toContain(
+    '<https://joga.yoga/blog/lokalny-dlugi-artykul>; rel="canonical"',
+  );
   const articleHtml = await article.text();
   // All these are native HTML, not merely text serialized into an RSC payload.
   expect(articleHtml).toContain("<strong>wyróżnieniem</strong>");
@@ -95,8 +99,13 @@ test("production HTTP distinguishes missing, malformed and failed upstream respo
   }
   await request.post("http://127.0.0.1:4020/test-control/list-failure");
   try {
-    // The index loads its list inside the page, after streaming may have started.
-    expect((await request.get("/blog")).status()).toBe(200);
+    for (const path of ["/blog", "/blog?page=2"]) {
+      const unavailable = await request.get(path);
+      expect(unavailable.status()).toBe(503);
+      expect(unavailable.headers()["retry-after"]).toBe("60");
+      expect(unavailable.headers().link).toBeUndefined();
+      expect(await unavailable.text()).toContain("Nie udało się wczytać bloga");
+    }
     expect((await request.get("/sitemap.xml")).status()).toBe(500);
   } finally {
     await request.delete("http://127.0.0.1:4020/test-control/list-failure");
@@ -166,6 +175,11 @@ test("legacy event hosts normalize blog pagination before the general host redir
       ["/blog?page=1&utm_source=mail", "/blog?utm_source=mail"],
       ["/blog?page=02", "/blog?page=2"],
       ["/blog?page=2", "/blog?page=2"],
+      ["/blog/lokalna-praktyka", "/blog/lokalna-praktyka"],
+      [
+        "/blog/sankalpa-praktyka-jogi-i-zycia?utm_source=legacy",
+        "/blog/san-kalpa-praktyka-jogi-i-zycia?utm_source=legacy",
+      ],
       ["/", "/"],
       ["/retreats/nepal?utm_source=mail", "/retreats/nepal?utm_source=mail"],
     ]) {
@@ -194,6 +208,23 @@ test("legacy event hosts normalize blog pagination before the general host redir
   }
 });
 
+test("public application and Vercel aliases redirect only blog paths to joga.yoga", async ({
+  request,
+}) => {
+  for (const host of ["app.joga.yoga", "www.app.joga.yoga", "wy-frontend.vercel.app"]) {
+    for (const [path, target] of [
+      ["/blog?page=01", "/blog"],
+      ["/blog/lokalna-praktyka", "/blog/lokalna-praktyka"],
+    ]) {
+      const response = await request.get(path, { headers: { host }, maxRedirects: 0 });
+      expect(response.status()).toBe(308);
+      expect(response.headers().location).toBe("https://joga.yoga" + target);
+    }
+    const contact = await request.get("/contact", { headers: { host }, maxRedirects: 0 });
+    expect(contact.status()).toBe(200);
+  }
+});
+
 test("sitemap uses the HTTP collection and stable backend modification dates", async ({
   request,
 }) => {
@@ -215,6 +246,7 @@ test("paginated HTML stays crawlable, canonical and bounded on both domains", as
   await request.post("http://127.0.0.1:4020/test-control/list-reads");
   const second = await request.get("/blog?page=2");
   expect(second.status()).toBe(200);
+  expect(second.headers().link).toContain('<https://joga.yoga/blog?page=2>; rel="canonical"');
   const html = await second.text();
   expect(html.match(/<article\b/g)).toHaveLength(12);
   expect(html).not.toContain('href="/blog/lokalna-praktyka"');
@@ -227,7 +259,7 @@ test("paginated HTML stays crawlable, canonical and bounded on both domains", as
   expect(html).not.toMatch(/<meta name="robots" content="noindex/);
   expect(
     (await (await request.get("http://127.0.0.1:4020/test-control/list-reads")).json()).listReads,
-  ).toBe(1);
+  ).toBe(2);
 
   await page.goto("/blog");
   await expect(page.locator("main article")).toHaveCount(12);
@@ -237,12 +269,20 @@ test("paginated HTML stays crawlable, canonical and bounded on both domains", as
     .click();
   await expect(page).toHaveURL(/\/blog\?page=2$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Blog – strona 2");
-  await expect(page.locator('nav[aria-label="Paginacja bloga"] [aria-current="page"]')).toHaveCount(1);
-  await expect(page.locator('nav[aria-label="Paginacja bloga"] [aria-current="page"]')).toHaveText("2");
+  await expect(page.locator('nav[aria-label="Paginacja bloga"] [aria-current="page"]')).toHaveCount(
+    1,
+  );
+  await expect(page.locator('nav[aria-label="Paginacja bloga"] [aria-current="page"]')).toHaveText(
+    "2",
+  );
   await page.getByRole("link", { name: "Strona 3", exact: true }).click();
   await expect(page.locator("main article")).toHaveCount(1);
-  await expect(page.locator('nav[aria-label="Paginacja bloga"] [aria-current="page"]')).toHaveCount(1);
-  await expect(page.locator('nav[aria-label="Paginacja bloga"] [aria-current="page"]')).toHaveText("3");
+  await expect(page.locator('nav[aria-label="Paginacja bloga"] [aria-current="page"]')).toHaveCount(
+    1,
+  );
+  await expect(page.locator('nav[aria-label="Paginacja bloga"] [aria-current="page"]')).toHaveText(
+    "3",
+  );
   await expect(page.getByRole("link", { name: "Następna", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
@@ -264,6 +304,8 @@ test("pagination normalizes duplicate first-page URLs and excludes invalid pages
     expect((await request.get(`${path}?${query}`, { headers })).status()).toBe(404);
   }
   const beyondEnd = await request.get(`${path}?page=99`, { headers });
-  // The shared layout can start streaming before notFound(); Next adds noindex.
+  expect(beyondEnd.status()).toBe(404);
+  expect(beyondEnd.headers()["x-robots-tag"]).toBe("noindex");
+  expect(beyondEnd.headers().link).toBeUndefined();
   expect(await beyondEnd.text()).toMatch(/<meta name="robots" content="noindex/);
 });
