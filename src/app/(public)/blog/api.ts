@@ -4,6 +4,7 @@ import { ZodError } from "zod";
 import { axiosInstance } from "@/lib/axiosInstance";
 
 import { BLOG_PAGE_SIZE } from "./pagination";
+import type { BlogCategory } from "./rubrics";
 import {
   articleCollectionSchema,
   type ArticleDetail,
@@ -14,59 +15,73 @@ import {
 
 export const ARTICLES_ENDPOINT = "/public/articles";
 
+export type ArticleFilters = { q?: string; category?: BlogCategory };
+type ArticleListQuery = ArticleFilters & Partial<{ limit: number; offset: number }>;
+
 export function usesArticleFixtures(): boolean {
   return process.env.NODE_ENV === "development" && process.env.BLOG_USE_LOCAL_FIXTURES === "1";
 }
 
 // Server-only consumers (pages, sitemap and proxy). Use the shared HTTP client and the
 // existing server API_ENDPOINT override; never log response bodies or axios configs.
-async function requestArticles(
-  path: string,
-  params?: { limit: number; offset: number },
-): Promise<unknown> {
+async function requestArticles(path: string, params?: ArticleListQuery): Promise<unknown> {
   const baseURL = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
   if (!baseURL) throw new Error("Article API endpoint is not configured");
   const response = await axiosInstance.get<unknown>(path, { baseURL, timeout: 10_000, params });
   return response.data;
 }
 
-export function getPublishedArticles(
-  options: { allowFixtures?: boolean; page?: number } = {},
-): Promise<ArticleList> {
-  const pagination =
-    options.page === undefined
-      ? undefined
-      : { limit: BLOG_PAGE_SIZE, offset: (options.page - 1) * BLOG_PAGE_SIZE };
-  return loadPublishedArticles(pagination, options.allowFixtures);
+export function getPublishedArticles({
+  page,
+  q,
+  category,
+  allowFixtures,
+}: ArticleFilters & { allowFixtures?: boolean; page?: number } = {}): Promise<ArticleList> {
+  return loadPublishedArticles(
+    {
+      ...(page === undefined ? {} : { limit: BLOG_PAGE_SIZE, offset: (page - 1) * BLOG_PAGE_SIZE }),
+      ...(q ? { q } : {}),
+      ...(category ? { category } : {}),
+    },
+    allowFixtures,
+  );
 }
 
-export async function publishedArticlePageExists(page: number): Promise<boolean> {
-  const { total } = await loadPublishedArticles({ limit: 1, offset: 0 });
+export async function publishedArticlePageExists(
+  page: number,
+  { q, category }: ArticleFilters = {},
+): Promise<boolean> {
+  const { total } = await loadPublishedArticles({
+    limit: 1,
+    offset: 0,
+    ...(q ? { q } : {}),
+    ...(category ? { category } : {}),
+  });
   return page === 1 || (page - 1) * BLOG_PAGE_SIZE < total;
 }
 
 async function loadPublishedArticles(
-  pagination?: { limit: number; offset: number },
+  query: ArticleListQuery,
   allowFixtures = true,
 ): Promise<ArticleList> {
+  const { limit, offset = 0 } = query;
   try {
     let data: unknown;
     if (allowFixtures && usesArticleFixtures()) {
-      const fixtures = (await import("./fixtures")).articleFixtureList();
-      data = pagination
-        ? {
-            ...fixtures,
-            items: fixtures.items.slice(pagination.offset, pagination.offset + pagination.limit),
-          }
-        : fixtures;
+      const fixtures = (await import("./fixtures")).articleFixtureList(query);
+      data =
+        limit === undefined
+          ? fixtures
+          : { ...fixtures, items: fixtures.items.slice(offset, offset + limit) };
     } else {
-      data = await requestArticles(ARTICLES_ENDPOINT, pagination);
+      data = await requestArticles(
+        ARTICLES_ENDPOINT,
+        Object.keys(query).length ? query : undefined,
+      );
     }
-    if (!pagination) return articleCollectionSchema.parse(data);
+    if (limit === undefined) return articleCollectionSchema.parse(data);
     const list = articleListSchema.parse(data);
-    if (
-      list.items.length !== Math.min(pagination.limit, Math.max(0, list.total - pagination.offset))
-    ) {
+    if (list.items.length !== Math.min(limit, Math.max(0, list.total - offset))) {
       throw new Error("Unexpected article page size");
     }
     return list;

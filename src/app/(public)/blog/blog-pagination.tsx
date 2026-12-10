@@ -4,8 +4,19 @@ import { Fragment } from "react";
 import { buttonVariants } from "@/components/ui/button";
 
 import { blogIndexPath, blogPageNumbers } from "./pagination";
+import type { BlogCategory } from "./rubrics";
 
-export function BlogPagination({ page, totalPages }: { page: number; totalPages: number }) {
+export function BlogPagination({
+  page,
+  totalPages,
+  category,
+  q,
+}: {
+  page: number;
+  totalPages: number;
+  category?: BlogCategory;
+  q?: string;
+}) {
   if (totalPages <= 1) return null;
   const pages = blogPageNumbers(page, totalPages);
 
@@ -14,7 +25,7 @@ export function BlogPagination({ page, totalPages }: { page: number; totalPages:
       <div className="flex items-center justify-between gap-2">
         {page > 1 ? (
           <Link
-            href={blogIndexPath(page - 1)}
+            href={blogIndexPath(page - 1, category, q)}
             prefetch={false}
             rel="prev"
             className={buttonVariants({ variant: "outline" })}
@@ -29,7 +40,7 @@ export function BlogPagination({ page, totalPages }: { page: number; totalPages:
         </p>
         {page < totalPages ? (
           <Link
-            href={blogIndexPath(page + 1)}
+            href={blogIndexPath(page + 1, category, q)}
             prefetch={false}
             rel="next"
             className={buttonVariants({ variant: "outline" })}
@@ -50,7 +61,7 @@ export function BlogPagination({ page, totalPages }: { page: number; totalPages:
             )}
             <li>
               <Link
-                href={blogIndexPath(number)}
+                href={blogIndexPath(number, category, q)}
                 prefetch={false}
                 aria-label={`Strona ${number}`}
                 aria-current={number === page ? "page" : undefined}

@@ -10,6 +10,7 @@ const summarySchema = z.object({
   canonical_url: z.string().url(),
   updated_at: z.string().datetime({ offset: true }),
   published_at: z.string().datetime({ offset: true }).nullish(),
+  taxonomy: z.object({ categories: z.array(z.string()), tags: z.array(z.string()) }).optional(),
 });
 
 export const articleListSchema = z

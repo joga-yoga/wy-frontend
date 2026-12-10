@@ -1,10 +1,18 @@
 import { getPublishedArticle, publishedArticlePageExists } from "./api";
+import { blogRubricForPath } from "./rubrics";
 
 // Resolve missing pages and upstream failures before the public layout sends headers.
-export async function blogRouteStatus(pathname: string, page = 1): Promise<404 | 503 | null> {
+export async function blogRouteStatus(
+  pathname: string,
+  page = 1,
+  q = "",
+): Promise<404 | 503 | null> {
   if (pathname !== "/blog" && !pathname.startsWith("/blog/")) return null;
   try {
-    if (pathname === "/blog") return (await publishedArticlePageExists(page)) ? null : 404;
+    const rubric = blogRubricForPath(pathname);
+    if (pathname === "/blog" || rubric) {
+      return (await publishedArticlePageExists(page, { q, category: rubric?.slug })) ? null : 404;
+    }
     if (!/^\/blog\/[^/]+$/.test(pathname)) return 404;
     let slug: string;
     try {

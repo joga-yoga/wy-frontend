@@ -1,5 +1,7 @@
 import { createServer } from "node:http";
 
+import { articleFixtureList } from "../../src/app/(public)/blog/fixtures";
+import { getBlogRubric } from "../../src/app/(public)/blog/rubrics";
 import { paginationArticles } from "./pagination-fixtures";
 
 let failList = false;
@@ -25,21 +27,14 @@ createServer((request, response) => {
   if (pathname === "/public/articles") {
     listReads++;
     response.statusCode = failList ? 503 : 200;
+    const category = getBlogRubric(url.searchParams.get("category") ?? undefined)?.slug;
+    const q = url.searchParams.get("q") ?? undefined;
+    const list = articleFixtureList({ q, category }, paginationArticles);
     const offset = Number(url.searchParams.get("offset") ?? 0);
-    const limit = Number(url.searchParams.get("limit") ?? paginationArticles.length);
-    const items = paginationArticles.slice(offset, offset + limit).map((article) => ({
-      slug: article.slug,
-      title: article.title,
-      description: article.description,
-      lead: article.lead,
-      canonical_url: article.canonical_url,
-      updated_at: article.updated_at,
-      published_at: article.published_at,
-    }));
+    const limit = Number(url.searchParams.get("limit") ?? list.total);
+    const items = list.items.slice(offset, offset + limit);
     return response.end(
-      JSON.stringify(
-        failList ? { detail: "Synthetic outage" } : { total: paginationArticles.length, items },
-      ),
+      JSON.stringify(failList ? { detail: "Synthetic outage" } : { total: list.total, items }),
     );
   }
   if (pathname === "/public/articles/upstream-failure") {

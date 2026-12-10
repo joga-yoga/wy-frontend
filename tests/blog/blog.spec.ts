@@ -290,6 +290,82 @@ test("paginated HTML stays crawlable, canonical and bounded on both domains", as
   await page.screenshot({ path: testInfo.outputPath("blog-last-page.png"), fullPage: true });
 });
 
+test("rubrics render as indexable pages and scoped search can expand to the full blog", async ({
+  page,
+  request,
+}) => {
+  const rubrics = ["joga", "medytacja", "zdrowie", "rozwoj-osobisty", "filozofia"];
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const robots = await (await request.get("/robots.txt")).text();
+  for (const slug of rubrics) {
+    const response = await request.get(`/blog/${slug}`);
+    expect(response.status()).toBe(200);
+    expect(response.headers().link).toContain(`<https://joga.yoga/blog/${slug}>; rel="canonical"`);
+    expect(response.headers()["x-robots-tag"]).toBeUndefined();
+    expect(sitemap).toContain(`<loc>https://joga.yoga/blog/${slug}</loc>`);
+  }
+  expect(robots).not.toContain("Disallow: /blog");
+  expect(sitemap).not.toContain("?q=");
+
+  await page.goto("/blog");
+  const categoryNav = page.getByRole("navigation", { name: "Rubryki bloga" });
+  await expect(categoryNav.getByRole("link")).toHaveCount(5);
+  await categoryNav.getByRole("link", { name: "Medytacja" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Medytacja");
+  await expect(categoryNav.getByRole("link", { name: "Medytacja" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  const search = page.getByRole("searchbox", { name: "Szukaj w rubryce Medytacja" });
+  await search.fill("oddech");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/blog\/medytacja\?q=oddech$/);
+  await expect(page.getByRole("heading", { name: "Wyniki dla „oddech”" })).toBeVisible();
+  await expect(
+    page.locator("main article").getByRole("heading", { name: /Przygotowanie do praktyki/ }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Następna", exact: true })).toHaveAttribute(
+    "href",
+    "/blog/medytacja?q=oddech&page=2",
+  );
+
+  const next = await request.get("/blog/medytacja?q=oddech&page=2");
+  expect(next.status()).toBe(200);
+  expect(next.headers()["x-robots-tag"]).toBe("noindex, follow");
+  expect(next.headers().link ?? "").not.toMatch(/;\s*rel="?canonical\b/i);
+  const searchHtml = await next.text();
+  expect(searchHtml).toContain('name="robots" content="noindex, follow"');
+  expect(searchHtml).not.toContain('<link rel="canonical"');
+  expect((await request.get("/blog/medytacja?q=oddech&page=99")).status()).toBe(404);
+
+  await page.getByRole("link", { name: "Szukaj w całym blogu" }).click();
+  await expect(page).toHaveURL(/\/blog\?q=oddech$/);
+  await expect(
+    page.locator("main article").getByRole("heading", { name: /Przygotowanie do praktyki/ }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Czytaj artykuł: Spokojna praktyka — przykład lokalny" })
+    .click();
+  await page.goBack();
+  await expect(page.getByRole("searchbox")).toHaveValue("oddech");
+
+  await page.goto("/blog/medytacja?q=nieznany-termin-testowy");
+  await expect(page.getByText("Nie znaleziono artykułów pasujących do zapytania.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Szukaj w całym blogu" })).toHaveAttribute(
+    "href",
+    "/blog?q=nieznany-termin-testowy",
+  );
+  await expect(page.getByRole("link", { name: "Wyczyść wyszukiwanie" })).toHaveAttribute(
+    "href",
+    "/blog/medytacja",
+  );
+  const normalized = await request.get("/blog/medytacja?q=%20oddech%20&page=01", {
+    maxRedirects: 0,
+  });
+  expect(normalized.status()).toBe(308);
+  expect(normalized.headers().location).toMatch(/\/blog\/medytacja\?q=oddech$/);
+});
+
 test("pagination normalizes duplicate first-page URLs and excludes invalid pages", async ({
   request,
 }) => {

@@ -1,4 +1,17 @@
+import type { BlogCategory } from "./rubrics";
+
 export const BLOG_PAGE_SIZE = 12;
+export const BLOG_QUERY_MAX_LENGTH = 160;
+
+export function parseBlogQuery(value: string | string[] | undefined): string | null {
+  if (value === undefined) return "";
+  if (typeof value !== "string") return null;
+  const query = value.normalize("NFC").trim().replace(/\s+/gu, " ");
+  const hasControl = Array.from(query).some(
+    (char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127,
+  );
+  return query.length <= BLOG_QUERY_MAX_LENGTH && !hasControl ? query : null;
+}
 const MAX_PAGE = Math.floor(2_147_483_647 / BLOG_PAGE_SIZE) + 1;
 
 export function parseBlogPage(value: string | string[] | undefined): number | null {
@@ -19,8 +32,27 @@ export function normalizeBlogPage(params: URLSearchParams): "invalid" | "unchang
   return "normalized";
 }
 
-export function blogIndexPath(page = 1): string {
-  return page === 1 ? "/blog" : `/blog?page=${page}`;
+export function normalizeBlogList(params: URLSearchParams): "invalid" | "unchanged" | "normalized" {
+  const values = params.getAll("q");
+  const q = parseBlogQuery(values.length > 1 ? values : values[0]);
+  if (q === null) return "invalid";
+
+  const pagination = normalizeBlogPage(params);
+  if (pagination === "invalid") return pagination;
+  if (!values.length || (q && values[0] === q)) return pagination;
+
+  if (q) params.set("q", q);
+  else params.delete("q");
+  return "normalized";
+}
+
+export function blogIndexPath(page = 1, category?: BlogCategory, q?: string): string {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (page > 1) params.set("page", String(page));
+  const path = category ? `/blog/${category}` : "/blog";
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
 }
 
 export function blogPageNumbers(page: number, totalPages: number): number[] {
