@@ -1,4 +1,5 @@
 import { Metadata, ResolvingMetadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
@@ -42,15 +43,23 @@ interface StudioPageProps {
 const resolve = cache(async (slug: string) => {
   // A reload after saving the profile should use the current owner-authored prices and notes.
   await connection();
+  const indexable = (await headers()).get("x-joga-studio-indexable") !== "0";
   const studio = await getStudio(slug, { fresh: true });
-  if (studio) return { kind: "managed" as const, studio };
+  if (studio)
+    return { kind: "managed" as const, studio, indexable: indexable && isIndexable(studio) };
 
   const listing = await getDirectoryStudio(slug);
-  if (listing) return { kind: "directory" as const, listing };
+  if (listing) return { kind: "directory" as const, listing, indexable };
 
   // The transfer may have committed between the managed and directory lookups.
   const transferred = await getStudio(slug, { fresh: true, retry: true });
-  return transferred ? { kind: "managed" as const, studio: transferred } : null;
+  return transferred
+    ? {
+        kind: "managed" as const,
+        studio: transferred,
+        indexable: indexable && isIndexable(transferred),
+      }
+    : null;
 });
 
 /** The breadcrumb as structured data — the same trail `DirectoryBreadcrumb` renders on an
@@ -113,11 +122,12 @@ export async function generateMetadata(
     // A listing only has a URL once it clears the content bar, so anything the directory
     // returns here is indexable by construction — the backend predicate already said so, and
     // it is the same one the sitemap reads.
-    return buildPageMetadata({
+    const metadata = buildPageMetadata({
       project: "workshops",
       ...directoryMeta(resolved.listing),
       path: `/studio/${slug}`,
     });
+    return resolved.indexable ? metadata : { ...metadata, robots: { index: false, follow: false } };
   }
 
   const { studio } = resolved;
@@ -141,7 +151,7 @@ export async function generateMetadata(
   // This page used to noindex on `is_listed` alone while emitting its structured data
   // unconditionally — so the page and the crawler disagreed about whether it existed, and the
   // sitemap sided with the crawler.
-  if (!isIndexable(studio)) {
+  if (!resolved.indexable) {
     return { ...metadata, robots: { index: false, follow: false } };
   }
 
@@ -159,18 +169,22 @@ export default async function StudioPage({ params }: StudioPageProps) {
   if (resolved.kind === "directory") {
     return (
       <>
-        <JsonLd
-          data={buildDirectoryStudioJsonLd({
-            path: `/studio/${slug}`,
-            listing: resolved.listing,
-          })}
-        />
-        <JsonLd
-          data={studioBreadcrumb(slug, resolved.listing.name, {
-            name: resolved.listing.city,
-            slug: resolved.listing.city_slug,
-          })}
-        />
+        {resolved.indexable && (
+          <>
+            <JsonLd
+              data={buildDirectoryStudioJsonLd({
+                path: `/studio/${slug}`,
+                listing: resolved.listing,
+              })}
+            />
+            <JsonLd
+              data={studioBreadcrumb(slug, resolved.listing.name, {
+                name: resolved.listing.city,
+                slug: resolved.listing.city_slug,
+              })}
+            />
+          </>
+        )}
         <DirectoryStudioPage
           listing={resolved.listing}
           nearby={<SimilarStudios slug={slug} className="px-4 py-5" />}
@@ -191,7 +205,7 @@ export default async function StudioPage({ params }: StudioPageProps) {
     <>
       {/* Same predicate as `generateMetadata`'s noIndex above and `publicly_listable_studio`
           on the backend. A noindexed page must not advertise itself in structured data. */}
-      {isIndexable(studio) && (
+      {resolved.indexable && (
         <>
           <JsonLd
             data={buildStudioJsonLd({

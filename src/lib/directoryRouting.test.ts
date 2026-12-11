@@ -35,7 +35,9 @@ async function run() {
   // National pages.
   await expect("/studia", next);
   await expect("/studia/hatha", next);
-  await expect("/studios/hatha", next);
+  await expect("/studios/hatha", { kind: "redirect", to: "/studia/hatha", permanent: true });
+  await expect("/studios/jivamukti", notFound);
+  await expect("/studios/przejmij/abc123", next);
   await expect("/studia/jivamukti", notFound);
   await expect("/studia/przejmij", next);
   await expect("/studia/przejmij/abc123", next);
@@ -49,9 +51,11 @@ async function run() {
   await expect("/instruktor/dodaj", next);
   await expect("/sitemap.xml", next);
 
-  // An API outage lets pages through rather than 404ing every city.
+  // An upstream failure stays distinct from a missing city or style.
   await expect("/krakow", { kind: "redirect", to: "/krakow/studia" }, unavailable);
-  await expect("/krakow/studia", { kind: "rewrite", to: "/krakow/studios" }, unavailable);
+  await expect("/krakow/studia", { kind: "unavailable" }, unavailable);
+  await expect("/krakow/studia/hatha", { kind: "unavailable" }, unavailable);
+  await expect("/studios/hatha", { kind: "unavailable" }, unavailable);
 
   console.log("directoryRouting.test.ts: ok");
 }

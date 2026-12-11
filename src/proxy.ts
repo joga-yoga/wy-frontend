@@ -12,8 +12,17 @@ import { blogProblemResponse } from "@/app/(public)/blog/problem-response";
 import { blogRouteStatus } from "@/app/(public)/blog/routing";
 import { blogRubricForPath } from "@/app/(public)/blog/rubrics";
 import { blogUrl } from "@/app/(public)/blog/seo";
+import { getDirectorySearch } from "@/lib/api/getDirectorySearch";
 import { cachedDirectoryList } from "@/lib/directoryListCache";
+import { directoryProblemResponse } from "@/lib/directoryResponse";
 import { decideRoute } from "@/lib/directoryRouting";
+import {
+  directorySearchOffset,
+  parseDirectorySearch,
+  STUDIA_PATH,
+  studioProfilePath,
+} from "@/lib/directorySearch";
+import { PROJECT_SEO } from "@/lib/seo";
 import { getStyleCopy } from "@/lib/yogaStyleCopy";
 
 /**
@@ -26,9 +35,6 @@ import { getStyleCopy } from "@/lib/yogaStyleCopy";
  * Named `proxy` in `src/proxy.ts`: Next 16 renamed the `middleware` convention, and the old
  * name builds with a deprecation warning rather than an error, so it is easy to miss.
  *
- * Note this does **not** fix the app-wide soft-404 on `/studio/{slug}`, `/instruktor/{slug}`
- * and the other detail routes, which return 200 for a missing resource and did so before the
- * directory existed. That is a real problem and a separate one.
  */
 
 async function loadDirectoryList<T>(path: string): Promise<T[] | null> {
@@ -92,6 +98,7 @@ function redirectToCanonicalBlog(
 async function redirectStudioAlias(request: NextRequest): Promise<NextResponse | null> {
   const [, root, slug, section, classSlug, extra] = request.nextUrl.pathname.split("/");
   if (root !== "studio" || !slug || slug === "dodaj" || extra) return null;
+  if (!section) return null; // Profile roots use the combined existence and alias lookup.
   const classes = section === "zajecia" || section === "classes";
   const schedule = section === "grafik" || section === "schedule";
   if ((section && !classes && !schedule) || (classSlug && !classes)) return null;
@@ -119,6 +126,88 @@ async function redirectStudioAlias(request: NextRequest): Promise<NextResponse |
   const target = request.nextUrl.clone();
   target.pathname = `/studio/${canonical}${schedule ? "/grafik" : classes ? "/zajecia" : ""}${classSlug ? `/${classSlug}` : ""}`;
   return NextResponse.redirect(target, 308);
+}
+
+async function studioProfileResponse(request: NextRequest, rawSlug: string): Promise<NextResponse> {
+  const apiUrl = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
+  if (!apiUrl) return directoryProblemResponse(503);
+
+  let slug: string;
+  try {
+    slug = decodeURIComponent(rawSlug);
+  } catch {
+    return directoryProblemResponse(404);
+  }
+  if (slug.includes("/")) return directoryProblemResponse(404);
+
+  try {
+    const response = await fetch(apiUrl + "/directory/profile-status/" + encodeURIComponent(slug), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (response.status === 404) return directoryProblemResponse(404);
+    if (!response.ok) return directoryProblemResponse(503);
+    const status: { slug?: unknown; indexable?: unknown } = await response.json();
+    if (typeof status?.slug !== "string" || !status.slug || typeof status.indexable !== "boolean") {
+      return directoryProblemResponse(503);
+    }
+
+    const profilePath = studioProfilePath(status.slug);
+    if (profilePath !== request.nextUrl.pathname) {
+      const target = request.nextUrl.clone();
+      target.pathname = profilePath;
+      return NextResponse.redirect(target, 308);
+    }
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-joga-studio-indexable", status.indexable ? "1" : "0");
+    return NextResponse.next({
+      request: { headers: requestHeaders },
+      headers: status.indexable
+        ? { Link: canonicalLink(profilePath) }
+        : { "X-Robots-Tag": "noindex, nofollow" },
+    });
+  } catch {
+    return directoryProblemResponse(503);
+  }
+}
+
+function canonicalLink(path: string) {
+  return "<" + PROJECT_SEO.baseUrl + path + '>; rel="canonical"';
+}
+
+async function studiosIndexResponse(request: NextRequest) {
+  const target = request.nextUrl.clone();
+  const params = target.searchParams;
+  const queryValues = params.getAll("q");
+  const pageValues = params.getAll("page");
+  const search = parseDirectorySearch({
+    q: queryValues.length > 1 ? queryValues : queryValues[0],
+    page: pageValues.length > 1 ? pageValues : pageValues[0],
+  });
+  if (!search) return directoryProblemResponse(404);
+  const { q, page } = search;
+  const normalize =
+    target.pathname !== STUDIA_PATH ||
+    (queryValues.length > 0 && (!q || queryValues[0] !== q)) ||
+    (pageValues.length > 0 && (page === 1 || pageValues[0] !== String(page)));
+  if (normalize) {
+    target.pathname = STUDIA_PATH;
+    if (q) params.set("q", q);
+    else params.delete("q");
+    if (page > 1) params.set("page", String(page));
+    else params.delete("page");
+    return NextResponse.redirect(target, 308);
+  }
+  if (!q) return NextResponse.next({ headers: { Link: canonicalLink(STUDIA_PATH) } });
+
+  try {
+    // Resolve upstream failures and out-of-range searches before the layout streams 200.
+    const { cities, studios } = await getDirectorySearch(q, 1, directorySearchOffset(page));
+    if (page > 1 && !cities.length && !studios.length) return directoryProblemResponse(404);
+  } catch {
+    return directoryProblemResponse(503);
+  }
+  return NextResponse.next({ headers: { "X-Robots-Tag": "noindex, follow" } });
 }
 
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
@@ -153,6 +242,12 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const alias = blogArticleAliasTarget(pathname);
   if (alias) return redirectToCanonicalBlog(request, alias);
 
+  if (pathname === STUDIA_PATH || pathname === "/studios") return studiosIndexResponse(request);
+  const studioProfile = /^\/studio\/([^/]+)$/.exec(pathname);
+  if (studioProfile && studioProfile[1] !== "dodaj") {
+    return studioProfileResponse(request, studioProfile[1]);
+  }
+
   const studioAlias = await redirectStudioAlias(request);
   if (studioAlias) return studioAlias;
 
@@ -178,12 +273,14 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   });
 
   switch (decision.kind) {
+    case "unavailable":
+      return directoryProblemResponse(503);
     case "notFound":
       return new NextResponse(null, { status: 404 });
     case "redirect": {
       const url = request.nextUrl.clone();
       url.pathname = decision.to;
-      return NextResponse.redirect(url, 302);
+      return NextResponse.redirect(url, decision.permanent ? 308 : 302);
     }
     case "rewrite": {
       const url = request.nextUrl.clone();
@@ -202,6 +299,7 @@ export const config = {
   // Also check dotted article slugs so unknown blog URLs receive real 404s.
   matcher: [
     "/blog/:path*",
+    "/studio/:slug",
     "/((?!_next|api|.*\\.).*)",
     { source: "/:path*", has: [{ type: "host", value: "wiedza.joga.yoga" }] },
     { source: "/:path*", has: [{ type: "host", value: "www.wiedza.joga.yoga" }] },
