@@ -19,12 +19,12 @@ import type { StudioPublic } from "@/types/studio";
  * A sentinel value crosses the boundary intact; an exception does not.
  */
 async function fetchStudio(slug: string, init?: RequestInit): Promise<StudioPublic | null> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_ENDPOINT;
+  const baseUrl = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
   if (!baseUrl) {
     throw new Error("NEXT_PUBLIC_API_ENDPOINT is not configured");
   }
 
-  const res = await fetch(`${baseUrl}/public/studios/${slug}`, init);
+  const res = await fetch(baseUrl + "/public/studios/" + encodeURIComponent(slug), init);
 
   if (res.status === 404) {
     return null;

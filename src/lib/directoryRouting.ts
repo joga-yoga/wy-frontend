@@ -75,7 +75,8 @@ const CITY_STUDIOS_FOLDER = "studios";
 export type RouteDecision =
   | { kind: "next" }
   | { kind: "notFound" }
-  | { kind: "redirect"; to: string }
+  | { kind: "unavailable" }
+  | { kind: "redirect"; to: string; permanent?: true }
   | { kind: "rewrite"; to: string };
 
 /** A list from the directory API, or `null` when it could not be fetched. */
@@ -88,8 +89,7 @@ export interface DirectoryLists {
   stylePages: Lookup;
 }
 
-/** An unavailable list lets the request through: a soft 404 is bad, but 404ing every page
- *  because the API blinked is worse. */
+/** Preserve the temporary redirect for the future city hub if its lookup is unavailable. */
 async function has(list: Lookup, key: string): Promise<boolean> {
   const keys = await list();
   return keys === null || keys.has(key);
@@ -106,11 +106,16 @@ export async function decideRoute(pathname: string, lists: DirectoryLists): Prom
   const [first, ...rest] = path.split("/");
 
   if (KNOWN_ROOT_SEGMENTS.has(first)) {
-    // `/studia/{styl}` — a national style hub (and its English folder, `/studios/{styl}`).
+    // Published national styles may be reached through their English folder name.
     if ((first === "studia" || first === "studios") && rest.length === 1) {
       const [style] = rest;
       if (STUDIA_ROUTES.has(style)) return NEXT;
-      return (await has(lists.stylePages, `/${style}`)) ? NEXT : NOT_FOUND;
+      const pages = await lists.stylePages();
+      if (!pages) return { kind: "unavailable" };
+      if (!pages.has("/" + style)) return NOT_FOUND;
+      return first === "studios"
+        ? { kind: "redirect", to: "/studia/" + style, permanent: true }
+        : NEXT;
     }
     return NEXT;
   }
@@ -129,16 +134,20 @@ export async function decideRoute(pathname: string, lists: DirectoryLists): Prom
 
   // `/krakow/studia`
   if (rest.length === 1) {
-    return (await has(lists.cities, first))
-      ? { kind: "rewrite", to: `/${first}/${CITY_STUDIOS_FOLDER}` }
+    const cities = await lists.cities();
+    if (!cities) return { kind: "unavailable" };
+    return cities.has(first)
+      ? { kind: "rewrite", to: "/" + first + "/" + CITY_STUDIOS_FOLDER }
       : NOT_FOUND;
   }
 
   // `/krakow/studia/hatha`
   if (rest.length === 2) {
     const style = rest[1];
-    return (await has(lists.stylePages, `${first}/${style}`))
-      ? { kind: "rewrite", to: `/${first}/${CITY_STUDIOS_FOLDER}/${style}` }
+    const pages = await lists.stylePages();
+    if (!pages) return { kind: "unavailable" };
+    return pages.has(first + "/" + style)
+      ? { kind: "rewrite", to: "/" + first + "/" + CITY_STUDIOS_FOLDER + "/" + style }
       : NOT_FOUND;
   }
 

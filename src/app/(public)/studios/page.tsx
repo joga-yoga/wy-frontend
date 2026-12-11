@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
 import { StudioCard } from "@/components/common/StudioCard";
@@ -7,6 +8,7 @@ import { DetailPageLink } from "@/components/navigation/DetailPageLink";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Button } from "@/components/ui/button";
 import { getStudiosIndex, getStyleHubs } from "@/lib/api/getCityDirectory";
+import { getDirectorySearch } from "@/lib/api/getDirectorySearch";
 import {
   miasta,
   miastaLocative,
@@ -15,12 +17,20 @@ import {
   studios,
 } from "@/lib/directoryCopy";
 import { cityStudiosPath, styleHubPath } from "@/lib/directoryPaths";
+import {
+  DIRECTORY_SEARCH_PAGE_SIZE,
+  directorySearchOffset,
+  parseDirectorySearch,
+  STUDIA_PATH,
+} from "@/lib/directorySearch";
 import { buildCollectionJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getStyleCopy } from "@/lib/yogaStyleCopy";
 
-// The folder is English and the public URL is Polish — `/studia` reaches this page through a
-// rewrite in `next.config.mjs`, exactly as `/instruktorzy` reaches `instructors`.
-const PUBLIC_PATH = "/studia";
+import { DirectoryDocument } from "./directory-document";
+import { DirectorySearch } from "./directory-search";
+import { StudioSearchPage } from "./directory-search-results";
+
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 // Neutral platform voice: this page belongs to no studio, so it never says "u nas".
 //
@@ -39,14 +49,24 @@ function describe(cityCount: number, townCount: number, studioCount: number) {
   );
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   await connection();
+  const search = parseDirectorySearch(await searchParams);
+  if (!search) notFound();
+  if (search.q) {
+    return {
+      title: "Wyniki wyszukiwania studiów jogi | joga.yoga",
+      alternates: undefined,
+      robots: { index: false, follow: true },
+    };
+  }
+
   const { cities, towns } = await getStudiosIndex();
   return buildPageMetadata({
     project: "workshops",
     title: pageTitle,
     description: describe(cities.length, towns.length, totalStudios(cities, towns)),
-    path: PUBLIC_PATH,
+    path: STUDIA_PATH,
   });
 }
 
@@ -77,8 +97,20 @@ function studiosWithPages(
  * reachable only from the sitemap is a page search engines treat as an orphan. Listing them
  * inline here is what keeps them internally linked.
  */
-export default async function StudiosIndexPage() {
+export default async function StudiosIndexPage({ searchParams }: Props) {
   await connection();
+  const search = parseDirectorySearch(await searchParams);
+  if (!search) notFound();
+  const { q, page } = search;
+  if (q) {
+    const results = await getDirectorySearch(
+      q,
+      DIRECTORY_SEARCH_PAGE_SIZE,
+      directorySearchOffset(page),
+    ).catch(() => null);
+    return <StudioSearchPage q={q} page={page} results={results} />;
+  }
+
   const [{ cities, towns }, hubs] = await Promise.all([getStudiosIndex(), getStyleHubs()]);
   const styleLinks = hubs.flatMap((hub) => {
     const copy = getStyleCopy(hub.slug);
@@ -88,11 +120,11 @@ export default async function StudiosIndexPage() {
   const pagedCount = studiosWithPages(cities, towns);
 
   return (
-    <div className="flex flex-col gap-8 p-4 pb-10">
+    <DirectoryDocument className="flex flex-col gap-8 p-4 pb-10">
       <JsonLd
         data={buildCollectionJsonLd({
           project: "workshops",
-          path: PUBLIC_PATH,
+          path: STUDIA_PATH,
           name: pageTitle,
           description: describe(cities.length, towns.length, studioCount),
         })}
@@ -106,6 +138,8 @@ export default async function StudiosIndexPage() {
           telefon, a przy {pagedCount} — także style i opis.
         </p>
       </header>
+
+      <DirectorySearch />
 
       <section>
         <h2 className="text-filter-subtitle mb-3 uppercase tracking-wide text-gray-500">Miasta</h2>
@@ -200,6 +234,6 @@ export default async function StudiosIndexPage() {
           <Link href="/studio/dodaj">Dodaj studio</Link>
         </Button>
       </footer>
-    </div>
+    </DirectoryDocument>
   );
 }
