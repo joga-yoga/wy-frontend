@@ -300,7 +300,10 @@ export const config = {
   matcher: [
     "/blog/:path*",
     "/studio/:slug",
-    "/((?!_next|api|.*\\.).*)",
+    // Require a non-empty path. Skip only known pass-through pages and sections;
+    // unknown first segments still need the city lookup and real HTTP 404s.
+    "/((?!_next|api|.*\\.|(?:contact|policy|terms|delete-account|cennik|system-dla-studiow-jogi|instruktorzy)/?$|(?:wydarzenia|wyjazdy|kursy|zajecia|instruktor)(?:/|$)).+)",
+    // Both legacy hosts still need the proxy even at "/" (redirect to /blog).
     { source: "/:path*", has: [{ type: "host", value: "wiedza.joga.yoga" }] },
     { source: "/:path*", has: [{ type: "host", value: "www.wiedza.joga.yoga" }] },
   ],
