@@ -181,7 +181,10 @@ test("legacy event hosts normalize blog pagination before the general host redir
         "/blog/san-kalpa-praktyka-jogi-i-zycia?utm_source=legacy",
       ],
       ["/", "/"],
-      ["/retreats/nepal?utm_source=mail", "/retreats/nepal?utm_source=mail"],
+      ["/retreats/nepal?utm_source=mail", "/wyjazdy/nepal?utm_source=mail"],
+      ["/retreats/april-6-retreat-by-karina-krueger", "/wyjazdy/nepal"],
+      ["/workshops/faq/organizers", "/wydarzenia/faq/organizers"],
+      ["/retreats/partners", "/"],
     ]) {
       const response = await request.get(path, { headers, maxRedirects: 0 });
       expect(response.status()).toBe(308);
@@ -204,6 +207,53 @@ test("legacy event hosts normalize blog pagination before the general host redir
       });
       expect(response.status()).toBe(404);
       expect(response.headers()["x-robots-tag"]).toBe("noindex");
+    }
+  }
+});
+
+test("legacy XML routes go directly to the primary sitemap", async ({ request }) => {
+  for (const host of ["joga.yoga", "wyjazdy.yoga", "wydarzenia.yoga"]) {
+    for (const section of ["retreats", "workshops", "wyjazdy", "wydarzenia"]) {
+      const path = `/${section}/sitemap.xml?utm_source=test`;
+      const res = await request.get(path, { headers: { host }, maxRedirects: 0 });
+      expect(res.status()).toBe(308);
+      expect(new URL(res.headers().location, "https://" + host).href).toBe(
+        "https://joga.yoga/sitemap.xml?utm_source=test",
+      );
+    }
+  }
+  for (const host of [
+    "wiedza.joga.yoga",
+    "www.wiedza.joga.yoga",
+    "wydarzenia.yoga",
+    "wyjazdy.yoga",
+  ]) {
+    const response = await request.get("/sitemap.xml", { headers: { host }, maxRedirects: 0 });
+    expect(response.status()).toBe(308);
+    expect(response.headers().location).toBe("https://joga.yoga/sitemap.xml");
+  }
+  for (const path of ["/sitemap-tag.xml", "/sitemap-index-1.xml"]) {
+    const res = await request.get(path, { headers: { host: "wyjazdy.yoga" }, maxRedirects: 0 });
+    expect(res.status()).toBe(308);
+    expect(res.headers().location).toBe("https://joga.yoga/sitemap.xml");
+  }
+  const xml = await request.get("/sitemap.xml", { maxRedirects: 0 });
+  expect(xml.status()).toBe(200);
+  expect(xml.headers()["content-type"]).toContain("application/xml");
+  expect(await xml.text()).toContain("<urlset");
+});
+
+test("unmapped organizer profiles return 404 without a redirect to another 404", async ({
+  request,
+}) => {
+  for (const host of ["joga.yoga", "wyjazdy.yoga", "wydarzenia.yoga"]) {
+    for (const root of ["", "/workshops", "/retreats", "/wydarzenia", "/wyjazdy"]) {
+      for (const profile of ["partner", "organizer"]) {
+        const path = `${root}/${profile}/unmapped?utm_source=test`;
+        const res = await request.get(path, { headers: { host }, maxRedirects: 0 });
+        expect(res.status(), host + path).toBe(404);
+        expect(res.headers().location).toBeUndefined();
+      }
     }
   }
 });
@@ -237,6 +287,22 @@ test("sitemap uses the HTTP collection and stable backend modification dates", a
   expect(xml).toContain("<lastmod>2026-09-01T12:00:00Z</lastmod>");
   expect(xml).not.toContain("upstream-failure");
   expect(xml).not.toContain("/blog/problem/");
+});
+
+test("sitemap reuses validated styles and rejects incomplete event data", async ({ request }) => {
+  const control = "http://127.0.0.1:4020/test-control";
+  const reads = async () => (await (await request.get(control + "/style-reads")).json()).styleReads;
+  expect((await request.get("/sitemap.xml")).status()).toBe(200);
+  const before = await reads();
+  expect((await request.get("/sitemap.xml")).status()).toBe(200);
+  expect(await reads()).toBe(before);
+  await request.post(control + "/workshop-slugs-failure");
+  try {
+    expect((await request.get("/sitemap.xml")).status()).toBe(500);
+  } finally {
+    await request.delete(control + "/workshop-slugs-failure");
+  }
+  expect((await request.get("/sitemap.xml")).status()).toBe(200);
 });
 
 test("paginated HTML stays crawlable, canonical and bounded on both domains", async ({

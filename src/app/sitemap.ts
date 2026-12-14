@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { z } from "zod";
 
@@ -11,38 +12,51 @@ import { getStyleCopy } from "@/lib/yogaStyleCopy";
 const BASE_URL = "https://joga.yoga";
 const API_URL = process.env.NEXT_PUBLIC_API_ENDPOINT;
 
-const directorySlug = z
+const sitemapSlug = z
   .string()
   .min(1)
   .refine((value) => !/[/?#]/.test(value));
-const citySource = z.array(z.object({ slug: directorySlug }));
-const studioSource = z.array(directorySlug);
+const citySource = z.array(z.object({ slug: sitemapSlug }));
+const slugList = z.array(sitemapSlug);
 const styleSource = z.array(
-  z.object({ city_slug: directorySlug.nullable(), style_slug: directorySlug }),
+  z.object({ city_slug: sitemapSlug.nullable(), style_slug: sitemapSlug }),
 );
 
-async function readDirectorySource<T>(path: string, schema: z.ZodType<T>): Promise<T> {
+async function readSitemapSource<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  timeoutMs = 8000,
+): Promise<T> {
   const baseUrl = process.env.API_ENDPOINT ?? API_URL;
-  if (!baseUrl) throw new Error("Directory sitemap API endpoint is not configured");
+  if (!baseUrl) throw new Error("Sitemap API endpoint is not configured");
 
   try {
     const response = await fetch(baseUrl + path, {
       cache: "no-store",
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) throw new Error("HTTP " + response.status);
     return schema.parse(await response.json());
   } catch (error) {
-    throw new Error("Could not read the studio sitemap source " + path, { cause: error });
+    throw new Error("Could not read the sitemap source " + path, { cause: error });
   }
+}
+
+// Style aggregation can take longer than the ordinary directory requests.
+// Cache only validated public style data. Profile membership stays request-time.
+async function sitemapStyles() {
+  "use cache";
+  cacheLife({ stale: 600, revalidate: 600, expire: 3600 });
+  cacheTag("directory", "directory:styles");
+  return readSitemapSource("/directory/style-pages", styleSource, 20_000);
 }
 
 async function studioDirectorySitemap(): Promise<MetadataRoute.Sitemap> {
   // A failed source must never remove an entire group from a successful sitemap.
   const [cities, studios, styles] = await Promise.all([
-    readDirectorySource("/directory/cities", citySource),
-    readDirectorySource("/public/studios/slugs", studioSource),
-    readDirectorySource("/directory/style-pages", styleSource),
+    readSitemapSource("/directory/cities", citySource),
+    readSitemapSource("/public/studios/slugs", slugList),
+    sitemapStyles(),
   ]);
   const routes: MetadataRoute.Sitemap = [
     ...cities.map(({ slug }) => ({
@@ -115,81 +129,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route === "/wyjazdy" ? 0.9 : 0.7,
   }));
 
-  let workshopRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const res = await fetch(`${API_URL}/workshops/slugs`);
-    if (res.ok) {
-      const slugs: string[] = await res.json();
-      workshopRoutes = slugs.map((slug) => ({
-        url: `${BASE_URL}/wydarzenia/${slug}`,
-        changeFrequency: "daily" as const,
-        priority: 0.8,
-      }));
-    }
-  } catch (error) {
-    console.error("Failed to fetch workshop slugs for sitemap", error);
+  // Empty collections are valid. A failed request must not publish incomplete XML.
+  const [workshops, retreats, courses, instructors, directoryRoutes, articles] = await Promise.all([
+    readSitemapSource("/workshops/slugs", slugList),
+    readSitemapSource("/retreats/slugs", slugList),
+    readSitemapSource("/courses/slugs", slugList),
+    readSitemapSource("/instructors/slugs", slugList),
+    studioDirectorySitemap(),
+    getPublishedArticles({ allowFixtures: false }),
+  ]);
+
+  function routes(
+    section: string,
+    slugs: string[],
+    changeFrequency: "daily" | "weekly",
+  ): MetadataRoute.Sitemap {
+    return slugs.map((slug) => ({
+      url: BASE_URL + "/" + section + "/" + slug,
+      changeFrequency,
+      priority: changeFrequency === "daily" ? 0.8 : 0.7,
+    }));
   }
-
-  let retreatRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const res = await fetch(`${API_URL}/retreats/slugs`);
-    if (res.ok) {
-      const slugs: string[] = await res.json();
-      retreatRoutes = slugs.map((slug) => ({
-        url: `${BASE_URL}/wyjazdy/${slug}`,
-        changeFrequency: "daily" as const,
-        priority: 0.8,
-      }));
-    }
-  } catch (error) {
-    console.error("Failed to fetch retreat slugs for sitemap", error);
-  }
-
-  let courseRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const res = await fetch(`${API_URL}/courses/slugs`);
-    if (res.ok) {
-      const slugs: string[] = await res.json();
-      courseRoutes = slugs.map((slug) => ({
-        url: `${BASE_URL}/kursy/${slug}`,
-        changeFrequency: "daily" as const,
-        priority: 0.8,
-      }));
-    }
-  } catch (error) {
-    console.error("Failed to fetch course slugs for sitemap", error);
-  }
-
-  let instructorRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const res = await fetch(`${API_URL}/instructors/slugs`);
-    if (res.ok) {
-      const slugs: string[] = await res.json();
-      instructorRoutes = slugs.map((slug) => ({
-        url: `${BASE_URL}/instruktor/${slug}`,
-        // lastModified: new Date(),
-        changeFrequency: "weekly" as const,
-        priority: 0.7,
-      }));
-    }
-  } catch (error) {
-    console.error("Failed to fetch instructor slugs for sitemap", error);
-  }
-
-  const directoryRoutes = await studioDirectorySitemap();
-
-  // Fail the sitemap request on a blog outage rather than silently deleting published
-  // URLs from a successful sitemap. Fixtures never participate, even during next dev.
-  const articles = await getPublishedArticles({ allowFixtures: false });
 
   return [
     ...staticRoutes,
     ...staticWorkshopRoutes,
     ...staticRetreatRoutes,
-    ...workshopRoutes,
-    ...retreatRoutes,
-    ...courseRoutes,
-    ...instructorRoutes,
+    ...routes("wydarzenia", workshops, "daily"),
+    ...routes("wyjazdy", retreats, "daily"),
+    ...routes("kursy", courses, "daily"),
+    ...routes("instruktor", instructors, "weekly"),
     ...directoryRoutes,
     ...blogRubricSitemapEntries(articles),
     ...articleSitemapEntries(articles),
