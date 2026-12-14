@@ -7,11 +7,28 @@ import { paginationArticles } from "./pagination-fixtures";
 let failList = false;
 let missingArticle = false;
 let listReads = 0;
+let failWorkshopSlugs = false;
+let styleReads = 0;
 createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://localhost");
   const { pathname } = url;
   response.setHeader("Content-Type", "application/json");
   if (pathname === "/health") return response.end("{}");
+  if (pathname === "/test-control/workshop-slugs-failure") {
+    failWorkshopSlugs = request.method === "POST";
+    return response.end("{}");
+  }
+  if (pathname === "/workshops/slugs" && failWorkshopSlugs) {
+    response.statusCode = 503;
+    return response.end("{}");
+  }
+  if (pathname === "/test-control/style-reads") return response.end(JSON.stringify({ styleReads }));
+  if (pathname === "/directory/style-pages") {
+    styleReads++;
+    // Exercise the previously failing >8s cold response when requested by the test runner.
+    const delay = Number(process.env.MOCK_STYLE_DELAY_MS ?? 0);
+    return setTimeout(() => response.end("[]"), delay);
+  }
   if (pathname === "/test-control/list-failure") {
     failList = request.method === "POST";
     return response.end("{}");

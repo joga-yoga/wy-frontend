@@ -60,14 +60,15 @@ const nextConfig = {
     ];
   },
   async redirects() {
-    return [
-      {
-        // Blog pagination and historical slugs are canonicalized in the proxy.
-        source: "/:path((?!blog(?:/|$)).*)",
-        has: [{ type: "host", value: "(?:www\\.)?(?:wyjazdy|wydarzenia)\\.yoga" }],
-        destination: "https://joga.yoga/:path*",
-        permanent: true,
-      },
+    const oldDomain = { type: "host", value: "(?:www\\.)?(?:wyjazdy|wydarzenia)\\.yoga" };
+    const canonical = "https://joga.yoga";
+    // Match exact legacy names before the section wildcards. Public /partner/:id
+    // no longer exists. Leave unmapped profiles to the router's real 404.
+    const moves = [
+      { source: "/workshops/sitemap.xml", destination: "/sitemap.xml", permanent: true },
+      { source: "/retreats/sitemap.xml", destination: "/sitemap.xml", permanent: true },
+      { source: "/wydarzenia/sitemap.xml", destination: "/sitemap.xml", permanent: true },
+      { source: "/wyjazdy/sitemap.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/instructor/dodaj", destination: "/instruktor/dodaj", permanent: true },
       {
         source: "/instructor/dodaj/:path*",
@@ -77,13 +78,13 @@ const nextConfig = {
 
       // Specific retreat redirects (renamed/replaced slugs)
       {
-        source: "/wyjazdy/april-6-retreat-by-karina-krueger",
+        source: "/:section(wyjazdy|retreats)/april-6-retreat-by-karina-krueger",
         destination: "/wyjazdy/nepal",
         permanent: true,
       },
       {
         source:
-          "/wyjazdy/podroz-w-glab-siebie-retreat-z-wykladami-thay-thien-sona-joga-i-medytacja",
+          "/:section(wyjazdy|retreats)/podroz-w-glab-siebie-retreat-z-wykladami-thay-thien-sona-joga-i-medytacja",
         destination: "/wyjazdy/karkonosze",
         permanent: true,
       },
@@ -95,46 +96,49 @@ const nextConfig = {
       { source: "/retreats/partners", destination: "/", permanent: true },
       // Old English paths → Polish paths (bare + wildcard, explicit for RSC reliability)
       { source: "/workshops", destination: "/wydarzenia", permanent: true },
-      { source: "/workshops/:path*", destination: "/wydarzenia/:path*", permanent: true },
+      {
+        source: "/workshops/:path((?!(?:partner|organizer)/[^/]+$).*)",
+        destination: "/wydarzenia/:path*",
+        permanent: true,
+      },
       { source: "/retreats", destination: "/wyjazdy", permanent: true },
-      { source: "/retreats/:path*", destination: "/wyjazdy/:path*", permanent: true },
+      {
+        source: "/retreats/:path((?!(?:partner|organizer)/[^/]+$).*)",
+        destination: "/wyjazdy/:path*",
+        permanent: true,
+      },
       { source: "/classes", destination: "/zajecia", permanent: true },
       { source: "/classes/:path*", destination: "/zajecia/:path*", permanent: true },
-      // Section-specific partner pages → shared /partner/:id
+    ];
+    return [
+      // XML locations submitted for wyjazdy.yoga before the platform migration.
       {
-        source: "/wydarzenia/partner/:organizerId",
-        destination: "/partner/:organizerId",
+        source: "/:file(sitemap-tag|sitemap-index-1).xml",
+        has: [{ type: "host", value: "(?:www\\.)?wyjazdy\\.yoga" }],
+        destination: canonical + "/sitemap.xml",
         permanent: true,
       },
       {
-        source: "/wyjazdy/partner/:organizerId",
-        destination: "/partner/:organizerId",
+        source: "/sitemap.xml",
+        has: [{ type: "host", value: "(?:www\\.)?wiedza\\.joga\\.yoga" }],
+        destination: canonical + "/sitemap.xml",
         permanent: true,
       },
-      // Legacy organizer slugs
-      { source: "/organizer/:organizerId", destination: "/partner/:organizerId", permanent: true },
+      // Resolve both host and path in a single redirect on the retired domains.
+      ...moves.map((rule) => ({
+        ...rule,
+        has: [oldDomain],
+        destination: canonical + rule.destination,
+      })),
       {
-        source: "/workshops/organizer/:organizerId",
-        destination: "/partner/:organizerId",
+        // The proxy normalizes blog pagination and historical article slugs.
+        source:
+          "/:path((?!blog(?:/|$)|(?:(?:workshops|retreats|wydarzenia|wyjazdy)/)?(?:partner|organizer)/[^/]+$).*)",
+        has: [oldDomain],
+        destination: canonical + "/:path*",
         permanent: true,
       },
-      {
-        source: "/retreats/organizer/:organizerId",
-        destination: "/partner/:organizerId",
-        permanent: true,
-      },
-      {
-        source: "/workshops/partner/:organizerId",
-        destination: "/partner/:organizerId",
-        permanent: true,
-      },
-      {
-        source: "/retreats/partner/:organizerId",
-        destination: "/partner/:organizerId",
-        permanent: true,
-      },
-      { source: "/workshops/sitemap.xml", destination: "/sitemap.xml", permanent: true },
-      { source: "/retreats/sitemap.xml", destination: "/sitemap.xml", permanent: true },
+      ...moves,
     ];
   },
 };
