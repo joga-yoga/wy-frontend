@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
 
 export class EventDetailNotFoundError extends Error {
   constructor(
@@ -30,72 +30,62 @@ function safeErrorDetails(error: unknown) {
   return { message: String(error) };
 }
 
-export async function fetchEventDetail<T>(
-  eventType: "class" | "retreat" | "workshop" | "course",
-  id: string,
-): Promise<T> {
-  "use cache";
+// Share the result between metadata and the page only for this render.
+// A later request must see both removals and newly published events.
+export const fetchEventDetail = cache(
+  async <T>(eventType: "class" | "retreat" | "workshop" | "course", id: string): Promise<T> => {
+    const baseUrl = process.env.NEXT_PUBLIC_API_ENDPOINT;
+    if (!baseUrl) {
+      throw new Error("NEXT_PUBLIC_API_ENDPOINT is not configured");
+    }
 
-  const baseUrl = process.env.NEXT_PUBLIC_API_ENDPOINT;
-  if (!baseUrl) {
-    throw new Error("NEXT_PUBLIC_API_ENDPOINT is not configured");
-  }
+    const collection =
+      eventType === "class" ? "classes" : eventType === "course" ? "courses" : `${eventType}s`;
 
-  const collection =
-    eventType === "class" ? "classes" : eventType === "course" ? "courses" : `${eventType}s`;
-  cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
-  cacheTag(collection, `${eventType}:${id}`);
+    const url = `${baseUrl}/${collection}/${id}`;
+    const startedAt = Date.now();
 
-  const url = `${baseUrl}/${collection}/${id}`;
-  const startedAt = Date.now();
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      const durationMs = Date.now() - startedAt;
 
-  try {
-    const res = await fetch(url);
-    const durationMs = Date.now() - startedAt;
+      if (res.status === 404) {
+        throw new EventDetailNotFoundError(eventType, id, url);
+      }
 
-    if (res.status === 404) {
-      console.warn("[event-detail] not found", {
+      if (!res.ok) {
+        const body = await res.text().catch(() => null);
+        console.error("[event-detail] backend returned error", {
+          eventType,
+          id,
+          url,
+          status: res.status,
+          statusText: res.statusText,
+          durationMs,
+          body,
+        });
+        throw new Error(`Failed to fetch ${eventType}: ${res.status} ${res.statusText}`);
+      }
+
+      const data = await res.json();
+
+      return {
+        ...(data as object),
+        organizer: data.partner ?? data.organizer ?? null,
+      } as T;
+    } catch (error) {
+      if (isEventDetailNotFoundError(error)) {
+        throw error;
+      }
+
+      console.error("[event-detail] request failed", {
         eventType,
         id,
         url,
-        status: res.status,
-        durationMs,
+        durationMs: Date.now() - startedAt,
+        error: safeErrorDetails(error),
       });
-      throw new EventDetailNotFoundError(eventType, id, url);
-    }
-
-    if (!res.ok) {
-      const body = await res.text().catch(() => null);
-      console.error("[event-detail] backend returned error", {
-        eventType,
-        id,
-        url,
-        status: res.status,
-        statusText: res.statusText,
-        durationMs,
-        body,
-      });
-      throw new Error(`Failed to fetch ${eventType}: ${res.status} ${res.statusText}`);
-    }
-
-    const data = await res.json();
-
-    return {
-      ...(data as object),
-      organizer: data.partner ?? data.organizer ?? null,
-    } as T;
-  } catch (error) {
-    if (isEventDetailNotFoundError(error)) {
       throw error;
     }
-
-    console.error("[event-detail] request failed", {
-      eventType,
-      id,
-      url,
-      durationMs: Date.now() - startedAt,
-      error: safeErrorDetails(error),
-    });
-    throw error;
-  }
-}
+  },
+);
