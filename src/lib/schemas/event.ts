@@ -66,6 +66,7 @@ export const retreatFormSchema = yup
       }),
     currency: yup
       .string()
+      .nullable()
       .length(3, "Waluta musi mieć 3 znaki")
       .when("is_public", {
         is: true,

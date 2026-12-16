@@ -516,14 +516,10 @@ export function EventForm({
           } else if (initialValue !== undefined && initialValue !== null) {
             (dataForReset as any)[fieldKey] = initialValue;
           } else if (fieldKey === "currency" && !initialValue) {
-            dataForReset[fieldKey] = "PLN";
+            dataForReset[fieldKey] = null;
           } else if (fieldKey === "language" && !initialValue) {
-            dataForReset[fieldKey] = "pl";
+            dataForReset[fieldKey] = "";
           }
-        }
-
-        if (!dataForReset.language) {
-          dataForReset.language = "pl";
         }
 
         // Ensure RHF's is_public state is also initialized
