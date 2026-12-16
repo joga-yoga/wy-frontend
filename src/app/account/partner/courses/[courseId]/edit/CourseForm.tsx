@@ -66,6 +66,7 @@ import type {
 
 interface CourseFormProps {
   routeId: string;
+  initialValues?: CourseFormValues;
 }
 
 type SubmitIntent = "draft" | "publish" | "hide";
@@ -126,7 +127,7 @@ function blockInvalidNumberChars(event: KeyboardEvent<HTMLInputElement>) {
   }
 }
 
-export function CourseForm({ routeId }: CourseFormProps) {
+export function CourseForm({ routeId, initialValues = emptyCourseFormValues }: CourseFormProps) {
   const router = useRouter();
   const { toast } = useToast();
   const isCreateRoute = routeId === "create";
@@ -163,7 +164,7 @@ export function CourseForm({ routeId }: CourseFormProps) {
     formState: { errors, isDirty, isSubmitting },
   } = useForm<CourseFormValues>({
     resolver,
-    defaultValues: emptyCourseFormValues,
+    defaultValues: initialValues,
     mode: "onSubmit",
   });
 
@@ -179,13 +180,19 @@ export function CourseForm({ routeId }: CourseFormProps) {
     setCourseId(null);
     setIsLoading(false);
     setLoadError(null);
-    setIsPaymentExpanded(false);
-    setIsDepositEnabled(false);
+    setIsPaymentExpanded(
+      Boolean(
+        initialValues.deposit_amount ||
+          initialValues.payment_terms ||
+          initialValues.balance_payment_methods.length,
+      ),
+    );
+    setIsDepositEnabled(Boolean(initialValues.deposit_amount));
     setCurrentIsPublic(false);
     setIsUploadingImage(false);
     setDirectUploadError(null);
     setPendingImages([]);
-    reset(emptyCourseFormValues);
+    reset(initialValues);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -500,6 +507,20 @@ export function CourseForm({ routeId }: CourseFormProps) {
               </Section>
 
               <Section id="course-program-section" title="Program kursu">
+                {values.training_hours !== undefined && (
+                  <div className="space-y-2">
+                    <label className="text-base font-semibold" htmlFor="training_hours">
+                      Łączna liczba godzin szkolenia
+                    </label>
+                    <Input
+                      id="training_hours"
+                      type="number"
+                      step="any"
+                      className={fieldClass()}
+                      {...register("training_hours")}
+                    />
+                  </div>
+                )}
                 <CourseModuleBuilder
                   modules={values.modules ?? []}
                   errors={errors}

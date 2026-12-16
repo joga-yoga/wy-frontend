@@ -137,7 +137,7 @@ export const EventDetailsSection = ({
           render={({ field }) => (
             <Select
               onValueChange={field.onChange}
-              value={field.value || "pl"}
+              value={field.value ?? ""}
               onOpenChange={(isOpen) => isOpen && focusTip("language")}
             >
               <SelectTrigger onFocus={() => focusTip("language")}>

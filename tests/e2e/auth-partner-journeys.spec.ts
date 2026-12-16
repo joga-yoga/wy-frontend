@@ -373,7 +373,10 @@ for (const path of [
   });
 }
 
-test("homepage CTA opens authentication without provisioning a Partner", async ({ page, context }) => {
+test("homepage CTA opens authentication without provisioning a Partner", async ({
+  page,
+  context,
+}) => {
   const state = await fixture(context);
   await page.goto("/");
   await page.getByRole("button", { name: "Tylko niezbędne" }).click();
@@ -590,7 +593,9 @@ for (const [kind, publicPath, existing] of [
       await page.getByRole("button", { name: "Zaloguj się", exact: true }).click();
     }
     await expect(page).toHaveURL(`http://localhost:3000${target}`);
-    await expect(page.getByLabel("URL wydarzenia")).toHaveValue(url);
+    await expect(
+      page.getByLabel(kind === "retreat" ? "URL wyjazdu" : "URL wydarzenia"),
+    ).toHaveValue(url);
     expect(state.creates).toBe(existing ? 0 : 1);
   });
 }

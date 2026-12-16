@@ -57,6 +57,7 @@ export interface CourseLocation {
 export type PaymentMethod = "online" | "cash" | "bank_transfer";
 
 export interface CourseFormValues {
+  training_hours?: number | string | null;
   title: string;
   description?: string | null;
   is_teacher_training: boolean;
@@ -90,6 +91,7 @@ export interface CourseFormValues {
 }
 
 export interface CourseApiResponse {
+  training_hours?: number | null;
   id: string;
   title: string;
   description?: string | null;
@@ -120,8 +122,18 @@ export interface CourseApiResponse {
   instructors?: CourseInstructor[] | null;
 }
 
+export type CourseDraft = Omit<
+  Partial<CourseApiResponse>,
+  "id" | "skill_level" | "location" | "image_ids" | "instructors" | "is_public" | "published_at"
+> & {
+  skill_level?: string;
+  location_id?: string;
+};
+
 export type CoursePayload = Omit<
   CourseFormValues,
+  | "currency"
+  | "training_hours"
   | "certificationChoice"
   | "certificationName"
   | "instructors"
@@ -143,6 +155,8 @@ export type CoursePayload = Omit<
   | "image_ids"
 > & {
   title: string;
+  currency: string | null;
+  training_hours?: number | null;
   description: string | null;
   start_date: string | null;
   end_date: string | null;

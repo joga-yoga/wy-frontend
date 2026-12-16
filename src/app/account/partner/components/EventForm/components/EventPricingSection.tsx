@@ -72,7 +72,7 @@ export const EventPricingSection = ({
               control={control}
               defaultValue="PLN"
               render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value || "PLN"}>
+                <Select onValueChange={field.onChange} value={field.value ?? ""}>
                   <SelectTrigger id="currency" onFocus={() => focusTip("price")}>
                     <SelectValue placeholder="Wybierz walutę" />
                   </SelectTrigger>
