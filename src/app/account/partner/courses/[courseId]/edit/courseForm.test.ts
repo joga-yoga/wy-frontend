@@ -5,6 +5,8 @@ import {
   courseDraftSchema,
   coursePublishSchema,
   deriveCourseFormat,
+  formValuesFromCourse,
+  formValuesFromDraft,
   getModuleHoursTotal,
   setCourseFormat,
 } from "./courseFormModel";
@@ -44,6 +46,46 @@ const baseValues: CourseFormValues = {
 };
 
 async function main() {
+  const minimal = formValuesFromDraft({ title: "Ruch", description: "Joga", training_hours: 40 });
+  const partial = buildCoursePayload(minimal);
+  assert.equal(partial.training_hours, 40);
+  assert.deepEqual(partial.program, []);
+  assert.deepEqual(partial.modules, []);
+  assert.equal(partial.enrollment_closes, null);
+  assert.equal(partial.currency, null);
+  assert.equal(partial.price, null);
+  assert.equal(partial.start_date, null);
+  assert.equal(partial.end_date, null);
+  assert.equal(partial.is_public, false);
+
+  const course = formValuesFromDraft({
+    title: "Kurs",
+    skill_level: "Początkujący",
+    training_hours: 40,
+    modules: [{ title: "Anatomia", hours: 8 }],
+    program: [{ start_date: "2021-05-01", description: "Ruch" }],
+    enrollment_closes: "2021-04-15",
+    price: 500.5,
+    currency: "EUR",
+    deposit_amount: 100,
+    is_onsite: true,
+    location_id: "venue",
+    certification: { type: "recognized", designation: "RYT_200" },
+  });
+  assert.equal(course.certificationChoice, "recognized:RYT_200");
+  assert.equal(course.skill_level, "Początkujący");
+  const payload = buildCoursePayload({ ...course, title: "Po zmianie", training_hours: "42" });
+  assert.equal(payload.location_id, "venue");
+  assert.equal(payload.price, 500.5);
+  assert.equal(payload.deposit_amount, 100);
+  const reopened = formValuesFromCourse({ ...payload, location: { id: "venue", title: "Sala" } });
+  assert.equal(reopened.training_hours, 42);
+  assert.equal(reopened.modules[0].hours, 8);
+  assert.equal(reopened.program[0].start_date, "2021-05-01");
+  assert.equal(reopened.enrollment_closes, "2021-04-15");
+  assert.equal(reopened.title, "Po zmianie");
+  assert.equal(reopened.certificationChoice, "recognized:RYT_200");
+
   await courseDraftSchema.validate({ ...baseValues, title: "Szkic" });
   await assert.rejects(courseDraftSchema.validate({ ...baseValues, title: "" }), /Nazwa kursu/);
 

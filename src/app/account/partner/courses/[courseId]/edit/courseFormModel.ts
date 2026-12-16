@@ -4,6 +4,7 @@ import type {
   CertificationChoice,
   CertificationDesignation,
   CourseApiResponse,
+  CourseDraft,
   CourseFormat,
   CourseFormValues,
   CourseModuleValue,
@@ -309,7 +310,10 @@ export function buildCoursePayload(values: CourseFormValues): CoursePayload {
     instructor_ids: values.instructor_ids ?? [],
     certification: buildCertificationPayload(values.certificationChoice, values.certificationName),
     price: cleanNumber(values.price),
-    currency: values.currency || "PLN",
+    currency: values.currency || null,
+    ...(values.training_hours !== undefined && {
+      training_hours: cleanNumber(values.training_hours),
+    }),
     deposit_amount: cleanNumber(values.deposit_amount),
     balance_payment_methods: (values.balance_payment_methods ?? []) as PaymentMethod[],
     payment_terms: cleanString(values.payment_terms),
@@ -324,7 +328,21 @@ export function buildCoursePayload(values: CourseFormValues): CoursePayload {
   };
 }
 
-export function formValuesFromCourse(course: CourseApiResponse): CourseFormValues {
+export function formValuesFromDraft(draft: CourseDraft): CourseFormValues {
+  return {
+    ...formValuesFromCourse({
+      ...draft,
+      skill_level: draft.skill_level ? [draft.skill_level] : [],
+    }),
+    location_id: draft.location_id ?? null,
+    image_ids: [],
+    instructor_ids: [],
+    instructors: [],
+    is_public: false,
+  };
+}
+
+export function formValuesFromCourse(course: Partial<CourseApiResponse>): CourseFormValues {
   const instructors = course.instructors ?? [];
   const certificationChoice = certificationChoiceFromApi(course.certification);
 
@@ -350,7 +368,8 @@ export function formValuesFromCourse(course: CourseApiResponse): CourseFormValue
     certificationName: course.certification?.name ?? "",
     certification: course.certification ?? null,
     price: course.price ?? "",
-    currency: course.currency ?? "PLN",
+    currency: course.currency ?? "",
+    training_hours: course.training_hours ?? undefined,
     deposit_amount: course.deposit_amount ?? "",
     balance_payment_methods: ((course.balance_payment_methods ?? []) as PaymentMethod[]).filter(
       (method) => method in PAYMENT_METHOD_LABELS,

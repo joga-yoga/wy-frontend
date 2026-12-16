@@ -17,6 +17,7 @@ import { isValidEventSourceUrl } from "@/lib/pendingEventImport";
 const names = {
   retreat: ["wyjazd", "wyjazdu"],
   workshop: ["wydarzenie", "wydarzenia"],
+  course: ["kurs", "kursu"],
 } as const;
 
 type Mode = "prompt" | "url";
