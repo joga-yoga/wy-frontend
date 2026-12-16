@@ -94,12 +94,13 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
   const { isBookmarksActive, toggleBookmarksView } = useEventsFilter();
   const pathname = usePathname();
 
-  const isWyjazdy = pathname === "/wyjazdy" || pathname.startsWith("/wyjazdy/");
-  const isWydarzenia =
-    pathname === "/wydarzenia" ||
-    pathname.startsWith("/wydarzenia/") ||
-    pathname.startsWith("/kursy/");
-  const isCataloguePage = pathname === "/wydarzenia" || pathname === "/wyjazdy";
+  // The server can see the internal route while the browser sees its Polish URL.
+  // Both must render the same tabs, active indicator and catalogue actions.
+  const [, section, subpage] = pathname.split("/");
+  const isWyjazdy = section === "wyjazdy" || section === "retreats";
+  const isWorkshops = section === "wydarzenia" || section === "workshops";
+  const isWydarzenia = isWorkshops || section === "kursy" || section === "courses";
+  const isCataloguePage = !subpage && (isWorkshops || isWyjazdy);
   const isStudioMarketingPage = pathname === "/system-dla-studiow-jogi";
   // A studio page draws its own overlay header on its hero image, so the site header would
   // be a second one. True of a **managed** studio's page and its schedule and class leaves;
@@ -186,7 +187,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
           <LayoutGroup id="public-header-desktop-tabs">
             <Link
               href="/wydarzenia"
-              aria-current={pathname === "/wydarzenia" ? "page" : undefined}
+              aria-current={isCataloguePage && isWydarzenia ? "page" : undefined}
               className="relative h-full"
             >
               <motion.span
@@ -223,7 +224,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
             </Link>
             <Link
               href="/wyjazdy"
-              aria-current={pathname === "/wyjazdy" ? "page" : undefined}
+              aria-current={isCataloguePage && isWyjazdy ? "page" : undefined}
               className="relative h-full"
             >
               <motion.span
@@ -348,7 +349,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
           <LayoutGroup id="public-header-mobile-tabs">
             <Link
               href="/wydarzenia"
-              aria-current={pathname === "/wydarzenia" ? "page" : undefined}
+              aria-current={isCataloguePage && isWydarzenia ? "page" : undefined}
               className="min-w-[68px]"
             >
               <motion.span
@@ -398,7 +399,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
             </Link>
             <Link
               href="/wyjazdy"
-              aria-current={pathname === "/wyjazdy" ? "page" : undefined}
+              aria-current={isCataloguePage && isWyjazdy ? "page" : undefined}
               className="min-w-[68px]"
             >
               <motion.span
