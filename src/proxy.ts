@@ -224,6 +224,29 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     const target = blogArticleAliasTarget(blogPathname) ?? blogPathname;
     return redirectToCanonicalBlog(request, target);
   }
+  // The public layout streams a fallback before the page can call notFound().
+  const offer = /^\/(wyjazdy|wydarzenia|kursy|courses)\/([^/]+)\/?$/.exec(pathname);
+  if (offer && !["dodaj", "faq"].includes(offer[2])) {
+    const collection =
+      offer[1] === "wyjazdy" ? "retreats" : offer[1] === "wydarzenia" ? "workshops" : "courses";
+    const endpoint = process.env.NEXT_PUBLIC_API_ENDPOINT;
+    const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
+    if (!endpoint) return new NextResponse(null, { status: 503, headers });
+    const result = await fetch(`${endpoint}/${collection}/${offer[2]}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    }).catch(() => null);
+    if (result?.status === 404)
+      return new NextResponse("Nie znaleziono wydarzenia.", { status: 404, headers });
+    const data = result?.ok ? await result.json().catch(() => null) : null;
+    if (typeof data?.is_public !== "boolean")
+      return new NextResponse(null, { status: 503, headers });
+    if (!data.is_public) return new NextResponse(null, { status: 404, headers });
+    const next = NextResponse.next();
+    next.headers.set("Cache-Control", "private, no-store");
+    if (data.no_index) next.headers.set("X-Robots-Tag", "noindex");
+    return next;
+  }
   const rubric = blogRubricForPath(pathname);
   const isBlogListing = pathname === "/blog" || !!rubric;
   let blogPage = 1;
@@ -300,6 +323,10 @@ export const config = {
   matcher: [
     "/blog/:path*",
     "/studio/:slug",
+    "/wyjazdy/:slug",
+    "/wydarzenia/:slug",
+    "/kursy/:slug",
+    "/courses/:slug",
     // Require a non-empty path. Skip only known pass-through pages and sections;
     // unknown first segments still need the city lookup and real HTTP 404s.
     "/((?!_next|api|.*\\.|(?:contact|policy|terms|delete-account|cennik|system-dla-studiow-jogi|instruktorzy)/?$|(?:wydarzenia|wyjazdy|kursy|zajecia|instruktor)(?:/|$)).+)",

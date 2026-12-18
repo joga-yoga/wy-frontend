@@ -42,7 +42,7 @@ export const fetchEventDetail = cache(
     const collection =
       eventType === "class" ? "classes" : eventType === "course" ? "courses" : `${eventType}s`;
 
-    const url = `${baseUrl}/${collection}/${id}`;
+    const url = `${baseUrl}/${collection}/${encodeURIComponent(id)}`;
     const startedAt = Date.now();
 
     try {
@@ -68,6 +68,9 @@ export const fetchEventDetail = cache(
       }
 
       const data = await res.json();
+      if (eventType !== "class" && data.is_public === false) {
+        throw new EventDetailNotFoundError(eventType, id, url);
+      }
 
       return {
         ...(data as object),

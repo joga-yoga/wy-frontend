@@ -63,7 +63,7 @@ export const ReservationBox: React.FC<ReservationBoxProps> = ({
             )}
           </div>
           <Button variant="cta" size="cta" onClick={onReserveClick}>
-            Rezerwacja
+            Wyślij zapytanie
           </Button>
         </div>
       </div>

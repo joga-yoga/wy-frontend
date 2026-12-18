@@ -32,6 +32,7 @@ export interface ProgramDay {
 }
 
 export interface EventOccurrence {
+  status?: string;
   id: string;
   start_time: string;
   end_time: string;
@@ -40,6 +41,13 @@ export interface EventOccurrence {
 
 // Define the event structure based on API response (schema.Event)
 export interface EventDetail {
+  slug?: string | null;
+  organizers?: { name: string; slug: string | null }[];
+  phase?: "upcoming" | "ongoing" | "completed" | "cancelled";
+  can_inquire?: boolean;
+  no_index?: boolean;
+  is_online?: boolean | null;
+  is_onsite?: boolean | null;
   id: string;
   instructors: InstructorDetail[] | null;
   title: string;

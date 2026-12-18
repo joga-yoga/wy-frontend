@@ -25,7 +25,7 @@ const publicPaths = [
   ...["wydarzenia", "wyjazdy", "kursy", "zajecia", "instruktor"].flatMap((root) => [
     `/${root}`,
     `/${root}/`,
-    `/${root}/studia`,
+    ...(["zajecia", "instruktor"].includes(root) ? [`/${root}/studia`] : []),
     `/${root}/abc/grafik?_rsc=1`,
   ]),
 ];
@@ -78,6 +78,32 @@ async function run() {
     for (const path of [...publicPaths, "/artykuly/history", "/artykuly/old.slug"]) {
       assert.equal(matches(path, host), true, host + path);
     }
+  }
+  process.env.NEXT_PUBLIC_API_ENDPOINT = "http://127.0.0.1:8088";
+  const original = globalThis.fetch;
+  try {
+    for (const root of ["kursy", "wydarzenia", "wyjazdy"]) {
+      const path = "/" + root + "/edition";
+      assert.equal(matches(path), true);
+      for (const [status, expected] of [
+        [404, 404],
+        [500, 503],
+        [200, 200],
+      ]) {
+        globalThis.fetch = async (_url, options) => {
+          assert.equal(options?.cache, "no-store");
+          return Response.json({ is_public: true, no_index: true }, { status });
+        };
+        const response = await proxy(
+          new NextRequest("https://joga.yoga" + path),
+          {} as NextFetchEvent,
+        );
+        assert.equal(response.status, expected);
+        assert.equal(response.headers.get("x-robots-tag"), "noindex");
+      }
+    }
+  } finally {
+    globalThis.fetch = original;
   }
   console.log("proxy.test.ts: ok");
 }

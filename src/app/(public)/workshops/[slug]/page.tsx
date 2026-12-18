@@ -8,6 +8,7 @@ import {
   EventMainContent,
   EventSidebar,
 } from "@/app/(public)/retreats/[slug]/components";
+import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/OfferAvailability";
 import { isMultiDayEvent } from "@/app/(public)/retreats/[slug]/helpers";
 import { PublicLocation } from "@/components/common/location/PublicLocation";
 import { PhotoGallery } from "@/components/custom/PhotoGallery";
@@ -49,8 +50,9 @@ export async function generateMetadata(
       project: "workshops",
       title,
       description,
-      path: `/wydarzenia/${slug}`,
+      path: `/wydarzenia/${event.slug || slug}`,
       image: imageUrl || undefined,
+      noIndex: event.no_index,
     }),
   };
 }
@@ -75,16 +77,19 @@ const WorkshopDetailPage = async ({ params }: WorkshopDetailPageProps) => {
   const imageUrl = getOgImageUrl(imageId);
   return (
     <div className="bg-white">
-      <JsonLd
-        data={buildEventJsonLd({
-          project: "workshops",
-          path: `/wydarzenia/${slug}`,
-          event,
-          imageUrl: imageUrl || undefined,
-        })}
-      />
+      {event.phase !== "completed" && (
+        <JsonLd
+          data={buildEventJsonLd({
+            project: "workshops",
+            path: `/wydarzenia/${event.slug || slug}`,
+            event,
+            imageUrl: imageUrl || undefined,
+          })}
+        />
+      )}
       <div className="container-wy mx-auto p-4 pb-3 md:p-8">
         <EventHeader title={event.title} eventId={slug} />
+        <OfferAvailability event={event} showSessions />
         <PhotoGallery images={event.image_ids} alt={event.title} variant="grid" className="mt-3" />
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_428px] gap-y-10 lg:gap-y-0 lg:gap-x-16 mt-3 md:mt-[44px]">
