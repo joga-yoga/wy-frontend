@@ -164,6 +164,7 @@ export interface InstructorEvent {
 
 export interface InstructorDetails {
   instructor: InstructorPublic;
+  can_inquire?: boolean;
   upcoming_retreats: InstructorEvent[];
   past_retreats: InstructorEvent[];
   upcoming_workshops: InstructorEvent[];

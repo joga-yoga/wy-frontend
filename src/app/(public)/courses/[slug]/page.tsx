@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import React from "react";
 
 import { EventHeader } from "@/app/(public)/retreats/[slug]/components";
+import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/OfferAvailability";
 import { PhotoGallery } from "@/components/custom/PhotoGallery";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { isEventDetailNotFoundError } from "@/lib/api/eventDetailFetch";
@@ -47,8 +48,9 @@ export async function generateMetadata(
       project: "workshops",
       title,
       description,
-      path: `/kursy/${slug}`,
+      path: `/kursy/${event.slug || slug}`,
       image: imageUrl || undefined,
+      noIndex: event.no_index,
     }),
   };
 }
@@ -72,18 +74,21 @@ const CourseDetailPage = async ({ params }: CourseDetailPageProps) => {
 
   return (
     <div className="bg-white">
-      <JsonLd
-        data={buildEventJsonLd({
-          project: "workshops",
-          path: `/kursy/${slug}`,
-          event,
-          imageUrl: imageUrl || undefined,
-        })}
-      />
+      {event.phase !== "completed" && (
+        <JsonLd
+          data={buildEventJsonLd({
+            project: "workshops",
+            path: `/kursy/${event.slug || slug}`,
+            event,
+            imageUrl: imageUrl || undefined,
+          })}
+        />
+      )}
       <div className="container-wy mx-auto p-4 pb-3 md:p-8">
         <div className="flex flex-col gap-4">
           <PhotoGallery images={event.image_ids} alt={event.title} variant="grid" />
           <EventHeader title={event.title} eventId={slug} />
+          <OfferAvailability event={event} />
         </div>
         <div className="lg:grid lg:grid-cols-[1fr_360px] lg:gap-12 lg:items-start">
           <CourseMainContent event={event} />

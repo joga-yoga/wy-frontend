@@ -110,7 +110,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
         {submitState === "success" && (
           <div className="rounded-lg bg-green-50 border border-green-200 p-4">
             <p className="text-green-800 font-medium text-center">
-              ✓ Dziękujemy! Twoja rezerwacja została przyjęta. Niedługo się do Ciebie odezwiemy!
+              Zapytanie zapisane. Organizator nie potwierdził jeszcze miejsca.
             </p>
           </div>
         )}
@@ -211,18 +211,16 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                     Wysyłanie...
                   </>
                 ) : (
-                  "Rezerwacja"
+                  "Wyślij zapytanie"
                 )}
               </Button>
 
               {/* Privacy Policy Consent */}
 
+              <p className="text-center text-sm text-gray-600">Zapytanie nie gwarantuje miejsca.</p>
               <p className="text-center text-sm text-gray-600">
-                Twoja wiadomość trafi do organizatora, który potwierdzi rezerwację.
-              </p>
-              <p className="text-center text-sm text-gray-600">
-                Klikając przycisk &quot;Rezerwacja&quot;, wyrażasz zgodę na przetwarzanie swoich
-                danych osobowych w celu realizacji rezerwacji, zgodnie z{" "}
+                Klikając przycisk &quot;Wyślij zapytanie&quot;, wyrażasz zgodę na przetwarzanie
+                swoich danych osobowych w celu obsługi zapytania, zgodnie z{" "}
                 <Link href="/policy" className="underline">
                   Polityką prywatności
                 </Link>

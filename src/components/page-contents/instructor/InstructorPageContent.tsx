@@ -27,7 +27,7 @@ export function InstructorPageContent({
     <InstructorProfileContent
       data={data}
       profile={profile}
-      hideBottomAction={!isPublished}
+      hideBottomAction={!isPublished || data.can_inquire === false}
       schedulePreview={schedulePreview}
       studios={studios}
       notice={

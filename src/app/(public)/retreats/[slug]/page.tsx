@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import React from "react";
 
+import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/OfferAvailability";
 import { PublicLocation } from "@/components/common/location/PublicLocation";
 import { PhotoGallery } from "@/components/custom/PhotoGallery";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -46,8 +47,9 @@ export async function generateMetadata(
       project: "retreats",
       title,
       description,
-      path: `/wyjazdy/${slug}`,
+      path: `/wyjazdy/${event.slug || slug}`,
       image: imageUrl || undefined,
+      noIndex: event.no_index,
     }),
   };
 }
@@ -72,16 +74,19 @@ const EventDetailPage = async ({ params }: EventDetailPageProps) => {
 
   return (
     <div className="bg-white">
-      <JsonLd
-        data={buildEventJsonLd({
-          project: "retreats",
-          path: `/wyjazdy/${slug}`,
-          event,
-          imageUrl: imageUrl || undefined,
-        })}
-      />
+      {event.phase !== "completed" && (
+        <JsonLd
+          data={buildEventJsonLd({
+            project: "retreats",
+            path: `/wyjazdy/${event.slug || slug}`,
+            event,
+            imageUrl: imageUrl || undefined,
+          })}
+        />
+      )}
       <div className="container-wy mx-auto p-4 pb-3 md:p-8">
         <EventHeader title={event.title} eventId={slug} />
+        <OfferAvailability event={event} />
         <PhotoGallery images={event.image_ids} alt={event.title} variant="grid" className="mt-3" />
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_400px] gap-y-10 lg:gap-y-0 lg:gap-x-16 mt-3 md:mt-[44px]">

@@ -1,9 +1,10 @@
 import { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 
 import { InstructorPageContent } from "@/components/page-contents/instructor/InstructorPageContent";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getInstructor } from "@/lib/api/getInstructor";
+import { getLiveInstructor } from "@/lib/api/getInstructor";
 import { getInstructorSchedulePreview } from "@/lib/api/getInstructorSchedulePreview";
 import { getInstructorStudios } from "@/lib/api/getInstructorStudios";
 import { getOgImageUrl } from "@/lib/imageHelpers";
@@ -17,8 +18,9 @@ export async function generateMetadata(
   { params }: InstructorPageProps,
   _parent: ResolvingMetadata,
 ): Promise<Metadata> {
+  await connection();
   const { slug } = await params;
-  const data = await getInstructor(slug);
+  const data = await getLiveInstructor(slug);
 
   if (!data) {
     notFound();
@@ -60,9 +62,10 @@ export async function generateMetadata(
 }
 
 export default async function InstructorPage({ params }: InstructorPageProps) {
+  await connection();
   const { slug } = await params;
 
-  const data = await getInstructor(slug);
+  const data = await getLiveInstructor(slug);
 
   if (!data) {
     notFound();

@@ -35,8 +35,9 @@ export function formatDateRange(startStr: string, endStr: string): string {
 export function formatTime(dateStr: string): string | null {
   if (!dateStr.includes("T")) return null;
   const d = new Date(dateStr);
-  const h = d.getHours();
-  const m = d.getMinutes();
+  // The API encodes venue wall time in UTC components, including date-only midnight.
+  const h = d.getUTCHours();
+  const m = d.getUTCMinutes();
   if (h === 0 && m === 0) return null;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }

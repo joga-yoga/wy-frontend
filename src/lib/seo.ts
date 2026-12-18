@@ -92,6 +92,7 @@ export function buildEventJsonLd({
   event: EventDetail;
   imageUrl?: string;
 }) {
+  const calendarDates = path.startsWith("/kursy/") || path.startsWith("/wyjazdy/");
   const location = event.location
     ? compactRecord({
         "@type": "Place",
@@ -115,19 +116,35 @@ export function buildEventJsonLd({
     name: event.title,
     description: stripHtml(event.description),
     image: imageUrl ? [imageUrl] : undefined,
-    startDate: event.start_date,
-    endDate: event.end_date,
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    eventStatus: "https://schema.org/EventScheduled",
+    startDate: calendarDates ? event.start_date?.slice(0, 10) : event.start_date,
+    endDate: calendarDates ? event.end_date?.slice(0, 10) : event.end_date,
+    eventAttendanceMode: event.is_online
+      ? event.is_onsite
+        ? "https://schema.org/MixedEventAttendanceMode"
+        : "https://schema.org/OnlineEventAttendanceMode"
+      : "https://schema.org/OfflineEventAttendanceMode",
+    organizer: event.organizers?.map(({ name, slug }) =>
+      compactRecord({
+        "@type": "Organization",
+        name,
+        url: slug ? absoluteUrl(project, `/studio/${encodeURIComponent(slug)}`) : undefined,
+      }),
+    ),
+    eventStatus:
+      event.phase === "cancelled"
+        ? "https://schema.org/EventCancelled"
+        : "https://schema.org/EventScheduled",
     url: absoluteUrl(project, path),
     location,
     offers:
-      event.price !== null
+      event.price != null &&
+      event.can_inquire !== false &&
+      event.phase !== "completed" &&
+      event.phase !== "cancelled"
         ? compactRecord({
             "@type": "Offer",
             price: event.price,
             priceCurrency: event.currency,
-            availability: "https://schema.org/InStock",
             url: absoluteUrl(project, path),
           })
         : undefined,

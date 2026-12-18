@@ -48,7 +48,7 @@ export const EventSidebar: React.FC<EventSidebarProps> = ({
   return (
     <div className={`flex flex-col gap-5 md:gap-[44px] ${className}`}>
       <div className="flex flex-col gap-2 md:border border-gray-100 rounded-[22px] md:shadow-[0px_8px_16px_8px_#FAFAFA] md:p-5">
-        <EventReservation event={event} project={project} />
+        {event.can_inquire !== false && <EventReservation event={event} project={project} />}
         <div className="border border-gray-100 rounded-t-[20px] md:rounded-t-[4px] rounded-b-[20px]">
           <div className="p-5">
             <div className="space-y-4">
@@ -73,7 +73,7 @@ export const EventSidebar: React.FC<EventSidebarProps> = ({
                 <div>
                   <p className="text-m-header md:text-subheader">Cena</p>
                   <p className="text-m-descript md:text-sub-descript-18 text-gray-500">
-                    {event.price
+                    {event.price != null
                       ? `${event.price.toFixed(2)} ${getCurrencySymbol(event.currency)} za jedną osobę`
                       : "Cena nie podana"}
                   </p>

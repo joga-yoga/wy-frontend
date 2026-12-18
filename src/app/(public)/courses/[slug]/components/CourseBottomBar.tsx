@@ -15,7 +15,7 @@ interface CourseBottomBarProps {
 export const CourseBottomBar: React.FC<CourseBottomBarProps> = ({ event }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  if (!event.price) return null;
+  if (event.price == null || event.can_inquire === false) return null;
 
   const formattedPrice = event.price.toLocaleString("pl-PL");
   const currency = getCurrencySymbol(event.currency);
@@ -43,7 +43,7 @@ export const CourseBottomBar: React.FC<CourseBottomBarProps> = ({ event }) => {
             className="shrink-0"
             onClick={() => setIsModalOpen(true)}
           >
-            Zapisz się
+            Wyślij zapytanie
           </Button>
         </div>
       </div>

@@ -17,7 +17,7 @@ interface CourseSidebarProps {
 export const CourseSidebar: React.FC<CourseSidebarProps> = ({ event }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  if (!event.price) return null;
+  if (event.price == null || event.can_inquire === false) return null;
 
   const currency = getCurrencySymbol(event.currency);
   const hasDates = !!event.start_date;
@@ -78,7 +78,7 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({ event }) => {
 
         {/* CTA */}
         <Button variant="cta" size="cta" className="w-full" onClick={() => setIsModalOpen(true)}>
-          Zapisz się
+          Wyślij zapytanie
         </Button>
 
         {/* Payment terms */}
