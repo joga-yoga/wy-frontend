@@ -1,72 +1,95 @@
-import { Clock } from "lucide-react";
-import React from "react";
-
 import { Button } from "@/components/ui/button";
 import useIsMobile from "@/hooks/useIsMobile";
-import { formatDateRange, formatDateTimeRange, formatDurationInHours } from "@/lib/formatDateRange";
+import { formatDateRange, formatDateTimeRange } from "@/lib/formatDateRange";
 import { scrollTo } from "@/lib/scrollTo";
 import { cn } from "@/lib/utils";
 
+import type { EventDetail, EventOccurrence } from "../types";
+
 interface ReservationBoxProps {
   project: "retreats" | "workshops";
-  startDate: string;
-  endDate: string | null;
+  event: EventDetail;
+  sessions?: EventDetail["occurrences"];
   className?: string;
-  onReserveClick: () => void;
+  onReserveClick?: () => void;
 }
 
-export const ReservationBox: React.FC<ReservationBoxProps> = ({
+function sessionTime({ start_time, end_time }: EventOccurrence) {
+  const start = formatDateTimeRange(start_time);
+  if (!end_time?.includes("T") || end_time.includes("T23:59:59")) return start;
+  if (start_time.slice(0, 10) !== end_time.slice(0, 10)) {
+    return formatDateTimeRange(start_time, end_time);
+  }
+  return `${start} – ${end_time.slice(11, 16)}`;
+}
+
+export function ReservationBox({
   project,
-  startDate,
-  endDate,
+  event,
+  sessions,
   className,
   onReserveClick,
-}) => {
-  const isMobile = useIsMobile();
+}: ReservationBoxProps) {
+  const isMobile = useIsMobile(1024);
+  const multiple = (sessions?.length ?? 0) > 1;
   return (
     <div className={className}>
-      <div className="px-5 py-5 md:py-8">
-        <div className="flex justify-between items-center">
-          <div>
-            {project === "retreats" ? (
-              <>
-                <p className={cn("font-medium text-h-small md:text-descr-under-big-head")}>
-                  {formatDateRange(startDate, endDate)}
-                </p>
-                <span
-                  onClick={() =>
-                    scrollTo(
-                      isMobile ? "cancellation-policy-mobile" : "cancellation-policy",
-                      isMobile ? 72 + 20 : undefined,
-                    )
+      <div
+        className={cn(
+          "flex gap-3 px-5 py-5 md:py-8",
+          multiple ? "flex-col" : "justify-between items-center",
+        )}
+      >
+        <div>
+          {project === "retreats" ? (
+            <p className="font-medium text-h-small md:text-descr-under-big-head">
+              {formatDateRange(event.start_date, event.end_date)}
+            </p>
+          ) : sessions?.length ? (
+            <ul className="space-y-2" aria-label="Terminy wydarzenia">
+              {sessions.map((session) => (
+                <li
+                  key={session.id}
+                  className={
+                    multiple ? "text-m-descript md:text-sub-descript-18" : "font-medium text-xl"
                   }
-                  className="text-m-sunscript-font md:text-sub-descript-18 text-gray-500 underline cursor-pointer"
                 >
-                  Zasady anulacji
-                </span>
-              </>
-            ) : (
-              <>
-                <p className="font-medium text-xl">{formatDateTimeRange(startDate)}</p>
-                <span
-                  onClick={() =>
-                    scrollTo(
-                      isMobile ? "cancellation-policy-mobile" : "cancellation-policy",
-                      isMobile ? 72 + 20 : undefined,
-                    )
-                  }
-                  className="text-m-sunscript-font md:text-sub-descript-18 text-gray-500 underline cursor-pointer"
-                >
-                  Zasady anulacji
-                </span>
-              </>
-            )}
-          </div>
-          <Button variant="cta" size="cta" onClick={onReserveClick}>
+                  {session.status === "cancelled" && (
+                    <span className="text-gray-500">Odwołane · </span>
+                  )}
+                  {sessionTime(session)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="font-medium text-xl">{formatDateTimeRange(event.start_date)}</p>
+          )}
+          {event.cancellation_policy && (
+            <button
+              type="button"
+              onClick={() =>
+                scrollTo(
+                  isMobile ? "cancellation-policy-mobile" : "cancellation-policy",
+                  isMobile ? 92 : undefined,
+                )
+              }
+              className="text-m-sunscript-font md:text-sub-descript-18 text-gray-500 underline cursor-pointer"
+            >
+              Zasady anulacji
+            </button>
+          )}
+        </div>
+        {onReserveClick && (
+          <Button
+            className={multiple ? "hidden md:flex" : undefined}
+            variant="cta"
+            size="cta"
+            onClick={onReserveClick}
+          >
             Wyślij zapytanie
           </Button>
-        </div>
+        )}
       </div>
     </div>
   );
-};
+}

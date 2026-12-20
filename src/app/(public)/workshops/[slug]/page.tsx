@@ -8,7 +8,6 @@ import {
   EventMainContent,
   EventSidebar,
 } from "@/app/(public)/retreats/[slug]/components";
-import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/OfferAvailability";
 import { isMultiDayEvent } from "@/app/(public)/retreats/[slug]/helpers";
 import { PublicLocation } from "@/components/common/location/PublicLocation";
 import { PhotoGallery } from "@/components/custom/PhotoGallery";
@@ -89,11 +88,11 @@ const WorkshopDetailPage = async ({ params }: WorkshopDetailPageProps) => {
       )}
       <div className="container-wy mx-auto p-4 pb-3 md:p-8">
         <EventHeader title={event.title} eventId={slug} />
-        <OfferAvailability event={event} showSessions />
         <PhotoGallery images={event.image_ids} alt={event.title} variant="grid" className="mt-3" />
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_428px] gap-y-10 lg:gap-y-0 lg:gap-x-16 mt-3 md:mt-[44px]">
           <EventSidebar
+            showSessions
             event={event}
             className="lg:col-span-1 order-1 lg:order-2"
             project="workshops"
@@ -108,7 +107,7 @@ const WorkshopDetailPage = async ({ params }: WorkshopDetailPageProps) => {
         </div>
 
         <div className="mt-[44px]">
-          <PublicLocation id="map" location={event.location} title={event.title} />
+          <PublicLocation variant="venue" id="map" location={event.location} title={event.title} />
         </div>
       </div>
     </div>

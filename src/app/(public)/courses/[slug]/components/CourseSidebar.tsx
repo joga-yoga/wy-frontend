@@ -3,6 +3,7 @@
 import { CreditCard, Receipt } from "lucide-react";
 import React, { useState } from "react";
 
+import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/OfferAvailability";
 import { ReservationModal } from "@/app/(public)/retreats/[slug]/components/ReservationModal";
 import { Button } from "@/components/ui/button";
 import { getCurrencySymbol } from "@/lib/currency";
@@ -17,7 +18,7 @@ interface CourseSidebarProps {
 export const CourseSidebar: React.FC<CourseSidebarProps> = ({ event }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  if (event.price == null || event.can_inquire === false) return null;
+  const canInquire = event.price != null && event.can_inquire !== false;
 
   const currency = getCurrencySymbol(event.currency);
   const hasDates = !!event.start_date;
@@ -25,32 +26,37 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({ event }) => {
   return (
     <>
       <div className="hidden lg:block sticky top-[100px] self-start border border-gray-200 rounded-2xl shadow-sm p-5 space-y-4 lg:mt-[56px]">
-        {/* Price */}
-        <div>
-          <p className="text-3xl font-bold text-gray-900">
-            {event.price.toLocaleString("pl-PL")} {currency}
-          </p>
-          {event.deposit_amount != null && (
-            <p className="text-sm text-gray-500 mt-1">
-              zadatek {event.deposit_amount.toLocaleString("pl-PL")} {currency}
+        {event.price != null && (
+          <div>
+            <p className="text-3xl font-bold text-gray-900">
+              {event.price.toLocaleString("pl-PL")} {currency}
             </p>
-          )}
-          {event.balance_payment_methods && event.balance_payment_methods.length > 0 && (
-            <div className="flex items-start gap-2 text-sm text-gray-500 mt-1.5">
-              <Receipt className="w-4 h-4 shrink-0 mt-0.5 text-gray-400" />
-              <span>
-                Pozostała kwota:{" "}
-                {event.balance_payment_methods
-                  .map((m) => BALANCE_METHOD_SHORT[m] ?? m)
-                  .join(" lub ")}
-              </span>
-            </div>
-          )}
-        </div>
+            {event.deposit_amount != null && (
+              <p className="text-sm text-gray-500 mt-1">
+                zadatek {event.deposit_amount.toLocaleString("pl-PL")} {currency}
+              </p>
+            )}
+            {event.balance_payment_methods && event.balance_payment_methods.length > 0 && (
+              <div className="flex items-start gap-2 text-sm text-gray-500 mt-1.5">
+                <Receipt className="w-4 h-4 shrink-0 mt-0.5 text-gray-400" />
+                <span>
+                  Pozostała kwota:{" "}
+                  {event.balance_payment_methods
+                    .map((m) => BALANCE_METHOD_SHORT[m] ?? m)
+                    .join(" lub ")}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Dates — border-t replaces the standalone <hr> to avoid double space-y gap */}
         {hasDates && (
-          <div className="border-t border-gray-200 pt-4 space-y-2">
+          <div
+            className={
+              event.price != null ? "border-t border-gray-200 pt-4 space-y-2" : "space-y-2"
+            }
+          >
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Początek</span>
               <span className="text-gray-900 font-medium">
@@ -76,10 +82,12 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({ event }) => {
           </div>
         )}
 
-        {/* CTA */}
-        <Button variant="cta" size="cta" className="w-full" onClick={() => setIsModalOpen(true)}>
-          Wyślij zapytanie
-        </Button>
+        <OfferAvailability event={event} />
+        {canInquire && (
+          <Button variant="cta" size="cta" className="w-full" onClick={() => setIsModalOpen(true)}>
+            Wyślij zapytanie
+          </Button>
+        )}
 
         {/* Payment terms */}
         {event.payment_terms && (
@@ -90,12 +98,14 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({ event }) => {
         )}
       </div>
 
-      <ReservationModal
-        event={event}
-        isOpen={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        project="workshops"
-      />
+      {canInquire && (
+        <ReservationModal
+          event={event}
+          isOpen={isModalOpen}
+          onOpenChange={setIsModalOpen}
+          project="workshops"
+        />
+      )}
     </>
   );
 };

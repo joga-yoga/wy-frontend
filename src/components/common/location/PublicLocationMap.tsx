@@ -33,6 +33,7 @@ function LeafletMap({ dragging, latitude, longitude, scrollWheelZoom }: LeafletM
       if (!containerRef.current || !isMounted) return;
 
       const L = await import("leaflet");
+      if (!isMounted || !containerRef.current) return;
 
       L.Icon.Default.mergeOptions({
         iconRetinaUrl: "/leaflet/marker-icon-2x.png",
@@ -85,7 +86,7 @@ export function PublicLocationMap({ latitude, longitude, title }: PublicLocation
   if (!isClient) {
     return (
       <div className="flex h-48 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
-        Loading map...
+        Ładowanie mapy…
       </div>
     );
   }
@@ -103,6 +104,7 @@ export function PublicLocationMap({ latitude, longitude, title }: PublicLocation
           <DialogTrigger
             render={
               <Button
+                aria-label="Powiększ mapę"
                 className="absolute top-2 right-2 z-10 rounded-full"
                 variant="secondary"
                 size="icon"

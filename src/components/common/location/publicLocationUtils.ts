@@ -24,13 +24,33 @@ function formatLocationQuery(location: PublicLocationData): string {
   return [street, city, location.state_province, location.country].filter(Boolean).join(", ");
 }
 
-export function buildGoogleMapsHref(location: PublicLocationData): string {
-  const address = formatLocationQuery(location);
-  const coordinates =
-    location.latitude != null && location.longitude != null
-      ? `${location.latitude},${location.longitude}`
-      : "";
-  const query = address || coordinates || location.title || location.google_place_id;
+export function formatVenueAddress(location: PublicLocationData): string {
+  // Older venues can already have the entire postal address in one field.
+  if (location.address || location.address_line1?.includes(","))
+    return formatDisplayAddress(location);
+  return formatLocationQuery(location) || formatDisplayAddress(location);
+}
+
+export function hasMapPin(location: PublicLocationData): location is PublicLocationData & {
+  latitude: number;
+  longitude: number;
+} {
+  const { latitude, longitude } = location;
+  return (
+    latitude != null && longitude != null && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+  );
+}
+
+export function buildGoogleMapsHref(location: PublicLocationData, preferPin = false): string {
+  const address = preferPin ? formatVenueAddress(location) : formatLocationQuery(location);
+  const coordinates = hasMapPin(location) ? `${location.latitude},${location.longitude}` : "";
+  // A verified, manually corrected venue pin can differ from the street centroid.
+  const query =
+    (preferPin && !location.google_place_id && coordinates) ||
+    address ||
+    coordinates ||
+    location.title ||
+    location.google_place_id;
 
   if (!query) return "https://www.google.com/maps";
 

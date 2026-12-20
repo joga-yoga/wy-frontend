@@ -31,11 +31,8 @@ interface StudioPageProps {
 /**
  * One URL, two stores.
  *
- * A **managed** studio is a `Studio` row. An **unclaimed directory** studio is a row in
- * `directory_studios` and has no `Studio` at all — one is minted at claim, and the slug moves
- * with it. That hand-over is what keeps the URL stable through a claim: the page is published
- * and indexed before, during and after, which is the point of a claim funnel that does not
- * punish the action it wants.
+ * An unclaimed listing can already organize offers through a hidden Studio placeholder.
+ * Its directory row serves the public profile until claim hands the same slug to Studio.
  *
  * The managed lookup is tried first and the directory is the fallback. The two sets never
  * overlap — the backend asserts it — so the order is about cost, not correctness.

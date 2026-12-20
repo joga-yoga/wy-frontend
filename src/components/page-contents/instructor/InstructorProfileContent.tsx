@@ -3,6 +3,7 @@
 import { type ReactNode, useState } from "react";
 
 import type { InstructorPublicSchedulePreviewResponse } from "@/app/(public)/instructor/[slug]/schedule/types";
+import { ProfileEventSection } from "@/components/common/ProfileEventSection";
 import type { StudioCardData } from "@/components/common/StudioCard";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -11,7 +12,6 @@ import type { InstructorDetails } from "@/types/instructor";
 import { CompletedItemsPreview } from "./components/CompletedItemsPreview";
 import { InstructorClassesPreviewSection } from "./components/InstructorClassesPreviewSection";
 import { InstructorContactDrawer } from "./components/InstructorContactDrawer";
-import { InstructorEventSection } from "./components/InstructorEventSection";
 import { InstructorHero } from "./components/InstructorHero";
 import {
   AboutInstructor,
@@ -131,7 +131,7 @@ export function InstructorProfileContent({
         {hasRetreats && (
           <>
             {sampleSections.retreats && <SampleDataMarker />}
-            <InstructorEventSection
+            <ProfileEventSection
               id="instructor-retreats-title"
               title="Wyjazdy"
               items={profile.retreats}
@@ -143,7 +143,7 @@ export function InstructorProfileContent({
         {hasWorkshops && (
           <>
             {sampleSections.workshops && <SampleDataMarker />}
-            <InstructorEventSection
+            <ProfileEventSection
               id="instructor-workshops-title"
               title="Wydarzenia"
               items={profile.workshops}

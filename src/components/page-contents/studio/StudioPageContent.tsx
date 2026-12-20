@@ -36,6 +36,7 @@ import {
   groupOccurrencesByDay,
 } from "./scheduleSneakUtils";
 import { SportCardList } from "./SportCardList";
+import { StudioOffers } from "./StudioOffers";
 
 interface StudioPageContentProps {
   studio: StudioPublic;
@@ -365,6 +366,7 @@ export function StudioPageContent({
         />
       )}
       {!previewMode && studio.slug && <ZajeciaPreviewSection studioSlug={studio.slug} />}
+      <StudioOffers events={studio.upcoming_events} />
       <InstructorsSection studio={studio} />
       <PricingSection studio={studio} />
       <SportCardsSection studio={studio} />

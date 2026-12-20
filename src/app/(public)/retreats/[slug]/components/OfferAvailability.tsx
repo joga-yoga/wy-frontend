@@ -2,54 +2,38 @@ import Link from "next/link";
 
 import type { EventDetail } from "../types";
 
-export function OfferAvailability({
-  event,
-  showSessions = false,
-}: {
-  event: EventDetail;
-  showSessions?: boolean;
-}) {
-  const phase = event.phase;
-  const closed = phase === "completed" || phase === "cancelled";
+export function OfferAvailability({ event }: { event: EventDetail }) {
+  const { organizers, phase } = event;
+  const status =
+    phase === "completed"
+      ? "Wydarzenie zakończone"
+      : phase === "cancelled"
+        ? "Wydarzenie odwołane"
+        : phase === "ongoing"
+          ? "W trakcie"
+          : null;
+  const unavailable = event.can_inquire === false && phase !== "completed" && phase !== "cancelled";
+  if (!organizers?.length && !status && !unavailable) return null;
+
   return (
-    <section className="my-4 space-y-2" aria-label="Organizator i dostępność">
-      {event.organizers?.map(({ name, slug }, i) => (
-        <p key={i}>
-          Organizator · <strong>{name}</strong>{" "}
-          {slug && (
-            <Link href={`/studio/${encodeURIComponent(slug)}`} className="underline">
-              Zobacz profil organizatora
+    <section aria-label="Organizator i dostępność" className="space-y-1 text-sm text-gray-500">
+      {organizers?.map(({ name, slug }, i) => (
+        <p key={slug ?? i}>
+          Organizator:{" "}
+          {slug ? (
+            <Link
+              href={`/studio/${encodeURIComponent(slug)}`}
+              className="font-medium text-gray-800 underline underline-offset-2 hover:text-primary"
+            >
+              {name}
             </Link>
+          ) : (
+            <span className="font-medium text-gray-800">{name}</span>
           )}
         </p>
       ))}
-      {phase === "completed" && <strong>Wydarzenie zakończone</strong>}
-      {phase === "cancelled" && <strong>Wydarzenie odwołane</strong>}
-      {phase === "ongoing" && <strong>W trakcie</strong>}
-      {event.can_inquire === false && (
-        <>
-          <p>Rezerwacja przez joga.yoga jest niedostępna.</p>
-          <p>
-            {event.start_date?.slice(0, 10)}
-            {event.end_date &&
-              event.end_date.slice(0, 10) !== event.start_date?.slice(0, 10) &&
-              " – " + event.end_date.slice(0, 10)}
-          </p>
-          {!closed && event.price != null && (
-            <p>
-              Cena · {event.price.toLocaleString("pl-PL")} {event.currency}
-            </p>
-          )}
-        </>
-      )}
-      {showSessions &&
-        event.occurrences?.map((session) => (
-          <p key={session.id}>
-            {session.status === "cancelled" && "Odwołane · "}
-            {session.start_time.slice(0, 16).replace("T", " ")} –{" "}
-            {session.end_time.slice(0, 16).replace("T", " ")}
-          </p>
-        ))}
+      {status && <p className="font-medium text-gray-900">{status}</p>}
+      {unavailable && <p>Rezerwacja przez joga.yoga jest niedostępna.</p>}
     </section>
   );
 }
