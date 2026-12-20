@@ -1,4 +1,3 @@
-import { parseISO } from "date-fns";
 import { Clock } from "lucide-react";
 import React from "react";
 
@@ -8,18 +7,19 @@ import CustomSkillLevelIcon from "@/components/icons/CustomSkillLevelIcon";
 import { getCurrencySymbol } from "@/lib/currency";
 import { formatDurationInHours } from "@/lib/formatDateRange";
 
-import { isMultiDayEvent } from "../helpers";
 import { EventDetail } from "../types";
 import { CancellationPolicySection } from "./CancellationPolicySection";
 import { EventReservation } from "./EventReservation";
 import { EventSidebarLocation } from "./EventSidebarLocation";
 import { InstructorSection } from "./InstructorSection";
+import { OfferAvailability } from "./OfferAvailability";
 
 interface EventSidebarProps {
   event: EventDetail;
   className?: string;
   project: "retreats" | "workshops";
   isMultiDay: boolean;
+  showSessions?: boolean;
 }
 
 const skillLevelTranslations: { [key: string]: string } = {
@@ -44,16 +44,18 @@ export const EventSidebar: React.FC<EventSidebarProps> = ({
   className,
   project,
   isMultiDay,
+  showSessions = false,
 }) => {
+  const sessions = showSessions ? event.occurrences : undefined;
   return (
     <div className={`flex flex-col gap-5 md:gap-[44px] ${className}`}>
       <div className="flex flex-col gap-2 md:border border-gray-100 rounded-[22px] md:shadow-[0px_8px_16px_8px_#FAFAFA] md:p-5">
-        {event.can_inquire !== false && <EventReservation event={event} project={project} />}
+        <EventReservation event={event} project={project} sessions={sessions} />
         <div className="border border-gray-100 rounded-t-[20px] md:rounded-t-[4px] rounded-b-[20px]">
           <div className="p-5">
             <div className="space-y-4">
               {event.location ? <EventSidebarLocation location={event.location} /> : null}
-              {project === "workshops" && !isMultiDay && (
+              {project === "workshops" && !isMultiDay && (sessions?.length ?? 0) <= 1 && (
                 <div className="flex items-center gap-3">
                   <div className="h-8 w-8 flex items-center justify-center">
                     <Clock className="h-8 w-8 text-slate-600" />
@@ -100,15 +102,16 @@ export const EventSidebar: React.FC<EventSidebarProps> = ({
                     <CustomLangIcon className="h-8 w-8 text-gray-500" />
                   </div>
                   <div>
-                    <p className="text-m-header md:text-subheader">Język wyjazdu</p>
+                    <p className="text-m-header md:text-subheader">
+                      {project === "retreats" ? "Język wyjazdu" : "Język zajęć"}
+                    </p>
                     <p className="text-m-descript md:text-sub-descript-18 text-gray-500">
-                      {(languageTranslations as any)[event.language.toLowerCase()] ||
-                        event.language}
+                      {languageTranslations[event.language.toLowerCase()] || event.language}
                     </p>
                   </div>
                 </div>
               )}
-              {Boolean((event as any).is_online) && (
+              {event.is_online && (
                 <div className="flex items-center gap-3">
                   <div className="h-8 w-8 flex items-center justify-center">
                     <CustomOnlineIcon className="h-8 w-8 text-gray-500" />
@@ -121,6 +124,7 @@ export const EventSidebar: React.FC<EventSidebarProps> = ({
                   </div>
                 </div>
               )}
+              <OfferAvailability event={event} />
             </div>
           </div>
         </div>

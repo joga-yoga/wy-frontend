@@ -12,16 +12,20 @@ import { ReservationModal } from "./ReservationModal";
 interface EventReservationProps {
   event: EventDetail;
   project: "retreats" | "workshops";
+  sessions?: EventDetail["occurrences"];
 }
 
-export const EventReservation: React.FC<EventReservationProps> = ({ event, project }) => {
+export const EventReservation: React.FC<EventReservationProps> = ({ event, project, sessions }) => {
   const isMobile = useIsMobile();
+  const canInquire = event.can_inquire !== false;
+  const multipleSessions = (sessions?.length ?? 0) > 1;
   const [showFixed, setShowFixed] = useState(false);
   const [isRendered, setIsRendered] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!canInquire) return;
     if (isMobile) {
       setShowFixed(true);
       return;
@@ -44,7 +48,7 @@ export const EventReservation: React.FC<EventReservationProps> = ({ event, proje
         observer.unobserve(currentRef);
       }
     };
-  }, [isMobile]);
+  }, [canInquire, isMobile]);
 
   useEffect(() => {
     if (showFixed) {
@@ -63,17 +67,17 @@ export const EventReservation: React.FC<EventReservationProps> = ({ event, proje
 
   return (
     <>
-      <div ref={ref} className="hidden md:block">
+      <div ref={ref} className={canInquire && !multipleSessions ? "hidden md:block" : undefined}>
         <ReservationBox
-          startDate={event.start_date}
-          endDate={event.end_date}
+          event={event}
+          sessions={sessions}
           className="border border-gray-100 rounded-t-[20px] rounded-b-[4px]"
-          onReserveClick={handleReserveClick}
+          onReserveClick={canInquire ? handleReserveClick : undefined}
           project={project}
         />
       </div>
 
-      {isRendered && (
+      {canInquire && isRendered && (
         <div
           data-toast-anchor=""
           className={cn(
@@ -92,20 +96,22 @@ export const EventReservation: React.FC<EventReservationProps> = ({ event, proje
             )}
           >
             <ReservationBox
-              startDate={event.start_date}
-              endDate={event.end_date}
+              event={event}
+              sessions={multipleSessions ? undefined : sessions}
               onReserveClick={handleReserveClick}
               project={project}
             />
           </div>
         </div>
       )}
-      <ReservationModal
-        event={event}
-        isOpen={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        project={project}
-      />
+      {canInquire && (
+        <ReservationModal
+          event={event}
+          isOpen={isModalOpen}
+          onOpenChange={setIsModalOpen}
+          project={project}
+        />
+      )}
     </>
   );
 };

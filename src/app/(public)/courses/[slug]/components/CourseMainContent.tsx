@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import React from "react";
 
+import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/OfferAvailability";
 import { formatMultiLineText } from "@/app/(public)/retreats/[slug]/helpers";
 import { HashedAvatar } from "@/components/common/HashedAvatar";
 import { PublicLocation } from "@/components/common/location/PublicLocation";
@@ -232,6 +233,10 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
         </div>
       )}
 
+      <div className="lg:hidden mt-4">
+        <OfferAvailability event={event} />
+      </div>
+
       {/* Harmonogram */}
       {hasProgram && (
         <>
@@ -421,7 +426,7 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
       )}
 
       {/* Płatność */}
-      {hasPayment && event.price != null && (
+      {(hasPayment || event.can_inquire === false) && event.price != null && (
         <div className="lg:hidden">
           <hr className="mt-6" />
           <div className="pt-6">
@@ -504,7 +509,7 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
         <>
           <hr className="mt-6" />
           <div className="pt-6">
-            <PublicLocation location={event.location} title={event.title} />
+            <PublicLocation variant="venue" location={event.location} title={event.title} />
           </div>
         </>
       )}

@@ -69,7 +69,21 @@ export interface StudioPublicLocation {
   longitude?: number | null;
 }
 
+export interface StudioOfferCard {
+  id: string;
+  kind: "retreat" | "workshop" | "course";
+  slug: string;
+  title: string;
+  start_date: string | null;
+  end_date: string | null;
+  city: string | null;
+  image_id: string | null;
+  price: number | null;
+  currency: string | null;
+}
+
 export interface StudioPublic {
+  upcoming_events?: StudioOfferCard[];
   public_phone?: string | null;
   city_slug?: string | null;
   is_published?: boolean;
@@ -228,6 +242,7 @@ export interface CityDirectorySummary {
  *  deliberately does not: a price on every row of a city page turns a directory into a
  *  price comparison, while a price on one studio's own page is just a fact about it. */
 export interface DirectoryStudioDetail extends StudioDirectoryItem {
+  upcoming_events?: StudioOfferCard[];
   /** The cheapest single-entry offer the source found. */
   drop_in_price: number | null;
   currency: string | null;

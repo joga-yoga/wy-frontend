@@ -1,3 +1,4 @@
+import type { ProfileEventCardViewModel } from "@/components/common/ProfileEventSection";
 import { formatDateRange } from "@/lib/formatDateRange";
 import type {
   CertificateItem,
@@ -22,16 +23,8 @@ export type InstructorCertificateViewModel = {
 
 export type InstructorEventKind = "retreat" | "workshop";
 
-export type InstructorEventCardViewModel = {
-  id: string;
+export type InstructorEventCardViewModel = ProfileEventCardViewModel & {
   kind: InstructorEventKind;
-  href: string | null;
-  dateLabel: string;
-  timeLabel: string | null;
-  title: string;
-  excerpt: string;
-  priceLabel: string;
-  imageId: string | null;
 };
 
 export type CompletedItemViewModel = {

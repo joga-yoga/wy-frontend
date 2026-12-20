@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { CourseBottomBar } from "@/app/(public)/courses/[slug]/components/CourseBottomBar";
 import { CourseSidebar } from "@/app/(public)/courses/[slug]/components/CourseSidebar";
+import { EventSidebar } from "@/app/(public)/retreats/[slug]/components/EventSidebar";
 import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/OfferAvailability";
 import type { EventDetail } from "@/app/(public)/retreats/[slug]/types";
 import { formatTime } from "@/components/page-contents/instructor/components/helpers";
@@ -34,14 +35,50 @@ assert.doesNotMatch(JSON.stringify(ld), /InStock|Offer/);
 assert.match(JSON.stringify(ld), /Zakopane/);
 const html = renderToStaticMarkup(
   <>
-    <OfferAvailability event={event} />
     <CourseSidebar event={event} />
     <CourseBottomBar event={event} />
   </>,
 );
 assert.match(html, /studio-a/);
 assert.doesNotMatch(html, /23:59/);
-assert.match(renderToStaticMarkup(<OfferAvailability event={event} showSessions />), /10:00/);
+assert.match(html, /Początek/);
+assert.match(html, /200 zł/);
+const availability = renderToStaticMarkup(<OfferAvailability event={event} />);
+assert.doesNotMatch(availability, /200|Cena|2099|10:00/);
+const retreat = renderToStaticMarkup(
+  <EventSidebar event={{ ...event, location: null }} project="retreats" isMultiDay />,
+);
+assert.equal(retreat.match(/200.00 zł/g)?.length, 1);
+assert.equal(retreat.match(/studio-a/g)?.length, 1);
+assert.match(retreat, /1 maj/);
+assert.doesNotMatch(retreat, /Wyślij zapytanie|Zasady anulacji|<form/);
+const workshop = renderToStaticMarkup(
+  <EventSidebar
+    event={{
+      ...event,
+      location: null,
+      occurrences: [
+        ...event.occurrences!,
+        {
+          id: "two",
+          status: "cancelled",
+          start_time: "2099-05-01T14:30:00Z",
+          end_time: "2099-05-01T16:00:00Z",
+        },
+      ],
+    }}
+    project="workshops"
+    showSessions
+    isMultiDay={false}
+  />,
+);
+assert.match(workshop, /10:00/);
+assert.match(workshop, /Odwołane/);
+assert.match(workshop, /14:30 – 16:00/);
+assert.doesNotMatch(workshop, /Czas trwania|23:59|Wyślij zapytanie/);
+const noPrice = renderToStaticMarkup(<CourseSidebar event={{ ...event, price: null }} />);
+assert.match(noPrice, /Początek/);
+assert.doesNotMatch(noPrice, /Wyślij zapytanie|<form/);
 assert.match(html, /niedostępna/);
 assert.doesNotMatch(html, /button|<form/);
 assert.match(

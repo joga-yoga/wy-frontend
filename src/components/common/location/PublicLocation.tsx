@@ -7,6 +7,8 @@ import { PublicLocationMap } from "./PublicLocationMap";
 import {
   buildGoogleMapsHref,
   formatDisplayAddress,
+  formatVenueAddress,
+  hasMapPin,
   type PublicLocationData,
 } from "./publicLocationUtils";
 
@@ -16,6 +18,7 @@ interface PublicLocationProps {
   location: PublicLocationData | null;
   title: string;
   id?: string;
+  variant?: "default" | "venue";
   googleMapsHref?: string | null;
   className?: string;
 }
@@ -24,14 +27,17 @@ export function PublicLocation({
   location,
   title,
   id,
+  variant = "default",
   googleMapsHref,
   className,
 }: PublicLocationProps) {
   if (!location) return null;
 
-  const address = formatDisplayAddress(location);
-  const hasCoordinates = location.latitude != null && location.longitude != null;
-  const mapsHref = googleMapsHref ?? buildGoogleMapsHref(location);
+  const venue = variant === "venue";
+  const address = venue ? formatVenueAddress(location) : formatDisplayAddress(location);
+  const hasCoordinates = hasMapPin(location);
+  const mapsHref = googleMapsHref ?? buildGoogleMapsHref(location, venue);
+  if (venue && !address && !hasCoordinates && !location.google_place_id) return null;
 
   return (
     <section
@@ -51,12 +57,12 @@ export function PublicLocation({
       {hasCoordinates ? (
         <div className="aspect-[16/9] w-full overflow-hidden rounded-xl md:aspect-auto md:h-96">
           <PublicLocationMap
-            latitude={location.latitude!}
-            longitude={location.longitude!}
+            latitude={location.latitude}
+            longitude={location.longitude}
             title={title}
           />
         </div>
-      ) : (
+      ) : venue ? null : (
         <div className="flex aspect-[16/9] w-full items-center justify-center rounded-xl bg-muted md:aspect-auto md:h-96">
           <p className="text-muted-foreground">Mapa niedostępna.</p>
         </div>
@@ -69,7 +75,7 @@ export function PublicLocation({
           className={cn(buttonVariants({ variant: "muted" }), "h-12 w-full rounded-xl")}
         >
           <Route className="h-4 w-4" />
-          Nawiguj w Google Maps
+          {venue && !hasCoordinates ? "Znajdź w Google Maps" : "Nawiguj w Google Maps"}
         </a>
       </div>
     </section>

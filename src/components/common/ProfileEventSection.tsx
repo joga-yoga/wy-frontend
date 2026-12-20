@@ -6,25 +6,42 @@ import { WyImage } from "@/components/custom/WyImage";
 import { DetailPageLink } from "@/components/navigation/DetailPageLink";
 import { cn } from "@/lib/utils";
 
-import type { InstructorEventCardViewModel } from "./viewModel";
-
-type InstructorEventSectionProps = {
+export type ProfileEventCardViewModel = {
   id: string;
+  href: string | null;
+  dateLabel: string;
+  timeLabel: string | null;
   title: string;
-  items: InstructorEventCardViewModel[];
+  excerpt: string;
+  priceLabel: string;
+  imageId: string | null;
 };
 
-export function InstructorEventSection({ id, title, items }: InstructorEventSectionProps) {
+type ProfileEventSectionProps = {
+  id: string;
+  title: string;
+  items: ProfileEventCardViewModel[];
+  studio?: boolean;
+};
+
+export function ProfileEventSection({ id, title, items, studio }: ProfileEventSectionProps) {
   const emoji = title === "Wyjazdy" ? "🏕️" : title === "Wydarzenia" ? "🧘" : null;
 
   return (
-    <section className="px-4 py-7 md:px-8 md:py-10" aria-labelledby={id}>
+    <section
+      className={studio ? "mx-auto max-w-5xl px-4 py-5" : "px-4 py-7 md:px-8 md:py-10"}
+      aria-labelledby={id}
+    >
       <div className="flex flex-col gap-1">
         <h2
           id={id}
-          className="flex items-center gap-2 text-[22px] font-semibold leading-[30px] text-[#222222]"
+          className={
+            studio
+              ? "text-[18px] font-semibold text-[#222222]"
+              : "flex items-center gap-2 text-[22px] font-semibold leading-[30px] text-[#222222]"
+          }
         >
-          {emoji && (
+          {!studio && emoji && (
             <span className="text-[22px] leading-none" aria-hidden="true">
               {emoji}
             </span>
@@ -34,22 +51,28 @@ export function InstructorEventSection({ id, title, items }: InstructorEventSect
       </div>
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         {items.map((item) => (
-          <InstructorEventCard key={item.id} item={item} />
+          <ProfileEventCard key={item.id} item={item} studio={studio} />
         ))}
       </div>
     </section>
   );
 }
 
-function InstructorEventCard({ item }: { item: InstructorEventCardViewModel }) {
+function ProfileEventCard({ item, studio }: { item: ProfileEventCardViewModel; studio?: boolean }) {
   const content = (
     <article
       className={cn(
-        "flex h-[150px] w-full max-w-[366px] items-stretch gap-3 overflow-hidden md:max-w-none",
+        "flex w-full items-stretch gap-3 overflow-hidden",
+        studio ? "min-h-[132px] md:min-h-[150px]" : "h-[150px] max-w-[366px] md:max-w-none",
         item.href && "transition-opacity hover:opacity-90",
       )}
     >
-      <div className="relative h-[150px] w-[150px] shrink-0 overflow-hidden rounded-2xl bg-[#F7F7F7]">
+      <div
+        className={cn(
+          "relative shrink-0 overflow-hidden rounded-2xl bg-[#F7F7F7]",
+          studio ? "w-1/3 max-w-[150px]" : "h-[150px] w-[150px]",
+        )}
+      >
         {item.imageId ? (
           <WyImage
             src={item.imageId}
@@ -66,12 +89,17 @@ function InstructorEventCard({ item }: { item: InstructorEventCardViewModel }) {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col py-1">
-        <div className="truncate text-m-header text-[#717171]">
+        <div className={cn("text-m-header text-[#717171]", !studio && "truncate")}>
           {item.dateLabel}
           {item.timeLabel ? `  ${item.timeLabel}` : ""}
         </div>
 
-        <h3 className="mt-3 line-clamp-1 text-m-header font-semibold text-[#222222]">
+        <h3
+          className={cn(
+            "text-m-header font-semibold text-[#222222]",
+            studio ? "mt-2 break-words" : "mt-3 line-clamp-1",
+          )}
+        >
           {item.title}
         </h3>
         <p className="mt-1 line-clamp-4 text-m-sunscript-font text-[#717171]">{item.excerpt}</p>

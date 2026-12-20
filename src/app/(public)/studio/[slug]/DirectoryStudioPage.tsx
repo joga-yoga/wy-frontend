@@ -10,6 +10,7 @@ import { PublicHeader } from "@/components/layout/Header";
 import { AmenitiesSection } from "@/components/page-contents/studio/AmenitiesSection";
 import { PassList } from "@/components/page-contents/studio/PassList";
 import { PricingNotes } from "@/components/page-contents/studio/PricingNotes";
+import { StudioOffers } from "@/components/page-contents/studio/StudioOffers";
 import { Button } from "@/components/ui/button";
 import { cityStudiosPath } from "@/lib/directoryPaths";
 import { studioPricingNotes } from "@/lib/studioPricingNotes";
@@ -117,6 +118,7 @@ export function DirectoryStudioPage({
           </section>
         )}
 
+        <StudioOffers events={listing.upcoming_events} />
         <PricingSection listing={listing} />
         <AmenitiesSection amenities={listing.amenities} />
 
