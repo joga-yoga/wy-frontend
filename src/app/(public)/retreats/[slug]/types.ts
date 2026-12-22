@@ -45,6 +45,7 @@ export interface EventDetail {
   organizers?: { name: string; slug: string | null }[];
   phase?: "upcoming" | "ongoing" | "completed" | "cancelled";
   can_inquire?: boolean;
+  inquiry_unavailable_reason?: "unclaimed_studio" | null;
   no_index?: boolean;
   is_online?: boolean | null;
   is_onsite?: boolean | null;

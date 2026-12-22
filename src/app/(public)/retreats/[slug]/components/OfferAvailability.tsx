@@ -33,7 +33,13 @@ export function OfferAvailability({ event }: { event: EventDetail }) {
         </p>
       ))}
       {status && <p className="font-medium text-gray-900">{status}</p>}
-      {unavailable && <p>Rezerwacja przez joga.yoga jest niedostępna.</p>}
+      {unavailable && (
+        <p>
+          {event.inquiry_unavailable_reason === "unclaimed_studio"
+            ? "Ogłoszenie ma charakter informacyjny. Studio nie uruchomiło jeszcze zapisów przez joga.yoga."
+            : "Rezerwacja przez joga.yoga jest niedostępna."}
+        </p>
+      )}
     </section>
   );
 }
