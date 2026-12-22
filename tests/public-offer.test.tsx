@@ -45,6 +45,23 @@ assert.match(html, /Początek/);
 assert.match(html, /200 zł/);
 const availability = renderToStaticMarkup(<OfferAvailability event={event} />);
 assert.doesNotMatch(availability, /200|Cena|2099|10:00/);
+const pending = { ...event, inquiry_unavailable_reason: "unclaimed_studio" } as const;
+const explanation =
+  /Ogłoszenie ma charakter informacyjny\. Studio nie uruchomiło jeszcze zapisów przez joga\.yoga\./;
+const pendingHtml = renderToStaticMarkup(<CourseSidebar event={pending} />);
+assert.match(pendingHtml, explanation);
+assert.doesNotMatch(pendingHtml, /niedostępna|<form/);
+assert.doesNotMatch(availability, explanation);
+for (const override of [
+  { can_inquire: true },
+  { phase: "completed" },
+  { phase: "cancelled" },
+] as const) {
+  assert.doesNotMatch(
+    renderToStaticMarkup(<OfferAvailability event={{ ...pending, ...override }} />),
+    explanation,
+  );
+}
 const retreat = renderToStaticMarkup(
   <EventSidebar event={{ ...event, location: null }} project="retreats" isMultiDay />,
 );
