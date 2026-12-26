@@ -57,13 +57,13 @@ export function PaymentMethodSection({
 
   return (
     <div className="mt-6">
-      <h2 className="mt-6 text-lg font-extrabold text-gray-900">Jak zapłacisz?</h2>
+      <h2 className="mt-6 text-lg font-extrabold text-gray-900">Wybierz sposób płatności</h2>
 
       <div className="mt-4 space-y-2.5">
         {acceptsCash && (
           <OptionRow
             icon={<Banknote className="h-5 w-5 text-gray-700" />}
-            title={solo ? "Płatność na miejscu" : "Gotówką na miejscu"}
+            title="Płatność na miejscu"
             subtitle={
               solo ? "Do zapłaty na miejscu przed zajęciami" : "Zapłać w studiu przed zajęciami"
             }

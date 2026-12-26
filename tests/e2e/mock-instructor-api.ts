@@ -141,6 +141,30 @@ function json(res: ServerResponse, status: number, payload: unknown) {
   res.end(JSON.stringify(payload));
 }
 
+// Same name, two addresses. The second branch has no public profile.
+const branches = ["north", "south"].map((id, i) => ({
+  external_id: `branch-${id}`,
+  name: "Studio Brzoza",
+  slug: i ? null : "brzoza-north",
+  city: "Gdańsk",
+  city_slug: "gdansk",
+  address: i ? "Leśna 2" : "Leśna 1",
+  is_managed: false,
+  image_id: null,
+  district: null,
+  description: null,
+  phone: null,
+  website: null,
+  latitude: null,
+  longitude: null,
+  styles: [],
+  amenities: [],
+  currency: null,
+  drop_in_price: null,
+  passes: [],
+  other_offers: [],
+}));
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://127.0.0.1:4010");
 
@@ -151,8 +175,55 @@ const server = createServer(async (req, res) => {
 
   if (await handleCertificateFixture(req, res)) return;
 
+  if (url.pathname === "/directory/city-status/gdansk") {
+    return json(res, 200, { exists: true, version: "fixture-1" });
+  }
+  if (url.pathname === "/directory/cities/gdansk") {
+    return json(res, 200, {
+      summary: {
+        slug: "gdansk",
+        name: "Gdańsk",
+        city_locative: "w Gdańsku",
+        active_count: 2,
+        published_count: 1,
+        styles_known_count: 0,
+        pilates_count: 0,
+        meditation_count: 0,
+      },
+      studios: branches,
+      styles: [],
+    });
+  }
+  if (url.pathname === "/directory/profile-status/popup-fixture") {
+    return json(res, 200, { slug: "popup-fixture", indexable: true });
+  }
+  if (url.pathname === "/directory/profile-status/brzoza-north") {
+    return json(res, 200, { slug: "brzoza-north", indexable: true });
+  }
+  if (url.pathname === "/directory/studios/brzoza-north") return json(res, 200, branches[0]);
+  const listing = branches.find((row) => url.pathname === `/directory/listings/${row.external_id}`);
+  if (listing) return json(res, 200, listing);
+
+  if (url.pathname === "/courses/spiral-question") {
+    return json(res, 200, {
+      ...navigationFixture.upcoming_workshops[0],
+      id: "7385ebf5-9932-4e8d-ae2b-6e9a1ca0144a",
+      slug: "spiral-question",
+      title: "Hatha joga dla początkujących",
+      is_public: true,
+      can_inquire: true,
+      can_contact_organizer: true,
+      start_date: "2099-05-01T10:00:00Z",
+      end_date: "2099-05-01T12:00:00Z",
+      instructors: [],
+    });
+  }
+
   if (url.pathname === "/workshops/public" || url.pathname === "/retreats/public") {
-    const event = { ...navigationFixture.upcoming_workshops[0], image_ids: ["photo-one", "photo-two"] };
+    const event = {
+      ...navigationFixture.upcoming_workshops[0],
+      image_ids: ["photo-one", "photo-two"],
+    };
     json(res, 200, { items: [event], total: 1 });
     return;
   }
@@ -237,7 +308,10 @@ const server = createServer(async (req, res) => {
   }
 
   if (url.pathname === "/directory/cities") {
-    json(res, 200, [{ slug: "warszawa", name: "Warszawa", active_count: 0, published_count: 0 }]);
+    json(res, 200, [
+      { slug: "warszawa", name: "Warszawa", active_count: 0, published_count: 0 },
+      { slug: "gdansk", name: "Gdańsk", active_count: 2, published_count: 1 },
+    ]);
     return;
   }
 

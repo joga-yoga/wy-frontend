@@ -139,7 +139,7 @@ test("account entry creates Partner once and lands above the Oferta welcome scre
   const state = await offerSession(page);
   state.partner = false;
   await page.goto("/account");
-  await page.getByRole("button", { name: "Załóż konto partnera" }).click();
+  await page.getByRole("button", { name: "Załóż konto biznesowe" }).click();
   await expect(page).toHaveURL(/\/account\/partner\/offer$/);
   const card = page.getByRole("button", { name: /^Utwórz studio/ });
   const welcome = page.getByText("Twoja oferta jest pusta", { exact: true });

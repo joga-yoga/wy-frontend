@@ -34,10 +34,10 @@ function formatDate(d: Date): string {
 }
 
 /** "Poniedziałek, 13 lipca" — full month, capitalized weekday, as drawn in A1. */
-function formatDayHeader(dateStr: string): string {
+function formatDayHeader(dateStr: string, weekday: "long" | "short" = "long"): string {
   const d = new Date(dateStr + "T00:00:00");
   const label = d.toLocaleDateString("pl-PL", {
-    weekday: "long",
+    weekday,
     day: "numeric",
     month: "long",
   });
@@ -79,6 +79,7 @@ export default function SchedulePage() {
   }, [isLoadingCapabilities, capabilities, isInstructorView, router]);
 
   const [studioId, setStudioId] = useState(isInstructorView ? "" : studioParam);
+  const [view, setView] = useState<"day" | "week">("day");
   const [weekStart, setWeekStart] = useState(() => getMonday(new Date()));
   const [selectedDayIndex, setSelectedDayIndex] = useState(() => {
     const today = new Date().getDay();
@@ -202,14 +203,11 @@ export default function SchedulePage() {
       ),
     [occurrences, originFilter, capabilities?.soloStudioId],
   );
-  const sessionCounts = useMemo(() => {
-    const counts = Array(7).fill(0);
-    for (const occ of visibleOccurrences) {
-      const idx = weekDates.indexOf(occ.calendar_date);
-      if (idx >= 0) counts[idx]++;
-    }
-    return counts;
-  }, [visibleOccurrences, weekDates]);
+  const days = useMemo(
+    () => weekDates.map((date) => visibleOccurrences.filter((occ) => occ.calendar_date === date)),
+    [visibleOccurrences, weekDates],
+  );
+  const sessionCounts = useMemo(() => days.map((day) => day.length), [days]);
 
   const hasAnySessions = visibleOccurrences.length > 0;
 
@@ -219,11 +217,7 @@ export default function SchedulePage() {
     () => weekDates[selectedDayIndex] ?? formatDate(weekStart),
     [weekDates, selectedDayIndex, weekStart],
   );
-  const dayOccurrences = useMemo(
-    () => visibleOccurrences.filter((o) => o.calendar_date === selectedDate),
-    [visibleOccurrences, selectedDate],
-  );
-
+  const dayOccurrences = days[selectedDayIndex];
   const dayStripRef = useRef<DayStripHandle>(null);
   const stickySentinelRef = useRef<HTMLDivElement>(null);
   const [isStuck, setIsStuck] = useState(false);
@@ -282,6 +276,29 @@ export default function SchedulePage() {
     router.push(`/account/partner/studio/${targetStudioId}/front-desk/${occ.id}`);
   }
 
+  function sessionCard(occ: ScheduleOccurrence) {
+    return (
+      <GrafikSessionCard
+        key={occ.id}
+        occ={occ}
+        onClick={goToSession}
+        context={
+          isInstructorView && occ.studio_id !== capabilities?.soloStudioId ? "instructor" : "owner"
+        }
+        now={now}
+      />
+    );
+  }
+
+  function weekLabel() {
+    const end = new Date(weekStart);
+    end.setDate(end.getDate() + 6);
+    return new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "long" }).formatRange(
+      weekStart,
+      end,
+    );
+  }
+
   return (
     // Sized to exactly fill the viewport rather than `min-h-screen`: the sticky header
     // (--dashboard-header-h) and the layout's pb-28 tab-bar gutter both sit *outside* this
@@ -302,36 +319,55 @@ export default function SchedulePage() {
         className="sticky z-30 -mx-4 bg-background px-4 pb-3"
         style={{ top: "var(--dashboard-header-h)" }}
       >
-        <DayStrip
-          ref={dayStripRef}
-          weekStart={weekStart}
-          sessionCounts={sessionCounts}
-          selectedIndex={selectedDayIndex}
-          isLoading={isLoading}
-          onSelectDay={setSelectedDayIndex}
-          onShiftWeek={shiftWeek}
-        />
+        <div
+          role="group"
+          aria-label="Widok grafiku"
+          className="mb-2 flex rounded-xl bg-gray-100 p-1"
+        >
+          {(["day", "week"] as const).map((value) => (
+            <button
+              type="button"
+              key={value}
+              onClick={() => setView(value)}
+              aria-pressed={view === value}
+              className={cn(
+                "flex-1 rounded-lg px-3 py-2 text-sm font-medium",
+                view === value
+                  ? "bg-white text-gray-900 shadow-sm"
+                  : "text-gray-600 hover:text-gray-900",
+              )}
+            >
+              {value === "day" ? "Dzień" : "Tydzień"}
+            </button>
+          ))}
+        </div>
+        {view === "day" && (
+          <DayStrip
+            ref={dayStripRef}
+            weekStart={weekStart}
+            sessionCounts={sessionCounts}
+            selectedIndex={selectedDayIndex}
+            isLoading={isLoading}
+            onSelectDay={setSelectedDayIndex}
+            onShiftWeek={shiftWeek}
+          />
+        )}
 
-        {/* Title row sits *below* the strip and names the selected day, not the week range —
-         * the strip itself already shows which week you are in, so repeating it above was
-         * the less useful of the two labels. Type matches the public studio schedule's day
-         * header. The chevrons move by one day to agree with the title they sit beside;
-         * whole weeks are still reachable by swiping the strip (and by rolling past Sunday). */}
         <div className="flex items-center justify-between gap-3 pt-3">
-          <span className="truncate text-lg font-bold capitalize text-gray-900">
-            {formatDayHeader(selectedDate)}
+          <span className="text-lg font-bold text-gray-900 max-[380px]:text-base">
+            {view === "day" ? formatDayHeader(selectedDate) : weekLabel()}
           </span>
           <div className="flex shrink-0 items-center gap-1">
             <button
-              onClick={() => shiftDay(-1)}
-              aria-label="Poprzedni dzień"
+              onClick={() => (view === "day" ? shiftDay(-1) : shiftWeek(-7))}
+              aria-label={view === "day" ? "Poprzedni dzień" : "Poprzedni tydzień"}
               className="rounded p-1 hover:bg-gray-100"
             >
               <ChevronLeft size={20} />
             </button>
             <button
-              onClick={() => shiftDay(1)}
-              aria-label="Następny dzień"
+              onClick={() => (view === "day" ? shiftDay(1) : shiftWeek(7))}
+              aria-label={view === "day" ? "Następny dzień" : "Następny tydzień"}
               className="rounded p-1 hover:bg-gray-100"
             >
               <ChevronRight size={20} />
@@ -351,10 +387,45 @@ export default function SchedulePage() {
           "mt-0 flex-1",
           (!isInstructorView || capabilities?.soloStudioId) && hasReconciliation ? "pb-24" : "pb-4",
         )}
-        {...daySwipe}
+        {...(view === "day" ? daySwipe : {})}
       >
         {isLoading ? (
           <p className="text-center text-gray-400 py-8">Ładowanie...</p>
+        ) : view === "week" ? (
+          <div
+            className={cn(
+              "space-y-3",
+              (!isInstructorView || capabilities?.soloStudioId) && "pb-16 md:pb-0",
+            )}
+          >
+            {weekDates.map((date, index) => {
+              const sessions = days[index];
+              const empty = sessions.length === 0;
+              const today = date === formatDate(now);
+              return (
+                <section key={date} aria-labelledby={"day-" + date}>
+                  <div
+                    className={cn(
+                      "-mx-4 flex items-center justify-between gap-2 border-b px-4 py-2",
+                      empty
+                        ? "border-gray-200 bg-gray-50 text-gray-600"
+                        : "border-b2b-green-border bg-b2b-green-bg/50 text-gray-900 shadow-sm",
+                      today && "border-brand-green-700 bg-b2b-green-bg text-b2b-green-strong",
+                    )}
+                  >
+                    <h2 id={"day-" + date} className="text-lg font-bold">
+                      <time dateTime={date} aria-current={today ? "date" : undefined}>
+                        <span className="max-[380px]:hidden">{formatDayHeader(date)}</span>
+                        <span className="min-[380px]:hidden">{formatDayHeader(date, "short")}</span>
+                      </time>
+                    </h2>
+                    {empty && <p className="shrink-0 text-sm text-gray-500">Brak zajęć</p>}
+                  </div>
+                  {!empty && <div className="mt-3 space-y-2">{sessions.map(sessionCard)}</div>}
+                </section>
+              );
+            })}
+          </div>
         ) : !hasAnySessions && !isInstructorView ? (
           <div className="rounded-b2b border border-dashed bg-gray-50 py-8 px-4 text-center space-y-3">
             <Calendar size={24} className="mx-auto text-gray-400" />
@@ -402,21 +473,7 @@ export default function SchedulePage() {
         ) : (
           // Separated cards, as on the public studio schedule — the day is already named by
           // the header row above, so no title repeats here.
-          <div className="space-y-2">
-            {dayOccurrences.map((occ) => (
-              <GrafikSessionCard
-                key={occ.id}
-                occ={occ}
-                onClick={goToSession}
-                context={
-                  isInstructorView && occ.studio_id !== capabilities?.soloStudioId
-                    ? "instructor"
-                    : "owner"
-                }
-                now={now}
-              />
-            ))}
-          </div>
+          <div className="space-y-2">{dayOccurrences.map(sessionCard)}</div>
         )}
       </div>
 

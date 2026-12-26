@@ -28,3 +28,8 @@ export function cityStylePath(citySlug: string, styleSlug: string): string {
 export function styleHubPath(styleSlug: string): string {
   return `/studia/${styleSlug}`;
 }
+
+/** Both published and address-only listings have a stable external ID. */
+export function manageListingPath(externalId: string): string {
+  return `/studia/przejmij/${encodeURIComponent(externalId)}`;
+}

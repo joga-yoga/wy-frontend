@@ -68,7 +68,7 @@ function Hero({ stats }: { stats: PartnerStat[] }) {
   return (
     <section
       aria-labelledby="partners-title"
-      className="relative isolate h-[580px] overflow-hidden rounded-t-[22px] rounded-b-lg lg:h-[695px]"
+      className="relative isolate h-[580px] overflow-hidden rounded-b-lg lg:h-[695px] lg:rounded-t-[22px]"
     >
       <Image
         src="/images/partners/hero-coast.png"

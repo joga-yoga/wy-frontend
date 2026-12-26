@@ -37,7 +37,7 @@ export function ReservationBox({
       <div
         className={cn(
           "flex gap-3 px-5 py-5 md:py-8",
-          multiple ? "flex-col" : "justify-between items-center",
+          multiple ? "flex-col" : "flex-wrap justify-between items-center",
         )}
       >
         <div>
@@ -81,12 +81,12 @@ export function ReservationBox({
         </div>
         {onReserveClick && (
           <Button
-            className={multiple ? "hidden md:flex" : undefined}
+            className={cn("text-base md:text-base", multiple && "hidden md:flex")}
             variant="cta"
             size="cta"
             onClick={onReserveClick}
           >
-            Wyślij zapytanie
+            {event.can_contact_organizer === false ? "Kontakt" : "Zapytaj o miejsce"}
           </Button>
         )}
       </div>

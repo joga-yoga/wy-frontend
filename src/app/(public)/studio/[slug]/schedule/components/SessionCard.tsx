@@ -28,7 +28,8 @@ function computePrimaryState(occ: PublicOccurrence, now: Date): PrimaryState {
 }
 
 export function formatSpotsRemainingLabel(n: number): string {
-  if (n === 1) return "Zostało 1 miejsce";
+  if (n === 0) return "Brak wolnych miejsc";
+  if (n === 1) return "Ostatnie miejsce";
   if (n >= 2 && n <= 4) return `Zostały ${n} miejsca`;
   return `Zostało ${n} miejsc`;
 }
@@ -190,7 +191,7 @@ export function SessionCard({
           {isPast && <span className="text-[11px] text-gray-400">Zakończone</span>}
           {isFull && (
             <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600">
-              Brak wolnych miejsc
+              {formatSpotsRemainingLabel(0)}
             </span>
           )}
           {isNearlyFull && occ.spots_remaining != null && (

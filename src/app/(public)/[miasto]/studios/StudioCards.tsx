@@ -1,10 +1,12 @@
 "use client";
 
-import { BadgeCheck, MoreHorizontal, Phone } from "lucide-react";
+import { BadgeCheck, Phone } from "lucide-react";
+import Link from "next/link";
 import { IoChevronForward } from "react-icons/io5";
 
 import { HashedAvatar } from "@/components/common/HashedAvatar";
 import { DetailPageLink } from "@/components/navigation/DetailPageLink";
+import { manageListingPath } from "@/lib/directoryPaths";
 import { cn } from "@/lib/utils";
 import type { StudioDirectoryItem } from "@/types/studio";
 
@@ -137,20 +139,8 @@ export function RaisedStudioCard({ studio }: { studio: StudioDirectoryItem }) {
   );
 }
 
-/**
- * A studio with no page. The name is inert, because there is nowhere to go.
- *
- * The phone is an **explicit bordered button** rather than a plain tel: link, so the one
- * thing that can be tapped looks like the one thing that can be tapped. Nothing on the card
- * is ever blank: a field is present, or it is absent.
- */
-export function RecessedStudioCard({
-  studio,
-  onManage,
-}: {
-  studio: StudioDirectoryItem;
-  onManage: () => void;
-}) {
+/** No public profile here. Contact and management are independent actions. */
+export function RecessedStudioCard({ studio }: { studio: StudioDirectoryItem }) {
   return (
     <li className={cn(CARD_BASE, CARD_RECESSED)}>
       <div className="flex items-start gap-3">
@@ -161,24 +151,28 @@ export function RecessedStudioCard({
             <p className="text-m-sunscript-font mt-0.5 text-gray-500">{studio.address}</p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onManage}
-          aria-label={`Zarządzaj studiem ${studio.name}`}
-          className="-mr-1 shrink-0 rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-        >
-          <MoreHorizontal className="size-5" aria-hidden />
-        </button>
       </div>
-      {studio.phone && (
-        <a
-          href={`tel:${studio.phone.replace(/\s/g, "")}`}
-          className="text-m-header mt-2.5 ml-[60px] inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 hover:border-gray-400"
+      <div className="mt-2 ml-[60px] flex flex-wrap items-center gap-x-4 gap-y-1">
+        {studio.phone && (
+          <a
+            href={`tel:${studio.phone.replace(/\s/g, "")}`}
+            className="text-m-header inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 hover:border-gray-400"
+          >
+            <Phone className="size-4" aria-hidden />
+            {studio.phone}
+          </a>
+        )}
+        <Link
+          href={manageListingPath(studio.external_id)}
+          prefetch={false}
+          aria-label={["Zarządzaj profilem", studio.name, studio.address]
+            .filter(Boolean)
+            .join(" · ")}
+          className="inline-flex min-h-11 items-center rounded text-sm font-medium text-brand-green-700 underline underline-offset-4"
         >
-          <Phone className="size-4" aria-hidden />
-          {studio.phone}
-        </a>
-      )}
+          Zarządzaj profilem
+        </Link>
+      </div>
     </li>
   );
 }

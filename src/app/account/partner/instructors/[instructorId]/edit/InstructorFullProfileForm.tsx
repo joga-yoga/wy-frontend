@@ -332,7 +332,7 @@ export function InstructorFullProfileForm({
           description: `Poprzednie zaproszenie zostało wyłączone. Nowe zaproszenie wysłano na ${updated.email ?? emailValue}.`,
         });
       } else {
-        toast({ title: "Profil zapisany", description: "Zmiany zostały pomyślnie zapisane." });
+        toast({ title: "Profil zapisany" });
       }
       onSaved?.();
     } catch (err: unknown) {

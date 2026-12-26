@@ -49,8 +49,6 @@ test("public session detail keeps the outgoing class on link dismissal and brows
     });
   });
   await page.goto("/studio/popup-fixture?from=test&occurrence=saved");
-  const cookies = page.getByRole("button", { name: "Tylko niezbędne", exact: true });
-  if (await cookies.isVisible()) await cookies.click();
   const popup = page.locator('[data-slot="drawer-popup"]');
   await expect(popup).toContainText("Zapisane zajęcia");
   await expect(popup).toContainText("Opis sesji pozostaje widoczny.");
@@ -58,6 +56,10 @@ test("public session detail keeps the outgoing class on link dismissal and brows
     popup.getByRole("button", { name: "Zamknij", exact: true }).click(),
   );
   await expect(page).toHaveURL(/\?from=test$/);
+
+  // The deep link opens a modal. The cookie banner behind it is interactive only after close.
+  const cookies = page.getByRole("button", { name: "Tylko niezbędne", exact: true });
+  if (await cookies.isVisible()) await cookies.click();
 
   await page.evaluate(() => {
     const url = new URL(location.href);

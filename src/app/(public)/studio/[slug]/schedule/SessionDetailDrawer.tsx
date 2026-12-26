@@ -41,7 +41,12 @@ import { isSubstitutionVisible } from "@/lib/scheduleSubstitution";
 import { cn } from "@/lib/utils";
 
 import { levelLabel } from "../classes/types";
-import { COLOR_BORDER_MAP, DEFAULT_BORDER, NEARLY_FULL_THRESHOLD } from "./components/SessionCard";
+import {
+  COLOR_BORDER_MAP,
+  DEFAULT_BORDER,
+  formatSpotsRemainingLabel,
+  NEARLY_FULL_THRESHOLD,
+} from "./components/SessionCard";
 import type { OccurrenceDetail, OccurrenceDetailInstructor, SessionSurface } from "./types";
 
 const BRAND_GREEN = "#4F8A62";
@@ -135,13 +140,11 @@ function ModalHeader({
   isBooked,
   showTimeChange,
   isCancelled,
-  withinWindow,
 }: {
   detail: OccurrenceDetail;
   isBooked: boolean;
   showTimeChange: boolean;
   isCancelled: boolean;
-  withinWindow: boolean;
 }) {
   const fillTone = computeFillTone(detail.spots_remaining, isBooked);
   const showRoom = detail.studio.room_count >= 2 && !!detail.room_name;
@@ -186,28 +189,19 @@ function ModalHeader({
         <IconRow icon={<DoorOpen className="h-5 w-5" />} label="Sala" value={detail.room_name} />
       )}
 
-      {!isCancelled && detail.capacity != null && (
-        <IconRow
-          icon={<Users className="h-5 w-5" />}
-          label="Wolne miejsca"
-          value={
-            fillTone === "red" && !isBooked
-              ? "Brak wolnych miejsc"
-              : `${detail.spots_remaining} z ${detail.capacity}`
-          }
-          hint={fillTone === "amber" ? "zostały ostatnie miejsca" : undefined}
-          tone={fillTone}
-        />
-      )}
+      {!isCancelled &&
+        detail.capacity != null &&
+        detail.spots_remaining != null &&
+        fillTone !== "neutral" && (
+          <IconRow
+            icon={<Users className="h-5 w-5" />}
+            label="Wolne miejsca"
+            value={formatSpotsRemainingLabel(detail.spots_remaining)}
+            tone={fillTone}
+          />
+        )}
 
       {!isCancelled && <PricingRow studio={detail.studio} />}
-      {!isBooked && !isCancelled && (
-        <CancellationStrip
-          deadline={detail.free_cancellation_deadline}
-          withinWindow={withinWindow}
-          booking={null}
-        />
-      )}
     </div>
   );
 }
@@ -690,14 +684,16 @@ function CtaZone({
 
   return (
     <div className="space-y-2">
-      <p className="text-center text-sm text-gray-500">
-        {detail.free_cancellation_deadline
-          ? `Bezpłatne odwołanie do ${formatDeadline(detail.free_cancellation_deadline)}`
-          : "Bezpłatne odwołanie w dowolnym momencie"}
-      </p>
       <Button className="w-full" size="cta" variant="green" onClick={onBook}>
         Zarezerwuj
       </Button>
+      <p className="text-center text-sm text-gray-500">
+        {!withinWindow
+          ? "Termin bezpłatnego odwołania już minął"
+          : detail.free_cancellation_deadline
+            ? `Bezpłatne odwołanie do ${formatDeadline(detail.free_cancellation_deadline)}`
+            : "Bezpłatne odwołanie w dowolnym momencie"}
+      </p>
     </div>
   );
 }
@@ -849,7 +845,6 @@ export function SessionDetailDrawer({
                     isBooked={isBooked}
                     showTimeChange={showTimeChange}
                     isCancelled={isCancelled}
-                    withinWindow={withinWindow}
                   />
 
                   <div className="mt-2 divide-y divide-gray-100 border-t border-gray-100">

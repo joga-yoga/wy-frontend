@@ -99,12 +99,7 @@ export const getDirectoryStudio = cache(
   },
 );
 
-/** One listing by its place id — published or not.
- *
- * ⚠ The claim and removal pages are reached from **recessed** rows, which by definition have
- * no slug. Looking them up by slug is what made the claim flow unreachable for exactly the
- * studios it exists for. `external_id` is the one identifier every listing has.
- */
+/** Stable identity for both kinds of claim link and existing removal requests. */
 export async function getDirectoryListing(
   externalId: string,
 ): Promise<DirectoryStudioDetail | null> {

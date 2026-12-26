@@ -114,7 +114,7 @@ function checkoutCtaCopy(
   currency?: string | null,
   solo = false,
 ) {
-  const venuePayment = solo ? "płatność na miejscu" : "płatność gotówką na miejscu";
+  const venuePayment = "płatność na miejscu";
   if (!selection) {
     return {
       label: "Wybierz sposób płatności",
@@ -168,7 +168,9 @@ function checkoutCtaCopy(
       }
       return {
         label: "Zarezerwuj",
-        receipt: `dopłata ${formatMoney(selection.fee, currency)} · ${venuePayment}`,
+        receipt: solo
+          ? `dopłata ${formatMoney(selection.fee, currency)} · ${venuePayment}`
+          : `Dopłata ${formatMoney(selection.fee, currency)}`,
         disabled: false,
         icon: "cash" as const,
       };
@@ -292,7 +294,7 @@ function FundingScreen({
       </div>
 
       <h1 className="mt-6 text-xl font-extrabold text-gray-900">
-        {options.trial_available ? "Pierwsze zajęcia próbne" : "Jak chcesz zapłacić?"}
+        {options.trial_available ? "Pierwsze zajęcia próbne" : "Wybierz rodzaj wejścia"}
       </h1>
       <p className="mt-1.5 text-sm text-gray-500">Miejsce rezerwujemy od razu.</p>
 
@@ -526,17 +528,20 @@ function ConfirmationScreen({
   const isSolo = detail.studio.organizer_kind === "solo";
   const owesCash = !!booking.amount_owed && booking.amount_owed > 0;
 
-  const subtitle = owesCash
-    ? isSolo
-      ? "Twoje miejsce jest zaklepane. Zapłać na miejscu przed zajęciami."
-      : "Twoje miejsce jest zaklepane. Zapłać w studiu przed zajęciami."
-    : "Twoje miejsce jest zaklepane. Do zobaczenia na macie.";
+  const isTrial = booking.funding_type === "trial";
+  const subtitle = isTrial
+    ? "Do zobaczenia na macie!"
+    : owesCash
+      ? isSolo
+        ? "Twoje miejsce jest zaklepane. Zapłać na miejscu przed zajęciami."
+        : "Twoje miejsce jest zaklepane. Zapłać w studiu przed zajęciami."
+      : "Twoje miejsce jest zaklepane. Do zobaczenia na macie.";
 
   // Row labels/branching use BookingOut (the real response) as source of truth; item *names*
   // (which pass/card) aren't on BookingOut, so those still come from the pre-submit selection —
   // both paths (immediate-submit from Funding, or via Method) leave `fundingSelection` populated.
   const paymentRow = (() => {
-    if (booking.funding_type === "trial") return { label: "Wejście", value: TRIAL_LABEL };
+    if (isTrial) return { label: "Wejście", value: TRIAL_LABEL };
     if (booking.funding_type === "use_pass") {
       const passName = selection?.kind === "use_pass" ? selection.passName : "Karnet";
       return { label: "Płatność", value: `${passName} · 1 wejście` };
@@ -544,22 +549,27 @@ function ConfirmationScreen({
     if (booking.funding_type === "sport_card") {
       const fee = booking.sport_card_surcharge ?? booking.amount_owed;
       return fee && fee > 0
-        ? { label: "Dopłata", value: `${formatMoney(fee, currency)} · gotówką` }
+        ? {
+            label: "Dopłata",
+            value: isSolo ? `${formatMoney(fee, currency)} · gotówką` : formatMoney(fee, currency),
+          }
         : { label: "Dopłata", value: "bez dopłaty" };
     }
     // drop_in / buy_and_use — amount_owed already carries the full amount for buy_and_use.
     return {
       label: "Do zapłaty na miejscu",
-      value: `${formatMoney(booking.amount_owed, currency)} · ${isSolo ? "na miejscu" : "gotówką"}`,
+      value: isSolo
+        ? `${formatMoney(booking.amount_owed, currency)} · na miejscu`
+        : formatMoney(booking.amount_owed, currency),
     };
   })();
 
   const deadline = booking.free_cancellation_deadline;
 
-  const payNote = owesCash
-    ? `Zapłać ${formatMoney(booking.amount_owed, currency)} ${isSolo ? "na miejscu" : "gotówką w recepcji"} przed zajęciami. Miejsce trzymamy dla Ciebie.`
-    : booking.funding_type === "trial"
-      ? TRIAL_CONDITIONS
+  const payNote = isTrial
+    ? null
+    : owesCash
+      ? `Zapłać ${formatMoney(booking.amount_owed, currency)} ${isSolo ? "na miejscu" : "w studiu"} przed zajęciami. Miejsce trzymamy dla Ciebie.`
       : selection?.kind === "use_pass"
         ? selection.entriesRemaining == null
           ? "Wykorzystano 1 wejście z karnetu. Karnet bez limitu wejść."
@@ -608,19 +618,15 @@ function ConfirmationScreen({
         />
       </div>
 
-      <div className="mt-4 rounded-xl bg-gray-50 px-4 py-3 text-left text-sm text-gray-600">
-        {payNote}
-        {booking.funding_type === "trial" && booking.cancellation_policy_text && (
-          <p className="mt-2">{booking.cancellation_policy_text}</p>
-        )}
-      </div>
+      {payNote && (
+        <div className="mt-4 rounded-xl bg-gray-50 px-4 py-3 text-left text-sm text-gray-600">
+          {payNote}
+        </div>
+      )}
 
-      {booking.funding_type === "trial" && passes.length > 0 && (
+      {isTrial && passes.length > 0 && (
         <section className="mt-6 space-y-3 text-left">
           <h2 className="font-semibold">Karnety na kolejne zajęcia</h2>
-          <p className="text-sm text-gray-500">
-            Zakup jest dobrowolny. Ważność karnetu liczy się od zakupu.
-          </p>
           {passes.map((pass) => (
             <div key={pass.pass_id} className="flex items-center justify-between gap-3">
               <span>
