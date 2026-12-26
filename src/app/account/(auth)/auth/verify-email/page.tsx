@@ -37,10 +37,6 @@ function VerifyEmailContent() {
         const accessToken = response.data?.access_token;
         const user = accessToken ? await storeToken(accessToken) : null;
         setStatus("success");
-        toast({
-          description: "Email zweryfikowany pomyślnie! Logowanie...",
-          duration: 3000,
-        });
 
         const redirectTo = await resolveAuthDestination(
           { next, user, mode: getRecordedMode() },
@@ -68,12 +64,14 @@ function VerifyEmailContent() {
   }, [next, token, router, storeToken, toast]);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center">
+    <div
+      className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center"
+      aria-live="polite"
+    >
       {status === "verifying" && (
         <div className="space-y-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto" />
-          <h1 className="text-2xl font-semibold">Weryfikacja adresu email...</h1>
-          <p className="text-gray-500">Proszę czekać, trwa potwierdzanie Twojego konta.</p>
+          <h1 className="text-2xl font-semibold">Potwierdzamy adres e-mail…</h1>
         </div>
       )}
 
@@ -82,10 +80,8 @@ function VerifyEmailContent() {
           <div className="h-16 w-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-3xl">
             ✓
           </div>
-          <h1 className="text-2xl font-semibold">Email zweryfikowany!</h1>
-          <p className="text-gray-500">
-            Zostałeś pomyślnie zalogowany. Za chwilę nastąpi przekierowanie.
-          </p>
+          <h1 className="text-2xl font-semibold">Adres e-mail potwierdzony</h1>
+          <p className="text-gray-500">Za chwilę przejdziesz dalej.</p>
         </div>
       )}
 

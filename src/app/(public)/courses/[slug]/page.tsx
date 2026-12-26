@@ -11,7 +11,6 @@ import { getCourse } from "@/lib/api/getCourse";
 import { getOgImageUrl } from "@/lib/imageHelpers";
 import { buildEventJsonLd, buildPageMetadata } from "@/lib/seo";
 
-import { CourseBottomBar } from "./components/CourseBottomBar";
 import { CourseMainContent } from "./components/CourseMainContent";
 import { CourseSidebar } from "./components/CourseSidebar";
 
@@ -93,7 +92,6 @@ const CourseDetailPage = async ({ params }: CourseDetailPageProps) => {
           <CourseSidebar event={event} />
         </div>
       </div>
-      <CourseBottomBar event={event} />
     </div>
   );
 };

@@ -1,18 +1,18 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { PublicLocation } from "@/components/common/location/PublicLocation";
 import { ProfileLinks } from "@/components/common/ProfileLinks";
 import { DirectoryBreadcrumb } from "@/components/directory/DirectoryBreadcrumb";
-import { ManageStudioDrawer } from "@/components/directory/ManageStudioDrawer";
 import { PublicHeader } from "@/components/layout/Header";
 import { AmenitiesSection } from "@/components/page-contents/studio/AmenitiesSection";
 import { PassList } from "@/components/page-contents/studio/PassList";
 import { PricingNotes } from "@/components/page-contents/studio/PricingNotes";
 import { StudioOffers } from "@/components/page-contents/studio/StudioOffers";
 import { Button } from "@/components/ui/button";
-import { cityStudiosPath } from "@/lib/directoryPaths";
+import { cityStudiosPath, manageListingPath } from "@/lib/directoryPaths";
 import { studioPricingNotes } from "@/lib/studioPricingNotes";
 import type { DirectoryStudioDetail } from "@/types/studio";
 
@@ -45,8 +45,6 @@ export function DirectoryStudioPage({
    *  client component and the block's links must be in the server HTML. */
   nearby?: ReactNode;
 }) {
-  const [managing, setManaging] = useState<DirectoryStudioDetail | null>(null);
-
   const hasLocation = Boolean(listing.address || (listing.latitude && listing.longitude));
 
   // `ProfileLinks` takes the shared social-link shape, so the studio's website renders as
@@ -158,21 +156,15 @@ export function DirectoryStudioPage({
             afterthought — indistinguishable from a tertiary action. It is the only call to
             action on the page, so it gets the page's width and the brand fill. */}
         <footer className="mt-4 border-t border-gray-100 px-4 py-6">
-          <p className="text-m-header text-gray-900">To Twoje studio?</p>
-          <p className="text-m-sunscript-font mt-1 text-gray-500">
-            Przejmij profil i zarządzaj opisem, grafikiem i cennikiem samodzielnie.
+          <p className="text-m-descript text-gray-700">
+            Prowadzisz to studio? Zaktualizuj opis, zdjęcia i grafik.
           </p>
-          <Button
-            variant="green"
-            size="cta"
-            className="mt-4 w-full"
-            onClick={() => setManaging(listing)}
-          >
-            Zarządzaj profilem
+          <Button variant="green" size="cta" className="mt-4 w-full" asChild>
+            <Link href={manageListingPath(listing.external_id)} prefetch={false}>
+              Zarządzaj profilem
+            </Link>
           </Button>
         </footer>
-
-        <ManageStudioDrawer studio={managing} onOpenChange={(open) => !open && setManaging(null)} />
       </div>
     </>
   );

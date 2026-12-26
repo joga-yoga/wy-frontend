@@ -10,6 +10,7 @@ import { getCurrencySymbol } from "@/lib/currency";
 
 import { BALANCE_METHOD_SHORT, formatPolishDate } from "../helpers";
 import { CourseEventDetail } from "../types";
+import { CourseBottomBar } from "./CourseBottomBar";
 
 interface CourseSidebarProps {
   event: CourseEventDetail;
@@ -85,7 +86,7 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({ event }) => {
         <OfferAvailability event={event} />
         {canInquire && (
           <Button variant="cta" size="cta" className="w-full" onClick={() => setIsModalOpen(true)}>
-            Wyślij zapytanie
+            {event.can_contact_organizer === false ? "Kontakt" : "Zapytaj o miejsce"}
           </Button>
         )}
 
@@ -99,12 +100,15 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({ event }) => {
       </div>
 
       {canInquire && (
-        <ReservationModal
-          event={event}
-          isOpen={isModalOpen}
-          onOpenChange={setIsModalOpen}
-          project="workshops"
-        />
+        <>
+          <CourseBottomBar event={event} onAsk={() => setIsModalOpen(true)} />
+          <ReservationModal
+            event={event}
+            isOpen={isModalOpen}
+            onOpenChange={setIsModalOpen}
+            project="courses"
+          />
+        </>
       )}
     </>
   );

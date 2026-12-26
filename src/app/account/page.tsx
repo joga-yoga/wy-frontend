@@ -232,7 +232,7 @@ export default function AccountHubPage() {
                 onClick={handleBecomePartner}
                 className="font-semibold text-brand-green-700 hover:underline"
               >
-                Załóż konto partnera
+                Załóż konto biznesowe
               </button>
             </p>
           </div>

@@ -7,7 +7,8 @@ export default defineConfig({
     timeout: 5_000,
   },
   use: {
-    baseURL: "http://127.0.0.1:3210",
+    // Next normalizes loopback rewrites to localhost. Serve requests on that same origin.
+    baseURL: "http://localhost:3210",
     trace: "on-first-retry",
   },
   webServer: [
@@ -20,9 +21,8 @@ export default defineConfig({
       timeout: 15_000,
     },
     {
-      command:
-        "API_ENDPOINT=http://127.0.0.1:4010 yarn start --hostname 127.0.0.1 --port 3210",
-      url: "http://127.0.0.1:3210/delete-account",
+      command: "API_ENDPOINT=http://127.0.0.1:4010 yarn start --hostname localhost --port 3210",
+      url: "http://localhost:3210/delete-account",
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
     },

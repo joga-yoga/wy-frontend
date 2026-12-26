@@ -14,6 +14,9 @@ test("default inputs keep Flex selected while recommending Balans with transpare
   page,
 }) => {
   await expect(page.getByRole("heading", { name: "Wybierz sposób rozliczenia" })).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(
+    /Płać miesięcznie|Cena abonamentu jest gwarantowana/i,
+  );
   await expect(page.getByRole("radio", { name: "Flex", exact: true })).toBeChecked();
   await expect(
     page.getByRole("slider", { name: "Sprzedaż nowym klientom z joga.yoga / mies." }),

@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { ManageStudioDrawer } from "@/components/directory/ManageStudioDrawer";
 import { Button } from "@/components/ui/button";
 import { SelectionChip } from "@/components/ui/selection-chip";
 import { studios } from "@/lib/directoryCopy";
-import type { CityDirectoryPayload, StudioDirectoryItem } from "@/types/studio";
+import type { CityDirectoryPayload } from "@/types/studio";
 
 import { RaisedStudioCard, RecessedStudioCard } from "./StudioCards";
 
@@ -25,7 +24,6 @@ import { RaisedStudioCard, RecessedStudioCard } from "./StudioCards";
  */
 export function CityStudioList({ payload }: { payload: CityDirectoryPayload }) {
   const [style, setStyle] = useState<string | null>(null);
-  const [managing, setManaging] = useState<StudioDirectoryItem | null>(null);
 
   // Filtering by style necessarily empties the recessed group, because an unpublished
   // listing carries no styles — and that is the right behaviour rather than an accident.
@@ -65,17 +63,13 @@ export function CityStudioList({ payload }: { payload: CityDirectoryPayload }) {
                 Pozostałe studia · {recessed.length}
               </h3>
               <p className="text-m-sunscript-font mt-1 text-gray-500">
-                Mamy tu tylko adres i telefon — te studia nie mają jeszcze swojej strony. Prowadzisz
-                jedno z nich? Wybierz ⋯ obok nazwy.
+                Te studia nie mają jeszcze strony w joga.yoga. Prowadzisz jedno z nich? Przy swoim
+                adresie wybierz „Zarządzaj profilem”.
               </p>
             </div>
             <ul className="mt-3 flex flex-col gap-2">
               {recessed.map((studio) => (
-                <RecessedStudioCard
-                  key={studio.external_id}
-                  studio={studio}
-                  onManage={() => setManaging(studio)}
-                />
+                <RecessedStudioCard key={studio.external_id} studio={studio} />
               ))}
             </ul>
           </>
@@ -95,8 +89,6 @@ export function CityStudioList({ payload }: { payload: CityDirectoryPayload }) {
           <Link href="/studio/dodaj">Dodaj studio</Link>
         </Button>
       </footer>
-
-      <ManageStudioDrawer studio={managing} onOpenChange={(open) => !open && setManaging(null)} />
     </>
   );
 }

@@ -1,18 +1,18 @@
 "use client";
 
+import { AlertDialogAction, AlertDialogCancel } from "@radix-ui/react-alert-dialog";
 import { createContext, Dispatch, SetStateAction, useContext, useEffect, useState } from "react";
 import { useForm, useFormState } from "react-hook-form";
 
 import {
   AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 
 interface NavigationBlockerContextProps {
   isBlocked: boolean;
@@ -53,12 +53,16 @@ export function NavigationBlockerProvider({ children }: { children: React.ReactN
           <AlertDialogHeader>
             <AlertDialogTitle>Masz niezapisane zmiany</AlertDialogTitle>
             <AlertDialogDescription>
-              Czy na pewno chcesz opuścić tę stronę? Twoje zmiany zostaną utracone.
+              Jeśli teraz wyjdziesz, stracisz te zmiany.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={handleCancel}>Zostań</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirm}>Opuść</AlertDialogAction>
+          <AlertDialogFooter className="gap-2 sm:space-x-0">
+            <AlertDialogAction asChild onClick={handleConfirm}>
+              <Button variant="outline">Wyjdź bez zapisywania</Button>
+            </AlertDialogAction>
+            <AlertDialogCancel asChild onClick={handleCancel}>
+              <Button>Zostań</Button>
+            </AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

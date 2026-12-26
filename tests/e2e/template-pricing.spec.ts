@@ -9,6 +9,7 @@ async function setup(page: Page, cash = true, multiple = false) {
     requests: [] as { path: string; data: Record<string, unknown> }[],
     stale: false,
     trialAvailable: true,
+    sportFee: 5,
     existingBookingId: null as string | null,
     loseTrialOnSubmit: false,
     userId: "owner",
@@ -119,7 +120,9 @@ async function setup(page: Page, cash = true, multiple = false) {
             duration_days: 30,
           },
         ],
-        sport_card_options: [{ studio_sport_card_id: "card", name: "MultiSport", fee: 5 }],
+        sport_card_options: [
+          { studio_sport_card_id: "card", name: "MultiSport", fee: state.sportFee },
+        ],
         accepts_sport_cards: true,
         accepts_cash: cash,
         online_payment_methods: ["card"],
@@ -316,7 +319,7 @@ test("automatic trial skips payments even without cash or provider", async ({ pa
   await expect(
     page.getByRole("button", { name: "Zarezerwuj bezpłatnie", exact: true }),
   ).toBeEnabled();
-  await expect(page.getByRole("heading", { name: "Jak zapłacisz?" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Wybierz sposób płatności" })).toHaveCount(0);
   await page.getByRole("button", { name: "Zarezerwuj bezpłatnie", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Zarezerwowane!" })).toBeVisible();
   await expect(
@@ -430,8 +433,12 @@ for (const width of [1280, 390]) {
     await page.screenshot({ path: `/tmp/h368-trial-${width}.png`, animations: "disabled" });
     await page.getByRole("button", { name: "Zarezerwuj bezpłatnie", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Zarezerwowane!" })).toBeVisible();
+    await expect(page.getByText("Do zobaczenia na macie!", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Pierwsza rezerwacja tych zajęć jest bezpłatna/)).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Karnety na kolejne zajęcia" })).toBeVisible();
-    await expect(page.getByText(/Ważność karnetu liczy się od zakupu/)).toBeVisible();
+    await expect(
+      page.getByText(/Zakup jest dobrowolny|od chwili zakupu|liczy się od zakupu/i),
+    ).toHaveCount(0);
     await page.getByRole("button", { name: "Kup karnet", exact: true }).click();
     await expect(page).toHaveURL(/\/book\/pass\/pass$/);
     expect(state.requests.filter((r) => r.path.endsWith("/bookings"))).toHaveLength(1);
@@ -501,4 +508,33 @@ test("standalone purchase failure and retry keep the successful trial", async ({
   expect(state.requests.filter((r) => r.path.endsWith("/bookings"))).toHaveLength(1);
   expect(state.requests.filter((r) => r.path.endsWith("/purchase"))).toHaveLength(2);
   expect(state.requests.some((r) => r.path.endsWith("/cancel"))).toBe(false);
+});
+
+test("mobile studio booking shows just the on-site sport surcharge", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = await setup(page);
+  state.trialAvailable = false;
+  state.sportFee = 16;
+  await page.goto("/book/class/session");
+  await page.getByRole("button", { name: /Karta sportowa/ }).click();
+  await page.getByRole("button", { name: /MultiSport/ }).click();
+  await page.getByRole("button", { name: /Wybierz kartę/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Wybierz rodzaj wejścia", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Wybierz sposób płatności", level: 2 }),
+  ).toBeVisible();
+  for (const text of ["Płatność na miejscu", "Zapłać w studiu przed zajęciami", "Dopłata 16 zł"]) {
+    await expect(page.getByText(text, { exact: true })).toBeVisible();
+  }
+  await expect(page.getByText(/gotówk/i)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Zarezerwuj", exact: true })).toBeEnabled();
+  expect(state.requests.filter((r) => r.path.endsWith("/bookings"))).toHaveLength(0);
+  await expect(page.getByRole("dialog", { name: "Karta sportowa" })).toHaveCount(0);
+  await page.screenshot({
+    path: test.info().outputPath("surcharge.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
 });

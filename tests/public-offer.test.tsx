@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { CourseBottomBar } from "@/app/(public)/courses/[slug]/components/CourseBottomBar";
 import { CourseSidebar } from "@/app/(public)/courses/[slug]/components/CourseSidebar";
 import { EventSidebar } from "@/app/(public)/retreats/[slug]/components/EventSidebar";
 import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/OfferAvailability";
@@ -33,12 +32,8 @@ const ld = buildEventJsonLd({ project: "workshops", path: "/kursy/edition", even
 assert.match(String(ld.eventAttendanceMode), /MixedEventAttendanceMode/);
 assert.doesNotMatch(JSON.stringify(ld), /InStock|Offer/);
 assert.match(JSON.stringify(ld), /Zakopane/);
-const html = renderToStaticMarkup(
-  <>
-    <CourseSidebar event={event} />
-    <CourseBottomBar event={event} />
-  </>,
-);
+// CourseSidebar now owns both desktop and mobile controls, with a single form.
+const html = renderToStaticMarkup(<CourseSidebar event={event} />);
 assert.match(html, /studio-a/);
 assert.doesNotMatch(html, /23:59/);
 assert.match(html, /Początek/);
@@ -68,7 +63,7 @@ const retreat = renderToStaticMarkup(
 assert.equal(retreat.match(/200.00 zł/g)?.length, 1);
 assert.equal(retreat.match(/studio-a/g)?.length, 1);
 assert.match(retreat, /1 maj/);
-assert.doesNotMatch(retreat, /Wyślij zapytanie|Zasady anulacji|<form/);
+assert.doesNotMatch(retreat, /Wyślij zapytanie|Zapytaj o miejsce|>Kontakt<|Zasady anulacji|<form/);
 const workshop = renderToStaticMarkup(
   <EventSidebar
     event={{
@@ -92,10 +87,12 @@ const workshop = renderToStaticMarkup(
 assert.match(workshop, /10:00/);
 assert.match(workshop, /Odwołane/);
 assert.match(workshop, /14:30 – 16:00/);
-assert.doesNotMatch(workshop, /Czas trwania|23:59|Wyślij zapytanie/);
-const noPrice = renderToStaticMarkup(<CourseSidebar event={{ ...event, price: null }} />);
+assert.doesNotMatch(workshop, /Czas trwania|23:59|Wyślij zapytanie|Zapytaj o miejsce|>Kontakt</);
+const noPrice = renderToStaticMarkup(
+  <CourseSidebar event={{ ...event, can_inquire: true, price: null }} />,
+);
 assert.match(noPrice, /Początek/);
-assert.doesNotMatch(noPrice, /Wyślij zapytanie|<form/);
+assert.doesNotMatch(noPrice, /<button|<form/);
 assert.match(html, /niedostępna/);
 assert.doesNotMatch(html, /button|<form/);
 assert.match(

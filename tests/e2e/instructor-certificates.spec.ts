@@ -60,9 +60,8 @@ async function save(page: Page) {
     button.click(),
   ]);
   await expect(button).toBeEnabled();
-  await expect(
-    page.getByText("Zmiany zostały pomyślnie zapisane.", { exact: true }).last(),
-  ).toBeVisible();
+  await expect(page.getByText("Profil zapisany", { exact: true }).last()).toBeVisible();
+  await expect(page.getByText("Zmiany zostały pomyślnie zapisane.")).toHaveCount(0);
 }
 
 async function certificateNames(page: Page, names: string[]) {
@@ -109,7 +108,7 @@ test("saved certificates immediately replace a warm public cache, including rena
       await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     ).toBeTruthy();
     await publicPage.screenshot({
-      path: `/mnt/c/joga.yoga/output/playwright/certificates-profile-${width}.png`,
+      path: test.info().outputPath(`certificates-profile-${width}.png`),
       fullPage: true,
     });
   }
@@ -172,7 +171,7 @@ test("editor marks follow the label while uploaded documents retain priority", a
   await expect(field).toHaveValue("RYT200");
   await expect(row.getByRole("img", { name: "Logo RYT200", exact: true })).toBeVisible();
   await page.screenshot({
-    path: "/mnt/c/joga.yoga/output/playwright/certificates-editor-mobile.png",
+    path: test.info().outputPath("certificates-editor-mobile.png"),
     fullPage: true,
   });
   for (const [label, file] of [
@@ -232,7 +231,7 @@ test("editor marks follow the label while uploaded documents retain priority", a
   await fields.nth(0).fill("Certyfikat Jogi Iyengara");
   await fields.nth(1).fill("Yoga Alliance RYS200");
   await row.screenshot({
-    path: "/mnt/c/joga.yoga/output/playwright/certificates-polish-editor.png",
+    path: test.info().outputPath("certificates-polish-editor.png"),
   });
   await save(page);
   await publicPage.reload();
@@ -256,7 +255,7 @@ test("editor marks follow the label while uploaded documents retain priority", a
     }
     await expect(publicPage.locator("#certificates article").nth(2).locator("img")).toHaveCount(0);
     await publicPage.locator("#certificates").screenshot({
-      path: "/mnt/c/joga.yoga/output/playwright/certificates-variants-" + width + ".png",
+      path: test.info().outputPath(`certificates-variants-${width}.png`),
     });
   }
   const state = await (await request.get(fixtureApi + "/__certificates/" + id)).json();
@@ -268,7 +267,7 @@ test("editor marks follow the label while uploaded documents retain priority", a
   expect(browserErrors).toEqual([]);
 });
 
-test("publication refreshes cached certificates and refresh failure does not repeat a successful save", async ({
+test("public profile reads the saved certificates even when the owner refresh fails", async ({
   page,
   publicPage,
   request,
@@ -299,9 +298,9 @@ test("publication refreshes cached certificates and refresh failure does not rep
   const state = await (await request.get(`${fixtureApi}/__certificates/${id}`)).json();
   expect(state.writes).toBe(1);
   expect(state.profile.certificates[0].name).toBe("Changed certificate");
+  // The private refetch is denied. The public route reads the saved profile live.
   await publicPage.reload();
-  await certificateNames(
-    publicPage,
-    threeCertificates.map((item) => item.name),
-  );
+  await certificateNames(publicPage, ["Changed certificate", "RYT500", "Karma Yoga"]);
+  const after = await (await request.get(`${fixtureApi}/__certificates/${id}`)).json();
+  expect(after.writes).toBe(1);
 });

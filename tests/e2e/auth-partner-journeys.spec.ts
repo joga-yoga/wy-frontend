@@ -33,7 +33,7 @@ async function fixture(
     creates: 0,
     inviteReads: 0,
   };
-  await context.route("http://localhost:8000/**", async (route) => {
+  await context.route(/^http:\/\/(?:localhost|127\.0\.0\.1):80[01]0\//, async (route) => {
     const path = new URL(route.request().url()).pathname;
     let json: unknown = [];
     let status = 200;
@@ -190,6 +190,7 @@ for (const entry of [
   "/account/login?email=owner%40example.com&next=%2Faccount%2Fpartner",
 ]) {
   test(`invitation entry ${entry}`, async ({ page, context }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     const state = await fixture(context, { invites: true });
     await session(page);
     await page.goto(entry);
@@ -391,6 +392,7 @@ for (const alreadyVerified of [false, true]) {
     page,
     context,
   }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     const state = await fixture(context, {
       partner: alreadyVerified,
       verified: alreadyVerified,
@@ -432,7 +434,7 @@ for (const alreadyVerified of [false, true]) {
       events.push("sms");
       return route.fulfill({ json: {} });
     });
-    await context.route("http://localhost:8000/partner", (route) => {
+    await context.route(/^http:\/\/(?:localhost|127\.0\.0\.1):80[01]0\/partner$/, (route) => {
       if (route.request().postDataJSON().verification_code !== "123456")
         return route.fulfill({ status: 400, json: { detail: "Nieprawidłowy kod" } });
       state.verified = true;
@@ -479,10 +481,11 @@ for (const alreadyVerified of [false, true]) {
 }
 
 test("existing create Partner action still uses instant once", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const state = await fixture(context);
   await session(page);
   await page.goto("/account");
-  await page.getByRole("button", { name: "Załóż konto partnera", exact: true }).click();
+  await page.getByRole("button", { name: "Załóż konto biznesowe", exact: true }).click();
   await expect(page).toHaveURL(/account\/partner\/offer/);
   expect(state.creates).toBe(1);
 });
@@ -847,7 +850,7 @@ for (const scenario of ["sms", "verified", "save-failure", "dismiss"] as const) 
       events.push("sms");
       return route.fulfill({ json: {} });
     });
-    await context.route("http://localhost:8000/partner", (route) => {
+    await context.route(/^http:\/\/(?:localhost|127\.0\.0\.1):80[01]0\/partner$/, (route) => {
       if (route.request().postDataJSON().verification_code !== "123456")
         return route.fulfill({ status: 400, json: { detail: "Nieprawidłowy kod" } });
       state.verified = true;
@@ -953,4 +956,157 @@ test("explicit login destination retains Rezerwacje and query parameters", async
   await page.locator("#login-password").fill("fixture-password");
   await page.getByRole("button", { name: "Zaloguj się", exact: true }).click();
   await expect(page).toHaveURL(`http://localhost:3000${next}`);
+});
+
+test("email verification acknowledges the address once and follows next", async ({
+  page,
+  context,
+}) => {
+  await fixture(context);
+  let finish!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  await context.route(/\/verify-email$/, async (route) => {
+    await gate;
+    return route.fulfill({ json: {} });
+  });
+  await page.goto("/account/auth/verify-email?token=fixture&next=%2Fcennik");
+  await expect(page.getByRole("heading", { name: "Potwierdzamy adres e-mail…" })).toBeVisible();
+  finish();
+  await expect(page.getByText("Adres e-mail potwierdzony", { exact: true })).toHaveCount(1);
+  await expect(page.getByText("Za chwilę przejdziesz dalej.")).toBeVisible();
+  await expect(page.getByText(/zalogowan[ay]/i)).toHaveCount(0);
+  await expect(page).toHaveURL(/\/cennik$/);
+});
+
+test("course question survives sign-in and sends once only after confirmation", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fixture(context, { exists: true });
+  const requests: unknown[] = [];
+  await context.route("**/inquiries", (route) => {
+    requests.push(route.request().postDataJSON());
+    return route.fulfill({ status: 201, json: { id: "inquiry" } });
+  });
+  const question = "Czy są jeszcze dwa wolne miejsca?";
+  await page.goto("/kursy/spiral-question");
+  await page.getByRole("button", { name: "Tylko niezbędne" }).click();
+  const ask = page.getByRole("button", { name: "Zapytaj o miejsce" });
+  await ask.click();
+  const dialog = page.getByRole("dialog");
+  const message = dialog.getByRole("textbox", { name: "Wiadomość do organizatora" });
+  await expect(dialog.getByRole("textbox")).toHaveCount(1);
+  await message.fill(question);
+  await dialog.getByRole("button", { name: "Zaloguj się, aby wysłać" }).click();
+  await expect(page).toHaveURL(/account\/login\?next=/);
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/kursy/spiral-question");
+  await page.getByLabel("Adres e-mail", { exact: true }).fill(email);
+  await page.getByRole("button", { name: "Dalej", exact: true }).click();
+  await page.locator("#login-password").fill("fixture-password");
+  await page.getByRole("button", { name: "Zaloguj się", exact: true }).click();
+  await expect(message).toHaveValue(question);
+  await expect(dialog).toContainText(email);
+  await expect(dialog.getByRole("link", { name: "Polityką prywatności" })).toHaveAttribute(
+    "href",
+    "/policy",
+  );
+  expect(requests).toEqual([]);
+  await dialog.getByRole("button", { name: "Wyślij", exact: true }).click();
+  await expect(dialog).toContainText("Wiadomość wysłana");
+  await expect(dialog).toContainText("Zapytanie nie gwarantuje miejsca.");
+  expect(requests).toEqual([
+    {
+      kind: "question",
+      event_id: "7385ebf5-9932-4e8d-ae2b-6e9a1ca0144a",
+      preferred_contact: "e-mail",
+      message: question,
+    },
+  ]);
+  await page.reload();
+  await ask.click();
+  await expect(message).toHaveValue("");
+});
+
+test("owner of a published listing returns to the selected draft after sign-in", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = await fixture(context, { exists: true, partner: true });
+  await context.route("**/studio-setup/drafts", (route) =>
+    route.fulfill({ json: { public_token: "public-token" } }),
+  );
+  await page.goto("/studio/brzoza-north");
+  await page.getByRole("button", { name: "Tylko niezbędne" }).click();
+  await page.getByRole("link", { name: /Zarządzaj profilem/ }).click();
+  await page.getByRole("button", { name: "Sprawdź i uzupełnij profil" }).click();
+  await expect(page).toHaveURL(/account\/login\?next=/);
+  const target = "/account/partner/studio/create?draft=public-token";
+  expect(new URL(page.url()).searchParams.get("next")).toBe(target);
+  await page.getByLabel("Adres e-mail", { exact: true }).fill(email);
+  await page.getByRole("button", { name: "Dalej", exact: true }).click();
+  await page.locator("#login-password").fill("fixture-password");
+  await page.getByRole("button", { name: "Zaloguj się", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Nazwa studia", exact: true })).toHaveValue(
+    "Studio Test",
+  );
+  expect(new URL(page.url()).searchParams.get("draft")).toBe("public-token");
+  expect(state.creates).toBe(0);
+});
+
+test("event form explains cancellation and both unsaved-change choices", async ({
+  page,
+  context,
+}) => {
+  await fixture(context, { partner: true });
+  await session(page);
+  await page.goto("/account/partner/retreats/create");
+  await page
+    .locator(".bg-card")
+    .filter({ hasText: "RĘCZNIE" })
+    .getByRole("button", { name: "Wybierz" })
+    .click();
+  const title = page.getByPlaceholder("Tytuł", { exact: true });
+  await title.fill("Wyjazd testowy");
+  await expect(
+    page.getByText("Opisz, kiedy i na jakich zasadach można odwołać rezerwację.", { exact: true }),
+  ).toBeVisible();
+  const policy = page.getByPlaceholder(
+    "Np. jeśli zrezygnujesz co najmniej 7 dni wcześniej, zwrócimy Ci całą wpłatę.",
+    { exact: true },
+  );
+  await expect(policy).toHaveValue("");
+  await expect(page.locator("#cancellation_policy:placeholder-shown")).toBeVisible();
+  await policy.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await policy.locator("..").screenshot({
+    path: test.info().outputPath("cancellation-example.png"),
+    animations: "disabled",
+  });
+  await policy.fill("Odwołaj rezerwację najpóźniej dzień wcześniej.");
+  await expect(page.locator("#cancellation_policy:placeholder-shown")).toHaveCount(0);
+  const back = page.getByRole("button", { name: /^(Wróć|Zamknij)$/ }).first();
+  await back.click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("Jeśli teraz wyjdziesz, stracisz te zmiany.");
+  const stay = dialog.getByRole("button", { name: "Zostań" });
+  const leave = dialog.getByRole("button", { name: "Wyjdź bez zapisywania" });
+  await expect(stay).toBeFocused();
+  await expect(stay).toHaveClass(/\bbg-primary\b/);
+  await expect(leave).toHaveClass(/\bbg-background\b/);
+  await dialog.screenshot({ path: test.info().outputPath("unsaved.png"), animations: "disabled" });
+  await stay.click();
+  await expect(title).toHaveValue("Wyjazd testowy");
+  await expect(policy).toHaveValue("Odwołaj rezerwację najpóźniej dzień wcześniej.");
+  await back.click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(stay).toBeFocused();
+  await dialog.screenshot({
+    path: test.info().outputPath("unsaved-mobile.png"),
+    animations: "disabled",
+  });
+  await leave.click();
+  await expect(page).not.toHaveURL(/retreats\/create/);
 });

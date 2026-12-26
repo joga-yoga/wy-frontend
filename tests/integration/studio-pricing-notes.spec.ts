@@ -108,7 +108,7 @@ test("mobile claim keeps the order through mock SMS and supports deliberate clea
     await page.goto(`/studios/przejmij/${fixture!.mdk.id}`);
     const cookies = page.getByRole("button", { name: "Tylko niezbędne" });
     if (await cookies.isVisible()) await cookies.click();
-    await page.getByRole("button", { name: "To moje studio", exact: true }).click();
+    await page.getByRole("button", { name: "Sprawdź i uzupełnij profil", exact: true }).click();
     const editor = page.locator('[data-setup-field="pricing_notes"]');
     const rows = editor.getByRole("listitem");
     await expect(rows).toHaveText(["Składka — 50 zł", "Dopłata za basen — 10 zł"]);

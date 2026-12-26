@@ -195,14 +195,14 @@ export const EventPricingSection = ({
           <EventHelpBarTipButton tipId="cancellation_policy" />
         </div>
         <Label htmlFor="cancellation_policy" size="event-description">
-          Tutaj należy opisać, na jakich warunkach uczestnik może odwołać swój udział
+          Opisz, kiedy i na jakich zasadach można odwołać rezerwację.
         </Label>
         <Separator className="my-4 md:my-8" />
         <Textarea
           id="cancellation_policy"
           {...register("cancellation_policy")}
           rows={3}
-          placeholder="Zasady anulowania rezerwacji"
+          placeholder="Np. jeśli zrezygnujesz co najmniej 7 dni wcześniej, zwrócimy Ci całą wpłatę."
           onFocus={() => focusTip("cancellation_policy")}
         />
         {errors.cancellation_policy && (

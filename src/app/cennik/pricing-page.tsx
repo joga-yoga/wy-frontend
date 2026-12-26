@@ -115,11 +115,7 @@ export function PricingPage() {
           >
             Wybierz sposób rozliczenia
           </h1>
-          <p className="mx-auto mt-3 max-w-[356px] text-[15px] leading-[24.375px] text-gray-600">
-            Płać miesięcznie. Cena abonamentu jest gwarantowana przez 12 miesięcy od momentu
-            podpisania umowy
-          </p>
-          <p className="mt-5 text-xs leading-[1.4] text-gray-500">
+          <p className="mt-3 text-xs leading-[1.4] text-gray-500">
             Podane ceny są cenami netto. Do kwoty należy doliczyć VAT 23%
           </p>
         </section>

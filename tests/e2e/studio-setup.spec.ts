@@ -32,7 +32,7 @@ async function ownerSession(page: Page) {
     const token = btoa(JSON.stringify({ sub: "fixture-user", email: "owner@example.com" }));
     localStorage.setItem("access_token", `e30.${token}.fixture`);
   });
-  await page.route("http://localhost:8000/**", (route) => {
+  await page.route(/^http:\/\/(?:localhost|127\.0\.0\.1):80[01]0\//, (route) => {
     const path = new URL(route.request().url()).pathname;
     let json: unknown = [];
     if (path === "/me")
@@ -424,7 +424,7 @@ test("published claim keeps canonical preview and complete pricing through SMS a
         });
   });
   await page.route("**/partner/send-verification-code", (route) => route.fulfill({ json: {} }));
-  await page.route("http://localhost:8000/partner", (route) => {
+  await page.route(/^http:\/\/(?:localhost|127\.0\.0\.1):80[01]0\/partner$/, (route) => {
     verified = true;
     return route.fulfill({ json: {} });
   });
@@ -460,4 +460,44 @@ test("published claim keeps canonical preview and complete pricing through SMS a
     passes: [{ id: null, duration_days: null, duration_unknown: true, session_count: 4 }],
   });
   expect(preparations).toBe(0);
+});
+
+test("directory owner opens the selected public branch in the existing editor", async ({
+  page,
+}) => {
+  await ownerSession(page);
+  const requests: unknown[] = [];
+  await page.route("**/studio-setup/drafts", (route) => {
+    requests.push(route.request().postDataJSON());
+    return route.fulfill({ json: { public_token: "brzoza-draft" } });
+  });
+  await page.route("**/studio-setup/drafts/brzoza-draft", (route) =>
+    route.fulfill({
+      json: {
+        profile: {
+          ...savedStudio,
+          name: "Studio Brzoza",
+          address: "Leśna 1",
+          slug: "brzoza-north",
+        },
+        identity: { kind: "directory", id: "branch-north" },
+        enrichment_state: "failed",
+        source_public: true,
+        source_slug: "brzoza-north",
+      },
+    }),
+  );
+  await page.goto("/studia/przejmij/branch-north");
+  const button = page.getByRole("button", { name: "Sprawdź i uzupełnij profil" });
+  await expect(button).toBeEnabled();
+  const cookies = page.getByRole("button", { name: "Tylko niezbędne" });
+  if (await cookies.isVisible()) await cookies.click();
+  await expect(page.getByText(/Po zalogowaniu wrócisz/)).toHaveCount(0);
+  await button.click();
+  await expect(page.getByRole("textbox", { name: "Nazwa studia", exact: true })).toHaveValue(
+    "Studio Brzoza",
+  );
+  await expect(page.locator("#slug")).toHaveValue("brzoza-north");
+  await expect(page.getByRole("button", { name: "Zapisz", exact: true })).toBeVisible();
+  expect(requests).toEqual([{ kind: "directory", id: "branch-north" }]);
 });

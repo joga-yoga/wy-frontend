@@ -58,6 +58,12 @@ export interface Location {
   country?: string | null;
 }
 
+const visibilityMessages = {
+  workshop: { published: "Wydarzenie opublikowane.", hidden: "Wydarzenie ukryte." },
+  retreat: { published: "Wyjazd opublikowany.", hidden: "Wyjazd ukryty." },
+  course: { published: "Kurs opublikowany.", hidden: "Kurs ukryty." },
+};
+
 interface EventFormProps {
   eventId?: string;
   initialData?: Partial<EventFormData>;
@@ -645,7 +651,7 @@ export function EventForm({
         setCurrentIsPublic(true); // Successfully published and saved
         reset(getValues());
         toast({
-          description: `${mode === "workshop" ? "Wydarzenie" : mode === "course" ? "Kurs" : "Wyjazd"} opublikowany/e i zmiany zapisane pomyślnie.`,
+          description: visibilityMessages[mode].published,
         });
         router.refresh();
 
@@ -679,7 +685,7 @@ export function EventForm({
         setCurrentIsPublic(false);
         setValue("is_public", false, { shouldDirty: false, shouldValidate: false });
         toast({
-          description: `${mode === "workshop" ? "Wydarzenie" : mode === "course" ? "Kurs" : "Wyjazd"} ukryty/e pomyślnie.`,
+          description: visibilityMessages[mode].hidden,
         });
       } catch (error: any) {
         setValue("is_public", originalFormIsPublicValue, {

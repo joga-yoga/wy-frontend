@@ -1,234 +1,201 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { isAxiosError } from "axios";
+import { Check, Info, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/context/AuthContext";
 import { loginRedirectHref, submitInquiry } from "@/lib/inquiries";
 
-import { EventDetail } from "../types";
+import type { EventDetail } from "../types";
+
+const titles = {
+  courses: "Zapytaj o kurs",
+  retreats: "Zapytaj o wyjazd",
+  workshops: "Zapytaj o wydarzenie",
+};
 
 interface ReservationModalProps {
   event: EventDetail;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  project: "retreats" | "workshops";
+  project: keyof typeof titles;
 }
 
-interface BookingFormData {
-  fullName: string;
-  email: string;
-  preferredContact: string;
-  customerNote?: string;
-}
-
-type SubmitState = "idle" | "loading" | "success" | "error";
-
-export const ReservationModal: React.FC<ReservationModalProps> = ({
-  event,
-  isOpen,
-  onOpenChange,
-  project,
-}) => {
-  const { user } = useAuth();
+export function ReservationModal({ event, isOpen, onOpenChange, project }: ReservationModalProps) {
+  const { user, loading } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
-  const [submitState, setSubmitState] = useState<SubmitState>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+  const draftKey = "event-question:" + event.id;
+  const available = event.can_contact_organizer !== false && event.is_public;
 
-  const form = useForm<BookingFormData>({
-    defaultValues: {
-      fullName: "",
-      email: "",
-      preferredContact: "",
-      customerNote: "",
-    },
-  });
+  // Restore only the draft submitted for login in this tab, never send on return.
+  useEffect(() => {
+    try {
+      const draft = sessionStorage.getItem(draftKey);
+      if (!draft) return;
+      sessionStorage.removeItem(draftKey);
+      setMessage(draft);
+      onOpenChange(true);
+    } catch {
+      // Storage is optional for visitors who are already signed in.
+    }
+  }, [draftKey, onOpenChange]);
 
-  const onSubmit = async (data: BookingFormData) => {
-    // Sending an inquiry requires an account. Bounce through login and come back.
+  async function send(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!available || !message.trim() || loading || status !== "idle") return;
+    setError("");
     if (!user) {
-      router.push(loginRedirectHref(pathname));
+      try {
+        sessionStorage.setItem(draftKey, message);
+      } catch {
+        setError("Nie udało się zachować wiadomości. Skopiuj ją przed zalogowaniem.");
+        return;
+      }
+      router.push(loginRedirectHref(window.location.pathname + window.location.search));
       return;
     }
-
+    setStatus("sending");
     try {
-      setSubmitState("loading");
-      setErrorMessage("");
-
-      // Inquiries are auth-linked now; the sender's identity comes from the session,
-      // so email/name are no longer submitted.
       await submitInquiry({
-        kind: "reservation",
+        kind: "question",
         event_id: event.id,
-        preferred_contact: data.preferredContact,
-        message: data.customerNote || "Brak uwag",
+        preferred_contact: "e-mail",
+        message: message.trim(),
       });
-
-      setSubmitState("success");
-      form.reset();
-
-      // Close modal after 2 seconds
-      setTimeout(() => {
-        onOpenChange(false);
-        setSubmitState("idle");
-      }, 2000);
-    } catch (error: any) {
-      setSubmitState("error");
-      const errorMsg = error?.response?.data?.detail || "Coś poszło nie tak. Spróbuj ponownie.";
-      setErrorMessage(errorMsg);
+      setMessage("");
+      setStatus("sent");
+    } catch (err) {
+      setStatus("idle");
+      setError(
+        isAxiosError(err) && err.response?.status === 409
+          ? "Nie udało się przekazać wiadomości organizatorowi."
+          : "Nie udało się wysłać wiadomości. Spróbuj ponownie.",
+      );
     }
-  };
+  }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle className="text-center text-xl">
-            {project === "retreats"
-              ? "Kontakt w sprawie wyjazdu 🏕️"
-              : "Kontakt w sprawie wydarzenia 🧘‍♀️"}
-          </DialogTitle>
-          <p className="text-center text-sm text-gray-600 mt-2">Wypełnij krótki formularz</p>
-        </DialogHeader>
-
-        {submitState === "success" && (
-          <div className="rounded-lg bg-green-50 border border-green-200 p-4">
-            <p className="text-green-800 font-medium text-center">
-              Zapytanie zapisane. Organizator nie potwierdził jeszcze miejsca.
-            </p>
-          </div>
-        )}
-
-        {submitState === "error" && (
-          <div className="rounded-lg bg-red-50 border border-red-200 p-4">
-            <p className="text-red-800 font-medium text-center">{errorMessage}</p>
-          </div>
-        )}
-
-        {submitState !== "success" && (
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              {/* Full Name */}
-              <FormField
-                control={form.control}
-                name="fullName"
-                rules={{ required: "Imię i nazwisko są wymagane" }}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Imię i nazwisko</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Małgorzata Kowalski" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Email */}
-              <FormField
-                control={form.control}
-                name="email"
-                rules={{
-                  required: "Email jest wymagany",
-                  pattern: {
-                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: "Podaj prawidłowy email",
-                  },
-                }}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Twój adres e‑mail do kontaktu</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="gosia@example.com" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Preferred Contact */}
-              <FormField
-                control={form.control}
-                name="preferredContact"
-                rules={{ required: "Preferowany kontakt jest wymagany" }}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Preferowany kontakt</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Numer telefonu lub inny sposób kontaktu" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Customer Note / Questions */}
-              <FormField
-                control={form.control}
-                name="customerNote"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Pytania lub uwagi</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Napisz wiadomość do organizatora (wstępna rezerwacja, pytania, uwagi)"
-                        className="min-h-[120px] resize-none"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Submit Button */}
-              <Button
-                type="submit"
-                disabled={submitState === "loading"}
-                className="w-full"
-                size="cta"
-                variant="cta"
-              >
-                {submitState === "loading" ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Wysyłanie...
-                  </>
-                ) : (
-                  "Wyślij zapytanie"
-                )}
-              </Button>
-
-              {/* Privacy Policy Consent */}
-
-              <p className="text-center text-sm text-gray-600">Zapytanie nie gwarantuje miejsca.</p>
-              <p className="text-center text-sm text-gray-600">
-                Klikając przycisk &quot;Wyślij zapytanie&quot;, wyrażasz zgodę na przetwarzanie
-                swoich danych osobowych w celu obsługi zapytania, zgodnie z{" "}
-                <Link href="/policy" className="underline">
-                  Polityką prywatności
-                </Link>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && status === "sending") return;
+        if (open || status === "sent") setStatus("idle");
+        setError("");
+        onOpenChange(open);
+      }}
+    >
+      <DialogContent
+        closeLabel="Zamknij"
+        initialFocus={false}
+        className="max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:max-w-[460px] sm:p-6"
+      >
+        {status === "sent" ? (
+          <DialogHeader className="items-center py-4 sm:text-center">
+            <Check
+              aria-hidden
+              className="mb-1 size-11 rounded-full bg-green-100 p-2.5 text-green-700"
+            />
+            <DialogTitle>Wiadomość wysłana</DialogTitle>
+            <DialogDescription className="break-words">
+              {event.title}
+              <br />
+              Zapytanie nie gwarantuje miejsca.
+            </DialogDescription>
+          </DialogHeader>
+        ) : (
+          <>
+            <DialogHeader className="text-left">
+              <DialogTitle className="pr-7 text-xl">
+                {available ? titles[project] : "Kontakt z organizatorem"}
+              </DialogTitle>
+              <DialogDescription className="break-words">{event.title}</DialogDescription>
+            </DialogHeader>
+            <div className="flex items-start gap-3 rounded-2xl bg-zinc-50 p-3.5 text-sm leading-5 text-zinc-700">
+              <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <p>
+                {available
+                  ? "Organizator nie udostępnia jeszcze płatności online. Możesz zapytać o miejsce i warunki rezerwacji."
+                  : "Nie można tu opłacić udziału ani wpłacić zadatku. W sprawie rezerwacji skontaktuj się bezpośrednio z organizatorem."}
               </p>
-            </form>
-          </Form>
+            </div>
+            {available && (
+              <form onSubmit={send} className="grid min-w-0 gap-4">
+                <label className="grid gap-2 text-sm font-medium">
+                  Wiadomość do organizatora
+                  <Textarea
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    required
+                    disabled={status === "sending"}
+                    placeholder="Czy są jeszcze dwa wolne miejsca?"
+                    className="min-h-28 resize-y font-normal placeholder:text-zinc-400"
+                  />
+                </label>
+                {error && (
+                  <p role="alert" className="text-sm text-red-700">
+                    {error}
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  disabled={!message.trim() || loading || status === "sending"}
+                  size="cta"
+                  variant="cta"
+                  className="w-full text-base md:text-base"
+                >
+                  {status === "sending" ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      Wysyłanie…
+                    </>
+                  ) : user ? (
+                    "Wyślij"
+                  ) : (
+                    "Zaloguj się, aby wysłać"
+                  )}
+                </Button>
+                <p className="break-words text-center text-xs leading-5 text-zinc-500">
+                  {user ? (
+                    <>
+                      Adres do odpowiedzi: {user.email}
+                      <br />
+                      Klikając „Wyślij”, wyrażasz zgodę na przetwarzanie swoich danych osobowych w
+                      celu obsługi zapytania, zgodnie z{" "}
+                      <Link href="/policy" className="underline underline-offset-2">
+                        Polityką prywatności
+                      </Link>
+                      .
+                    </>
+                  ) : (
+                    <>
+                      Zachowamy wiadomość na czas logowania.
+                      <br />
+                      <Link href="/policy" className="underline underline-offset-2">
+                        Polityka prywatności
+                      </Link>
+                    </>
+                  )}
+                </p>
+              </form>
+            )}
+          </>
         )}
       </DialogContent>
     </Dialog>
   );
-};
+}
