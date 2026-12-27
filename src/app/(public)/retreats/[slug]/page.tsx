@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import React from "react";
 
 import { PublicLocation } from "@/components/common/location/PublicLocation";
-import { PhotoGallery } from "@/components/custom/PhotoGallery";
+import { OfferPhotoGallery } from "@/components/custom/PhotoGallery/OfferPhotoGallery";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { isEventDetailNotFoundError } from "@/lib/api/eventDetailFetch";
 import { getRetreat } from "@/lib/api/getRetreat";
@@ -85,7 +85,7 @@ const EventDetailPage = async ({ params }: EventDetailPageProps) => {
       )}
       <div className="container-wy mx-auto p-4 pb-3 md:p-8">
         <EventHeader title={event.title} eventId={slug} />
-        <PhotoGallery images={event.image_ids} alt={event.title} variant="grid" className="mt-3" />
+        <OfferPhotoGallery images={event.image_ids} alt={event.title} className="mt-3" />
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_400px] gap-y-10 lg:gap-y-0 lg:gap-x-16 mt-3 md:mt-[44px]">
           <EventSidebar

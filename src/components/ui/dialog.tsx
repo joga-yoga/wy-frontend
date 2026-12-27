@@ -39,10 +39,11 @@ function DialogContent({
   className,
   children,
   closeLabel = "Close",
+  keepMounted,
   ...props
-}: DialogPrimitive.Popup.Props & { closeLabel?: string }) {
+}: DialogPrimitive.Popup.Props & { closeLabel?: string; keepMounted?: boolean }) {
   return (
-    <DialogPortal data-slot="dialog-portal">
+    <DialogPortal data-slot="dialog-portal" keepMounted={keepMounted}>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"

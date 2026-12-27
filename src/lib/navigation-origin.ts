@@ -58,3 +58,10 @@ export function writeNavigationOrigin(target: string, origin: string): void {
     // Storage can be unavailable (for example in privacy modes); the header keeps its logo.
   }
 }
+
+export function isOfferDetailPath(pathname: string | null): boolean {
+  const match = /^\/(?:wydarzenia|wyjazdy|kursy|workshops|retreats|courses)\/([^/]+)\/?$/.exec(
+    pathname ?? "",
+  );
+  return !!match && match[1] !== "dodaj" && match[1] !== "faq";
+}

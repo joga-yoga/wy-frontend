@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import type { ComponentProps } from "react";
 
+import { PublicLink } from "@/components/navigation/PublicLink";
 import { writeNavigationOrigin } from "@/lib/navigation-origin";
 
-type DetailPageLinkProps = Omit<ComponentProps<typeof Link>, "href" | "onNavigate"> & {
+type DetailPageLinkProps = Omit<ComponentProps<typeof PublicLink>, "href" | "onNavigate"> & {
   href: string;
 };
 
@@ -15,5 +15,5 @@ export function DetailPageLink({ href, ...props }: DetailPageLinkProps) {
     writeNavigationOrigin(target, window.location.pathname);
   };
 
-  return <Link {...props} href={href} onNavigate={recordOrigin} />;
+  return <PublicLink {...props} href={href} onNavigate={recordOrigin} />;
 }

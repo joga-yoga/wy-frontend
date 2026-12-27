@@ -23,6 +23,7 @@ interface HashedAvatarBaseProps {
   seed: string;
   name: string;
   imageId?: string | null;
+  imageSizes?: string;
   className?: string;
   imageFit?: "cover" | "contain";
   /** Precomputed fallback letters, for callers with better initials logic than a
@@ -64,6 +65,7 @@ export function HashedAvatar({
   seed,
   name,
   imageId,
+  imageSizes,
   className,
   imageFit = "cover",
   initialsOverride,
@@ -94,6 +96,7 @@ export function HashedAvatar({
           src={imageId}
           alt={name}
           fill
+          sizes={imageSizes}
           className={imageFit === "cover" ? "object-cover" : "object-contain"}
         />
       ) : (

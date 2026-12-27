@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PublicLink } from "@/components/navigation/PublicLink";
 
 import type { EventDetail } from "../types";
 
@@ -21,12 +21,12 @@ export function OfferAvailability({ event }: { event: EventDetail }) {
         <p key={slug ?? i}>
           Organizator:{" "}
           {slug ? (
-            <Link
+            <PublicLink
               href={`/studio/${encodeURIComponent(slug)}`}
               className="font-medium text-gray-800 underline underline-offset-2 hover:text-primary"
             >
               {name}
-            </Link>
+            </PublicLink>
           ) : (
             <span className="font-medium text-gray-800">{name}</span>
           )}

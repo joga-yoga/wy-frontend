@@ -43,7 +43,7 @@ export function PublicLocation({
     <section
       aria-labelledby={id ? `${id}-heading` : "location-heading"}
       id={id}
-      className={className}
+      className={cn(venue && "scroll-mt-24", className)}
     >
       <div className="mb-3 md:mb-4">
         <h2
@@ -57,6 +57,7 @@ export function PublicLocation({
       {hasCoordinates ? (
         <div className="aspect-[16/9] w-full overflow-hidden rounded-xl md:aspect-auto md:h-96">
           <PublicLocationMap
+            defer={venue}
             latitude={location.latitude}
             longitude={location.longitude}
             title={title}

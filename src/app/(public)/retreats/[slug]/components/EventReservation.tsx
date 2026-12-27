@@ -26,8 +26,8 @@ export const EventReservation: React.FC<EventReservationProps> = ({ event, proje
 
   useEffect(() => {
     if (!canInquire) return;
-    if (isMobile) {
-      setShowFixed(true);
+    if (isMobile || typeof IntersectionObserver === "undefined") {
+      setShowFixed(isMobile);
       return;
     }
 

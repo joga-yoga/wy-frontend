@@ -163,6 +163,7 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
                   name={instructor.name}
                   imageId={instructor.image_id}
                   size={48}
+                  imageSizes="48px"
                 />
               );
 
@@ -520,7 +521,12 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
         <>
           <hr className="mt-6" />
           <div className="pt-6">
-            <PublicLocation variant="venue" location={event.location} title={event.title} />
+            <PublicLocation
+              id="map"
+              variant="venue"
+              location={event.location}
+              title={event.title}
+            />
           </div>
         </>
       )}
