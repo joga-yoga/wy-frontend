@@ -100,6 +100,7 @@ export function ReservationModal({ event, isOpen, onOpenChange, project }: Reser
       }}
     >
       <DialogContent
+        keepMounted={available}
         closeLabel="Zamknij"
         initialFocus={false}
         className="max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:max-w-[460px] sm:p-6"

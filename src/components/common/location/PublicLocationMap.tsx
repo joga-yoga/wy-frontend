@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 import useIsMobile from "@/hooks/useIsMobile";
 
 interface PublicLocationMapProps {
+  defer?: boolean;
   latitude: number;
   longitude: number;
   title?: string | null;
@@ -76,16 +77,54 @@ function LeafletMap({ dragging, latitude, longitude, scrollWheelZoom }: LeafletM
   );
 }
 
-export function PublicLocationMap({ latitude, longitude, title }: PublicLocationMapProps) {
+export function PublicLocationMap({
+  latitude,
+  longitude,
+  title,
+  defer = false,
+}: PublicLocationMapProps) {
   const isMobile = useIsMobile();
   const [isFullScreen, setIsFullScreen] = useState(false);
-  const [isClient, setIsClient] = useState(false);
+  const [ready, setReady] = useState(false);
+  const placeholder = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setIsClient(true), []);
+  useEffect(() => {
+    const target = placeholder.current;
+    if (!target) return;
+    // A streamed section may arrive after the browser has tried to follow #map.
+    const anchor = defer && window.location.hash === "#map" ? target.closest("#map") : null;
+    if (anchor) {
+      setReady(true);
+      const frame = requestAnimationFrame(() => {
+        if (window.location.hash === "#map") anchor.scrollIntoView({ behavior: "instant" });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    if (!defer || typeof IntersectionObserver === "undefined") {
+      setReady(true);
+      return;
+    }
 
-  if (!isClient) {
+    // The parent reserves the map's full size, including for direct #map navigation.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          setReady(true);
+        }
+      },
+      { rootMargin: "480px 0px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [defer]);
+
+  if (!ready) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
+      <div
+        ref={placeholder}
+        className="flex h-full items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground"
+      >
         Ładowanie mapy…
       </div>
     );

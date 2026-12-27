@@ -2,32 +2,21 @@
 
 import "swiper/css";
 
-import { useState } from "react";
-
 import { PhotoGalleryDrawer } from "./PhotoGalleryDrawer";
 import { PhotoGalleryGridPreview } from "./PhotoGalleryGridPreview";
 import { PhotoGallerySwiperPreview } from "./PhotoGallerySwiperPreview";
-
-interface PhotoGalleryProps {
-  images: (string | null | undefined)[] | null | undefined;
-  alt: string;
-  variant?: "swiper" | "grid";
-  className?: string;
-}
-
-function dedupeImages(images: (string | null | undefined)[] | null | undefined): string[] {
-  return Array.from(new Set(images?.filter((image): image is string => Boolean(image)) ?? []));
-}
+import PhotoGalleryZoom from "./PhotoGalleryZoom";
+import { type GalleryProps, usePhotoGallery } from "./usePhotoGallery";
 
 export function PhotoGallery({
   images: rawImages,
   alt,
   variant = "swiper",
   className,
-}: PhotoGalleryProps) {
-  const images = dedupeImages(rawImages);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const openDrawer = () => setDrawerOpen(true);
+}: GalleryProps & { variant?: "swiper" | "grid" }) {
+  const drawer = usePhotoGallery(rawImages);
+  const { images } = drawer;
+  const openDrawer = () => drawer.onOpenChange(true);
 
   return (
     <>
@@ -47,14 +36,7 @@ export function PhotoGallery({
         />
       )}
 
-      {images.length > 0 && (
-        <PhotoGalleryDrawer
-          images={images}
-          alt={alt}
-          open={drawerOpen}
-          onOpenChange={setDrawerOpen}
-        />
-      )}
+      {images.length > 0 && <PhotoGalleryDrawer {...drawer} alt={alt} Zoom={PhotoGalleryZoom} />}
     </>
   );
 }

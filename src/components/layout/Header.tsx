@@ -1,7 +1,6 @@
 "use client";
 import { ChevronLeft, LogOut } from "lucide-react";
 import { LayoutGroup, motion, useScroll, useTransform } from "motion/react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
 import { IoChevronBack, IoPersonOutline } from "react-icons/io5";
@@ -9,6 +8,7 @@ import { IoChevronBack, IoPersonOutline } from "react-icons/io5";
 import { LinkWithBlocker } from "@/app/account/partner/components/EventForm/block-navigation/link";
 import { HashedAvatar } from "@/components/common/HashedAvatar";
 import { BookmarkButton } from "@/components/custom/BookmarkButton";
+import { PublicLink } from "@/components/navigation/PublicLink";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { useEventsFilter } from "@/context/EventsFilterContext";
@@ -158,16 +158,16 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background">
       <div className="container mx-auto px-5 md:px-8 h-16 md:h-20 relative flex items-stretch">
-        <Link
+        <PublicLink
           href="/"
           aria-label="Strona główna"
           className="hidden md:flex items-center shrink-0 self-center"
         >
           <LogoFooter />
-        </Link>
+        </PublicLink>
 
         {/* Mobile: back button with a trusted origin, logo otherwise */}
-        <Link
+        <PublicLink
           href={storedOrigin ?? "/"}
           aria-label={storedOrigin ? "Wróć" : "Strona główna"}
           className="flex md:hidden items-center shrink-0 self-center"
@@ -180,12 +180,12 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
           ) : (
             <LogoFooter />
           )}
-        </Link>
+        </PublicLink>
 
         {/* Center: Airbnb-style flat tabs with sliding underline — absolutely centered on desktop */}
         <div className="hidden sm:flex absolute inset-y-0 left-1/2 -translate-x-1/2 items-center gap-[35px]">
           <LayoutGroup id="public-header-desktop-tabs">
-            <Link
+            <PublicLink
               href="/wydarzenia"
               aria-current={isCataloguePage && isWydarzenia ? "page" : undefined}
               className="relative h-full"
@@ -221,8 +221,8 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                   className="absolute bottom-[18px] inset-x-0 h-[3px] bg-[#222222] rounded-[1.5px]"
                 />
               )}
-            </Link>
-            <Link
+            </PublicLink>
+            <PublicLink
               href="/wyjazdy"
               aria-current={isCataloguePage && isWyjazdy ? "page" : undefined}
               className="relative h-full"
@@ -258,13 +258,13 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                   className="absolute bottom-[18px] inset-x-0 h-[3px] bg-[#222222] rounded-[1.5px]"
                 />
               )}
-            </Link>
+            </PublicLink>
           </LayoutGroup>
         </div>
 
         {/* Right Section: Actions & Profile */}
         <div className="ml-auto flex items-center gap-3 md:gap-3 self-center">
-          <Link
+          <PublicLink
             href={createHref}
             passHref
             className={cn(
@@ -280,8 +280,8 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                 {isWyjazdy ? "Dodaj wyjazd" : "Dodaj wydarzenie"}
               </p>
             </button>
-          </Link>
-          <Link
+          </PublicLink>
+          <PublicLink
             href={createHref}
             passHref
             aria-label={
@@ -297,7 +297,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
             )}
           >
             <CustomPlusIconMobile className="h-10 w-10" />
-          </Link>
+          </PublicLink>
 
           {isCataloguePage && (
             <BookmarkButton
@@ -308,7 +308,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
             />
           )}
 
-          <Link href={accountHref} passHref className="flex items-center justify-center">
+          <PublicLink href={accountHref} passHref className="flex items-center justify-center">
             {/* Partner is auth/back-office only (spec-b2b §6) — nothing public, including
                 this header, renders from it. A signed-in visitor gets their own B2C avatar;
                 anonymous visitors keep the generic icon.
@@ -339,7 +339,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                 </div>
               )}
             </button>
-          </Link>
+          </PublicLink>
         </div>
       </div>
 
@@ -347,7 +347,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
       {isCataloguePage && (
         <div className="sm:hidden flex justify-around border-t border-gray-100 px-[40px]">
           <LayoutGroup id="public-header-mobile-tabs">
-            <Link
+            <PublicLink
               href="/wydarzenia"
               aria-current={isCataloguePage && isWydarzenia ? "page" : undefined}
               className="min-w-[68px]"
@@ -396,8 +396,8 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                   )}
                 </span>
               </motion.span>
-            </Link>
-            <Link
+            </PublicLink>
+            <PublicLink
               href="/wyjazdy"
               aria-current={isCataloguePage && isWyjazdy ? "page" : undefined}
               className="min-w-[68px]"
@@ -446,7 +446,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                   )}
                 </span>
               </motion.span>
-            </Link>
+            </PublicLink>
           </LayoutGroup>
         </div>
       )}

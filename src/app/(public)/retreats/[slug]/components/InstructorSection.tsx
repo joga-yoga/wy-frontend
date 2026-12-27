@@ -29,6 +29,7 @@ export const InstructorSection: React.FC<InstructorSectionProps> = ({ event }) =
                   src={instructor.image_id}
                   alt={instructor.name}
                   fill
+                  sizes="88px"
                   className="rounded-full object-cover"
                 />
               </div>

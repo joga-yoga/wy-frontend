@@ -1,17 +1,15 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, X } from "lucide-react";
 import { motion } from "motion/react";
-import { useMemo, useRef, useState } from "react";
-import { Keyboard } from "swiper/modules";
-import { Swiper, SwiperSlide } from "swiper/react";
+import { type ComponentType, type KeyboardEvent, useMemo, useRef, useState } from "react";
 import type { Swiper as SwiperType } from "swiper/types";
 
 import { DynamicCloudinaryImage } from "@/components/custom/DynamicCloudinaryImage";
-import { WyImage } from "@/components/custom/WyImage";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import useWindowWidth from "@/hooks/useWindowWidth";
 
+import type { PhotoGalleryZoomProps } from "./PhotoGalleryZoom";
 import { gridContainerVariants, gridTileVariants } from "./variants";
 
 function useMasonryColumns(imageCount: number) {
@@ -33,7 +31,9 @@ export function PhotoGalleryDrawer({
   alt,
   open,
   onOpenChange,
+  Zoom,
 }: {
+  Zoom: ComponentType<PhotoGalleryZoomProps>;
   images: string[];
   alt: string;
   open: boolean;
@@ -41,8 +41,20 @@ export function PhotoGalleryDrawer({
 }) {
   const [view, setView] = useState<"grid" | "zoomed">("grid");
   const [zoomedIndex, setZoomedIndex] = useState(0);
-  const swiperRef = useRef<SwiperType | null>(null);
   const columns = useMasonryColumns(images.length);
+  const swiperRef = useRef<SwiperType | null>(null);
+
+  // Base UI stops arrow keys at the dialog before Swiper's document listener runs.
+  function navigateZoom(event: KeyboardEvent) {
+    const swiper = swiperRef.current;
+    if (view !== "zoomed" || !swiper || swiper.destroyed || event.defaultPrevented) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "ArrowRight" || event.key === "PageDown") swiper.slideNext();
+    else if (event.key === "ArrowLeft" || event.key === "PageUp") swiper.slidePrev();
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
 
   function handleOpenChange(next: boolean) {
     if (!next) setView("grid");
@@ -51,7 +63,7 @@ export function PhotoGalleryDrawer({
 
   return (
     <Drawer open={open} onOpenChange={handleOpenChange} snapPoints={[1]} showSwipeHandle>
-      <DrawerContent>
+      <DrawerContent onKeyDownCapture={navigateZoom}>
         <DrawerTitle className="sr-only">Zdjęcia</DrawerTitle>
         <div className="flex items-center justify-between border-b px-4 py-3">
           {view === "zoomed" ? (
@@ -113,57 +125,13 @@ export function PhotoGalleryDrawer({
             </motion.div>
           </div>
         ) : (
-          <div className="relative flex min-h-0 flex-1 items-center" data-base-ui-swipe-ignore="">
-            <Swiper
-              modules={[Keyboard]}
-              keyboard={{ enabled: true }}
-              initialSlide={zoomedIndex}
-              onSwiper={(s) => (swiperRef.current = s)}
-              onSlideChange={(s) => setZoomedIndex(s.activeIndex)}
-              className="h-full w-full"
-            >
-              {images.map((image, i) => (
-                <SwiperSlide key={`${image}-${i}`} className="flex items-center justify-center">
-                  <motion.div
-                    className="relative h-full w-full"
-                    animate={{
-                      scale: i === zoomedIndex ? 1 : 0.94,
-                      opacity: i === zoomedIndex ? 1 : 0.6,
-                    }}
-                    transition={{ duration: 0.25, ease: "easeOut" }}
-                  >
-                    <WyImage
-                      src={image}
-                      alt={`${alt} ${i + 1}`}
-                      fill
-                      className="object-contain"
-                      sizes="100vw"
-                    />
-                  </motion.div>
-                </SwiperSlide>
-              ))}
-            </Swiper>
-            {zoomedIndex > 0 && (
-              <button
-                type="button"
-                onClick={() => swiperRef.current?.slidePrev()}
-                aria-label="Poprzednie zdjęcie"
-                className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white p-2 shadow-md"
-              >
-                <ChevronLeft className="h-5 w-5 text-gray-700" />
-              </button>
-            )}
-            {zoomedIndex < images.length - 1 && (
-              <button
-                type="button"
-                onClick={() => swiperRef.current?.slideNext()}
-                aria-label="Następne zdjęcie"
-                className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white p-2 shadow-md"
-              >
-                <ChevronRight className="h-5 w-5 text-gray-700" />
-              </button>
-            )}
-          </div>
+          <Zoom
+            swiperRef={swiperRef}
+            images={images}
+            alt={alt}
+            zoomedIndex={zoomedIndex}
+            setZoomedIndex={setZoomedIndex}
+          />
         )}
       </DrawerContent>
     </Drawer>

@@ -1,9 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import React from "react";
 import { IoLogoFacebook, IoLogoInstagram } from "react-icons/io5";
 
+import { PublicLink } from "@/components/navigation/PublicLink";
 import { COOKIE_SETTINGS_OPEN_EVENT } from "@/lib/cookieConsent";
 import { cn } from "@/lib/utils";
 
@@ -83,7 +83,7 @@ const FooterSection = ({ title, links, isHome }: FooterSectionDef & { isHome: bo
       <ul className={cn("flex flex-col", !isHome && "gap-4")}>
         {links.map((link) => (
           <li className="text-footer-links text-gray-600 hover:underline" key={link.label}>
-            <Link
+            <PublicLink
               href={link.href}
               className={
                 isHome
@@ -95,7 +95,7 @@ const FooterSection = ({ title, links, isHome }: FooterSectionDef & { isHome: bo
               rel={link.isExternal ? "noopener noreferrer" : undefined}
             >
               {link.label}
-            </Link>
+            </PublicLink>
           </li>
         ))}
       </ul>
@@ -132,13 +132,13 @@ const FooterBottom = ({ onOpenCookieSettings }: { onOpenCookieSettings: () => vo
           <span aria-hidden="true" className="hidden md:block">
             ·
           </span>
-          <Link href="/policy" className="hover:underline">
+          <PublicLink href="/policy" className="hover:underline">
             Prywatność
-          </Link>
+          </PublicLink>
           <span aria-hidden="true">·</span>
-          <Link href="/terms" className="hover:underline">
+          <PublicLink href="/terms" className="hover:underline">
             Warunki
-          </Link>
+          </PublicLink>
           <span aria-hidden="true">·</span>
           <button
             type="button"
@@ -149,7 +149,7 @@ const FooterBottom = ({ onOpenCookieSettings }: { onOpenCookieSettings: () => vo
           </button>
         </div>
         <div className="flex items-center gap-5 order-1 md:order-2">
-          <Link
+          <PublicLink
             href="https://www.facebook.com/groups/wyjazdyjogowe"
             className="text-gray-800 duration-200 hover:text-gray-600"
             target="_blank"
@@ -157,8 +157,8 @@ const FooterBottom = ({ onOpenCookieSettings }: { onOpenCookieSettings: () => vo
             aria-label="Facebook"
           >
             <IoLogoFacebook className="h-6 w-6" />
-          </Link>
-          <Link
+          </PublicLink>
+          <PublicLink
             href="https://www.instagram.com/wyjazdy.yoga/"
             className="text-gray-800 duration-200 hover:text-gray-600"
             target="_blank"
@@ -166,7 +166,7 @@ const FooterBottom = ({ onOpenCookieSettings }: { onOpenCookieSettings: () => vo
             aria-label="Instagram"
           >
             <IoLogoInstagram className="h-6 w-6" />
-          </Link>
+          </PublicLink>
         </div>
       </div>
     </>

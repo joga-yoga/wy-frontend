@@ -27,12 +27,17 @@ export function PhotoGalleryGridPreview({
   alt,
   className,
   onOpen,
+  prioritizeCover = false,
 }: {
   images: string[];
   alt: string;
   className?: string;
   onOpen: () => void;
+  prioritizeCover?: boolean;
 }) {
+  // Two equal columns inside 16px page gutters with one 4px gap. The desktop
+  // cover and the hidden mobile cover must select the same resource.
+  const tileSizes = prioritizeCover ? "(min-width: 768px) 50vw, calc(50vw - 18px)" : "50vw";
   const previewImages = images.slice(0, 4);
   const desktopThumbnails = images.slice(1, 5);
 
@@ -73,9 +78,10 @@ export function PhotoGalleryGridPreview({
               src={image}
               alt={`${alt} ${i + 1}`}
               fill
+              loading={prioritizeCover && i === 0 ? "eager" : undefined}
               fetchPriority={i === 0 ? "high" : undefined}
               className="object-cover"
-              sizes="50vw"
+              sizes={tileSizes}
             />
           </motion.button>
         ))}
@@ -98,9 +104,10 @@ export function PhotoGalleryGridPreview({
             src={previewImages[0]}
             alt={`${alt} 1`}
             fill
+            loading={prioritizeCover ? "eager" : undefined}
             fetchPriority="high"
             className="object-cover"
-            sizes="50vw"
+            sizes={tileSizes}
           />
         </motion.button>
         <div className="grid grid-cols-2 gap-2">
