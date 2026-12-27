@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { axiosInstance } from "@/lib/axiosInstance";
 
 export interface FilterInitialData {
-  countries: { name: string; country_code: string }[];
-  state_provinces: { name: string; state_province_code: string }[];
+  countries: { name: string; country_code: string | null }[];
+  state_provinces: { name: string; country?: string | null; country_code?: string | null }[];
   price_min: number;
   price_max: number;
 }

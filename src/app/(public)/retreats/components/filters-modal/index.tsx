@@ -4,7 +4,6 @@ import { XIcon } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
-import { useFilterInitialData } from "@/app/(public)/retreats/components/filters-modal/hooks/useFilterInitialData";
 import { useFiltersState } from "@/app/(public)/retreats/components/filters-modal/hooks/useFiltersState";
 import { useFilterValidation } from "@/app/(public)/retreats/components/filters-modal/hooks/useFilterValidation";
 import CountriesSection from "@/app/(public)/retreats/components/filters-modal/sections/CountriesSection";
@@ -21,23 +20,35 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useEventsFilter } from "@/context/EventsFilterContext";
+
+import { type Destination, selectedDestination } from "../destinations";
+import type { FilterInitialData } from "./hooks/useFilterInitialData";
 
 interface FiltersModalProps {
+  initialData: FilterInitialData | null;
+  destinations: Destination[];
   title: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export const FiltersModal = ({ isOpen, title, onOpenChange }: FiltersModalProps) => {
+export const FiltersModal = ({
+  isOpen,
+  title,
+  onOpenChange,
+  initialData,
+  destinations,
+}: FiltersModalProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: initialData, loading: initialDataLoading } = useFilterInitialData(isOpen);
+  const { isBookmarksActive, toggleBookmarksView } = useEventsFilter();
 
   const initialFiltersFromUrl = useMemo(() => {
     if (!isOpen) return null;
 
     return {
-      selectedCountryName: searchParams.get("country"),
+      selectedDestination: selectedDestination(searchParams),
       startDateFrom: searchParams.get("start_date_from"),
       startDateTo: searchParams.get("start_date_to"),
       priceMin: searchParams.get("price_min") ? Number(searchParams.get("price_min")) : null,
@@ -54,15 +65,21 @@ export const FiltersModal = ({ isOpen, title, onOpenChange }: FiltersModalProps)
   const validation = useFilterValidation(filters.priceMin, filters.priceMax);
 
   const applyFilters = () => {
-    const filterUrl = buildFilterUrl(filters, serverData.serverPriceMin, serverData.serverPriceMax);
+    const filterUrl = buildFilterUrl(
+      filters,
+      serverData.serverPriceMin,
+      serverData.serverPriceMax,
+      searchParams,
+    );
+    if (isBookmarksActive) toggleBookmarksView();
     router.push(filterUrl);
     onOpenChange(false);
   };
 
-  const handleCountrySelect = (countryName: string) => {
+  const handleDestinationSelect = (destination: string) => {
     validation.resetPricesIfInvalid(setters.setPriceMin, setters.setPriceMax);
-    const newValue = countryName === filters.selectedCountryName ? null : countryName;
-    setters.setSelectedCountryName(newValue);
+    const newValue = destination === filters.selectedDestination ? null : destination;
+    setters.setSelectedDestination(newValue);
   };
 
   const handleDateSelect = (from: string | null, to: string | null) => {
@@ -123,9 +140,9 @@ export const FiltersModal = ({ isOpen, title, onOpenChange }: FiltersModalProps)
 
         <div className="overflow-y-auto flex-1 space-y-4">
           <CountriesSection
-            selectedCountryName={filters.selectedCountryName}
-            onCountrySelect={handleCountrySelect}
-            countries={initialData?.countries}
+            selectedDestination={filters.selectedDestination}
+            onDestinationSelect={handleDestinationSelect}
+            destinations={destinations}
           />
           <hr />
           <PeriodSection
@@ -153,12 +170,13 @@ export const FiltersModal = ({ isOpen, title, onOpenChange }: FiltersModalProps)
         </div>
 
         <div className="border-t px-7 py-4 flex justify-between items-center">
-          <div
+          <button
+            type="button"
             className="text-lg font-medium cursor-pointer hover:text-brand-green duration-200"
             onClick={actions.clearAll}
           >
             Wyczyść wszystko
-          </div>
+          </button>
           <Button type="submit" className="h-10 hover:bg-gray-800" onClick={applyFilters}>
             Pokaż wyniki
           </Button>

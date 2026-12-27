@@ -17,6 +17,7 @@ import { offerFacts } from "@/lib/offerFacts";
 import { renderShortLocation } from "@/lib/renderLocation";
 
 import { Event } from "../types";
+import { destinationLabel } from "./destinations";
 // Helper function to calculate price per day
 const calculatePricePerDay = (
   price: number | null,
@@ -60,7 +61,7 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
   const { bookmarkedEventIds, addBookmark, removeBookmark } = useEventsFilter();
 
   const facts = offerFacts(event);
-  const displayCountry = event.location?.country || "";
+  const destination = destinationLabel(event.location);
   const displayLocationTitle = renderShortLocation(event.location);
 
   const [hidePrev, setHidePrev] = useState(true);
@@ -100,26 +101,26 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
 
   return (
     <div className="box-border flex flex-col items-start p-5 md:p-[22px] gap-4 md:gap-[22px] w-full md:bg-white md:border-[4px] md:border-gray-50 md:shadow-[0px_8px_16px_8px_#FAFAFA] md:rounded-[22px]">
-      <div className="flex flex-row items-center p-0 gap-2 md:gap-4 w-full h-[32px] md:h-[55px] self-stretch">
-        <div className="flex flex-row justify-center items-center p-0 bg-gray-100 px-4 md:px-4 py-0.5 md:py-1.5 rounded-[4px] gap-2 md:gap-3">
-          <Calendar className="w-[28px] h-[28px] md:w-[28px] md:h-[28px]" />
-          <span className="text-subheader md:text-h-middle text-black whitespace-nowrap leading-1 md:pt-[2px]">
+      <div className="flex w-full min-h-8 items-center gap-2 md:min-h-[55px] md:gap-4">
+        <div className="flex min-w-0 items-center gap-1.5 rounded bg-gray-100 px-2 py-1 md:gap-3 md:px-4 md:py-1.5">
+          <Calendar className="size-5 shrink-0 md:size-7" />
+          <span className="text-sm font-medium leading-tight text-black sm:text-subheader md:text-h-middle md:pt-[2px]">
             {formatDateRange(event.start_date, event.end_date)}
           </span>
         </div>
-        <div className="flex flex-row items-center p-0 gap-2">
+        <div className="flex items-center gap-1.5 md:gap-2">
           {event.location?.country_code ? (
             <FlagIcon
               country={event.location.country_code}
-              className="w-[32px] h-[32px] md:w-10 md:h-10 rounded-full object-cover border border-gray-300"
+              className="size-6 shrink-0 rounded-full object-cover border border-gray-300 md:size-10"
             />
           ) : null}
-          <span className="inline-block text-subheader md:text-descr-under-big-head text-gray-500 whitespace-nowrap">
-            {displayCountry}
+          <span className="text-sm sm:text-subheader md:text-descr-under-big-head text-gray-500">
+            {destination}
           </span>
         </div>
-        <div className="flex-grow"></div>
         <BookmarkButton
+          className="ml-auto"
           isActive={isBookmarkedLocal}
           toggleHandler={handleBookmarkClick}
           size="small"

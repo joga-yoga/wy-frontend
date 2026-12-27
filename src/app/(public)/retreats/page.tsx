@@ -8,7 +8,6 @@ import { buildCollectionJsonLd, buildPageMetadata } from "@/lib/seo";
 
 import RetreatsList from "./components/RetreatsList";
 import { RetreatsPageFilters } from "./components/RetreatsPageFilters";
-import { Event } from "./types";
 
 const pageTitle = "Wyjazdy jogowe w Polsce i na świecie – sprawdź aktualne terminy | joga.yoga";
 const pageDescription =
@@ -27,7 +26,7 @@ interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-const RetreatsPage = async (props: PageProps) => {
+const RetreatResults = async (props: PageProps) => {
   const searchParams = await props.searchParams;
 
   // Construct URLSearchParams from the prop
@@ -40,19 +39,17 @@ const RetreatsPage = async (props: PageProps) => {
     }
   });
 
-  let events: Event[] = [];
-  let totalEvents = 0;
-  let error = null;
-
-  try {
-    const data = await getRetreats(params);
-    events = data.items;
-    totalEvents = data.total;
-  } catch (err) {
+  const data = await getRetreats(params).catch((err) => {
     console.error("Failed to fetch retreats on server:", err);
-    error = "Failed to load events. Please try again later.";
+    return null;
+  });
+  if (!data) {
+    return <p className="text-center text-red-600 py-10">Nie udało się wczytać wyjazdów.</p>;
   }
+  return <RetreatsList initialEvents={data.items} initialTotal={data.total} />;
+};
 
+const RetreatsPage = (props: PageProps) => {
   return (
     <div className="">
       <JsonLd
@@ -76,13 +73,9 @@ const RetreatsPage = async (props: PageProps) => {
             </Link>
           </p>
         </header>
-        {error ? (
-          <p className="text-center text-red-600 py-10">Error: {error}</p>
-        ) : (
-          <Suspense fallback={<p className="text-center py-10">Ładowanie wyjazdów...</p>}>
-            <RetreatsList initialEvents={events} initialTotal={totalEvents} />
-          </Suspense>
-        )}
+        <Suspense fallback={<p className="text-center py-10">Ładowanie wyjazdów...</p>}>
+          <RetreatResults {...props} />
+        </Suspense>
       </main>
     </div>
   );

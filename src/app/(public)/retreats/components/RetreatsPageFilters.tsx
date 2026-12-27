@@ -1,42 +1,23 @@
 "use client";
 
-import {
-  ArrowDown,
-  ArrowUp,
-  Calendar,
-  DollarSign,
-  MapPin,
-  Search,
-  Settings2,
-  X,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Calendar, DollarSign, Search, Settings2, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { FiltersModal } from "@/app/(public)/retreats/components/filters-modal";
 import { useFilterInitialData } from "@/app/(public)/retreats/components/filters-modal/hooks/useFilterInitialData";
 import { BookmarkButton } from "@/components/custom/BookmarkButton";
-import BaliIcon from "@/components/icons/countries/BaliIcon";
-import IndiaIcon from "@/components/icons/countries/IndiaIcon";
-import ItalyIcon from "@/components/icons/countries/ItalyIcon";
-import PolandIcon from "@/components/icons/countries/PolandIcon";
-import PortugalIcon from "@/components/icons/countries/PortugalIcon";
-import SpainIcon from "@/components/icons/countries/SpainIcon";
-import SrilankaIcon from "@/components/icons/countries/SrilankaIcon";
-import ThailandIcon from "@/components/icons/countries/ThailandIcon";
 import { Input } from "@/components/ui/input";
-import { Tooltip, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { TooltipContent } from "@/components/ui/tooltip";
 import { useEventsFilter } from "@/context/EventsFilterContext";
 import useIsMobile from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
+
+import { destinations, selectedDestination, setDestination } from "./destinations";
 
 export const RetreatsPageFilters = () => {
   const {
     searchTerm,
     setSearchTerm,
-    locationFilter,
-    setLocationFilterAndReset,
     isSearchActive,
     setIsSearchActiveAndReset,
     isBookmarksActive,
@@ -47,9 +28,7 @@ export const RetreatsPageFilters = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
   const isMobile = useIsMobile();
-  const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
-  const countryDropdownRef = useRef<HTMLDivElement>(null);
 
   // Sort state derived directly from URL — no context, no stale-state risk across navigation
   const sortByParam = searchParams.get("sortBy");
@@ -72,109 +51,46 @@ export const RetreatsPageFilters = () => {
   };
 
   // Load filter initial data to get available countries from server
-  const { data: filterInitialData, loading: filterDataLoading } = useFilterInitialData(true);
+  const { data: filterInitialData } = useFilterInitialData(true);
+  const filterItems = destinations(filterInitialData);
+  const selected = selectedDestination(searchParams);
 
-  // Initialize search from URL on mount
+  const editingSearch = useRef(false);
+  const urlSearch = searchParams.get("search") || "";
+  useEffect(() => {
+    editingSearch.current = false;
+    setSearchTerm(urlSearch);
+  }, [urlSearch, setSearchTerm]);
 
   useEffect(() => {
-    setSearchTerm(searchParams.get("search") || "");
-  }, []);
-
-  // Sync debounced search term to URL
-  useEffect(() => {
-    const currentUrlSearch = searchParams.get("search") || "";
-    if (debouncedSearchTerm === currentUrlSearch) return;
+    if (!editingSearch.current || debouncedSearchTerm !== searchTerm) return;
+    editingSearch.current = false;
+    if (debouncedSearchTerm === urlSearch) return;
     const params = new URLSearchParams(searchParams.toString());
-    if (debouncedSearchTerm) {
-      params.set("search", debouncedSearchTerm);
-    } else {
-      params.delete("search");
-    }
-    router.push(`/wyjazdy?${params.toString()}`);
-  }, [debouncedSearchTerm, router, searchParams]);
+    if (debouncedSearchTerm) params.set("search", debouncedSearchTerm);
+    else params.delete("search");
+    params.delete("skip");
+    router.push(params.size ? `/wyjazdy?${params}` : "/wyjazdy");
+  }, [debouncedSearchTerm, searchTerm, urlSearch, router, searchParams]);
 
-  // Check if any filter parameters are present in URL
-  const hasActiveFiltersFromUrl = () => {
-    const country = searchParams.get("country");
-    const startDateFrom = searchParams.get("start_date_from");
-    const startDateTo = searchParams.get("start_date_to");
-    const priceMin = searchParams.get("price_min");
-    const priceMax = searchParams.get("price_max");
-    const language = searchParams.get("language");
+  const hasActiveFilters = [
+    "country",
+    "state_province",
+    "start_date_from",
+    "start_date_to",
+    "price_min",
+    "price_max",
+    "language",
+  ].some((key) => searchParams.has(key));
 
-    return !!(country || startDateFrom || startDateTo || priceMin || priceMax || language);
+  const handleLocationClick = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    const next = selected === value ? null : value;
+    setDestination(params, next);
+    if (isBookmarksActive) toggleBookmarksView();
+    router.push(params.size ? `/wyjazdy?${params}` : "/wyjazdy");
   };
 
-  // Get selected country from URL for highlighting
-  const getSelectedCountryFromUrl = () => {
-    return searchParams.get("country");
-  };
-
-  // Handle country click with URL navigation
-  const handleLocationClick = (locationFilter: { country?: string; state_province?: string }) => {
-    const currentCountry = searchParams.get("country");
-    const currentStateProvince = searchParams.get("state_province");
-
-    // If the same country and state_province is clicked again, clear the filter (navigate to clean URL)
-    if (
-      (!!currentCountry && currentCountry === locationFilter.country) ||
-      (!!currentStateProvince && currentStateProvince === locationFilter.state_province)
-    ) {
-      router.push("/wyjazdy");
-    } else {
-      // Navigate to URL with country parameter
-      const params = new URLSearchParams(searchParams.toString());
-      if (locationFilter.country) {
-        params.set("country", locationFilter.country);
-      } else {
-        params.delete("country");
-      }
-      if (locationFilter.state_province) {
-        params.set("state_province", locationFilter.state_province);
-      } else {
-        params.delete("state_province");
-      }
-      router.push(`/wyjazdy?${params.toString()}`);
-    }
-
-    // Also update context state for visual feedback
-    const filter = locationFilter.country === currentCountry ? null : locationFilter;
-    setLocationFilterAndReset(filter);
-  };
-
-  const allFilterItems = [
-    { Icon: PolandIcon, label: "Poland", filter: { country: "Poland" }, name: "PLN" },
-    { Icon: IndiaIcon, label: "India", filter: { country: "India" }, name: "IND" },
-    { Icon: ItalyIcon, label: "Italy", filter: { country: "Italy" }, name: "ITA" },
-    { Icon: SpainIcon, label: "Spain", filter: { country: "Spain" }, name: "ESP" },
-    { Icon: BaliIcon, label: "Bali", filter: { state_province: "Bali" }, name: "BAL" },
-    { Icon: PortugalIcon, label: "Portugal", filter: { country: "Portugal" }, name: "POR" },
-    { Icon: ThailandIcon, label: "Thailand", filter: { country: "Thailand" }, name: "THA" },
-    { Icon: SrilankaIcon, label: "Shrilanka", filter: { country: "Sri Lanka" }, name: "SRI" },
-  ];
-
-  // Filter items based on server data - only show countries that server provides
-  // Don't show any items while loading to prevent content jumping
-  const filterItems = filterDataLoading
-    ? [] // Show empty array while loading to prevent flashing
-    : filterInitialData?.countries
-      ? allFilterItems.filter((item) => {
-          // For countries, check if the country name matches server data
-          if (item.filter.country) {
-            const isCountryInFilterItems = filterInitialData.countries
-              .map((country) => country.name)
-              .includes(item.filter.country);
-            return isCountryInFilterItems;
-          }
-          if (item.filter.state_province) {
-            const isStateProvinceInFilterItems = filterInitialData.state_provinces
-              .map((state_province) => state_province.name)
-              .includes(item.filter.state_province || "");
-            return isStateProvinceInFilterItems;
-          }
-          return false;
-        })
-      : []; // Show empty array if no server data yet
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -184,12 +100,14 @@ export const RetreatsPageFilters = () => {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        editingSearch.current = true;
         setIsSearchActiveAndReset(false);
       }
     };
 
     const handleClickOutside = (event: MouseEvent) => {
       if (searchInputRef.current && !searchInputRef.current.contains(event.target as Node)) {
+        editingSearch.current = true;
         setIsSearchActiveAndReset(false);
       }
     };
@@ -214,26 +132,6 @@ export const RetreatsPageFilters = () => {
     };
   }, [isSearchActive, setIsSearchActiveAndReset, isMobile]);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        countryDropdownRef.current &&
-        !countryDropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsCountryDropdownOpen(false);
-      }
-    };
-
-    if (isCountryDropdownOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isCountryDropdownOpen]);
   return (
     <>
       {/* Mobile version of filters */}
@@ -243,6 +141,7 @@ export const RetreatsPageFilters = () => {
       >
         <div className="flex items-center justify-between gap-2 px-5 py-2">
           <button
+            aria-label="Sortuj według daty"
             onClick={() => handleSortClick("start_date")}
             className={cn(
               "flex items-center justify-center rounded-full relative",
@@ -263,6 +162,7 @@ export const RetreatsPageFilters = () => {
             </div>
           </button>
           <button
+            aria-label="Sortuj według ceny"
             onClick={() => handleSortClick("price")}
             className={cn(
               "flex items-center justify-center rounded-full relative",
@@ -281,65 +181,21 @@ export const RetreatsPageFilters = () => {
               )}
             </div>
           </button>
-          <div className="relative" ref={countryDropdownRef}>
-            <button
-              onClick={() => setIsFiltersModalOpen(true)}
-              className={cn(
-                "flex items-center justify-center rounded-full",
-                "h-12 w-12",
-                "hover:bg-gray-100 duration-200",
-                hasActiveFiltersFromUrl() && "border-2 border-brand-green hover:border-brand-green",
-              )}
-            >
-              {/* <FilterIcon /> */}
-              <Settings2 className="w-7 h-7" />
-            </button>
-            {isCountryDropdownOpen && (
-              <div className="absolute bottom-[50px] left-[calc(-225px/2+44px/2)] mb-2 w-[calc(60dvw)] bg-white rounded-md shadow-lg border border-gray-200 z-10">
-                <ul className="py-1 max-h-[50dvh] overflow-y-auto">
-                  <li>
-                    <button
-                      onClick={() => {
-                        setLocationFilterAndReset(null);
-                        setIsCountryDropdownOpen(false);
-                      }}
-                      className={cn(
-                        "w-full text-left px-4 py-2 text-lg font-medium text-gray-700 hover:bg-gray-100 flex items-center gap-4",
-                        !searchParams.get("country") &&
-                          !searchParams.get("state_province") &&
-                          "text-brand-green",
-                      )}
-                    >
-                      <MapPin className="h-8 w-8 text-gray-700 stroke-1" />
-                      <span>Wszystkie kraje</span>
-                    </button>
-                  </li>
-                  {filterItems.map((item) => (
-                    <li key={item.label}>
-                      <button
-                        onClick={() => {
-                          handleLocationClick(item.filter);
-                          setIsCountryDropdownOpen(false);
-                        }}
-                        className={cn(
-                          "w-full text-left px-4 py-2 text-lg font-medium text-gray-700 hover:bg-gray-100 flex items-center gap-4",
-                          (item.filter.country
-                            ? getSelectedCountryFromUrl() === item.filter.country
-                            : searchParams.get("state_province") === item.filter.state_province) &&
-                            "text-brand-green",
-                        )}
-                      >
-                        <item.Icon className="h-8 w-8 stroke-[2px]" />
-                        <span>{item.label}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
           <button
-            onClick={() => setIsSearchActiveAndReset(!isSearchActive)}
+            aria-label="Filtry wyjazdów"
+            onClick={() => setIsFiltersModalOpen(true)}
+            className={cn(
+              "flex h-12 w-12 items-center justify-center rounded-full hover:bg-gray-100 duration-200",
+              hasActiveFilters && "border-2 border-brand-green hover:border-brand-green",
+            )}
+          >
+            <Settings2 className="w-7 h-7" />
+          </button>
+          <button
+            onClick={() => {
+              editingSearch.current = isSearchActive;
+              setIsSearchActiveAndReset(!isSearchActive);
+            }}
             className={cn(
               "flex items-center justify-center rounded-full relative",
               "h-12 w-12",
@@ -376,54 +232,40 @@ export const RetreatsPageFilters = () => {
             isSearchActive && "hidden",
           )}
         >
-          <div className="w-full relative overflow-x-auto">
-            <div className="flex items-center gap-4">
-              <TooltipProvider>
-                {filterItems.map((item, index) => (
-                  <Tooltip key={index} delayDuration={0}>
-                    <TooltipTrigger asChild>
-                      <button
-                        key={index}
-                        aria-label={item.label}
-                        className={cn(
-                          "text-gray-800 group h-[calc(80px)] w-[calc(80px)] flex items-center justify-center rounded-0 border-transparent relative hover:bg-gray-100 duration-200 border-2",
-                          (
-                            item.filter.country
-                              ? getSelectedCountryFromUrl() === item.filter.country
-                              : searchParams.get("state_province") === item.filter.state_province
-                          )
-                            ? "border-brand-green hover:border-brand-green"
-                            : "",
-                        )}
-                        onClick={() => {
-                          handleLocationClick(item.filter);
-                        }}
-                      >
-                        <item.Icon className="h-[calc(80px-4px)] w-[calc(80px-4px)] stroke-[1.75px]" />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom">
-                      <p>{item.label}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                ))}
-              </TooltipProvider>
-            </div>
+          <div
+            role="group"
+            aria-label="Kierunki wyjazdów"
+            className="flex min-w-0 items-center gap-1 overflow-x-auto lg:gap-3"
+          >
+            {filterItems.map(({ value, label, Icon }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={selected === value}
+                className="flex h-20 min-w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-transparent px-1 text-sm font-medium leading-4 text-gray-800 transition-colors hover:bg-gray-100 focus-visible:outline-offset-[-4px] aria-pressed:border-brand-green aria-pressed:bg-brand-green-700/5 aria-pressed:text-brand-green-700 lg:min-w-20"
+                onClick={() => handleLocationClick(value)}
+              >
+                <Icon aria-hidden="true" className="size-13 stroke-[2.25px]" />
+                {label}
+              </button>
+            ))}
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-1 lg:gap-4">
             <button
+              aria-label="Filtry wyjazdów"
               onClick={() => setIsFiltersModalOpen(true)}
               className={cn(
                 "flex items-center justify-center rounded-full relative",
                 "h-[80px] w-[80px]",
                 "hover:bg-gray-100 duration-200",
-                hasActiveFiltersFromUrl() && "border-2 border-brand-green hover:border-brand-green",
+                hasActiveFilters && "border-2 border-brand-green hover:border-brand-green",
               )}
             >
               <Settings2 className="w-[48px] h-[48px] stroke-1" />
             </button>
             <button
+              aria-label="Sortuj według daty"
               onClick={() => handleSortClick("start_date")}
               className={cn(
                 "flex items-center justify-center rounded-full relative",
@@ -444,6 +286,7 @@ export const RetreatsPageFilters = () => {
               </div>
             </button>
             <button
+              aria-label="Sortuj według ceny"
               onClick={() => handleSortClick("price")}
               className={cn(
                 "flex items-center justify-center rounded-full relative",
@@ -488,12 +331,18 @@ export const RetreatsPageFilters = () => {
               placeholder="Wyszukaj wyjazdy..."
               className="pl-[48px] md:pl-[52px] w-full text-base md:text-xl rounded-[44px] h-[48px] md:h-[64px] pr-12"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                editingSearch.current = true;
+                setSearchTerm(e.target.value);
+              }}
             />
             <Search className="h-5 w-5 absolute left-5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <button
               aria-label="Close search"
-              onClick={() => setIsSearchActiveAndReset(false)}
+              onClick={() => {
+                editingSearch.current = true;
+                setIsSearchActiveAndReset(false);
+              }}
               className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground"
             >
               <X className="h-6 w-6" />
@@ -503,6 +352,8 @@ export const RetreatsPageFilters = () => {
       </div>
 
       <FiltersModal
+        initialData={filterInitialData}
+        destinations={filterItems}
         isOpen={isFiltersModalOpen}
         title="Filtr"
         onOpenChange={setIsFiltersModalOpen}

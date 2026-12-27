@@ -4,7 +4,7 @@ import { PeriodSet } from "../types";
 import { FilterInitialData } from "./useFilterInitialData";
 
 export interface FiltersState {
-  selectedCountryName: string | null;
+  selectedDestination: string | null;
   startDateFrom: string | null;
   startDateTo: string | null;
   priceMin: number | null;
@@ -14,7 +14,7 @@ export interface FiltersState {
 }
 
 export interface FiltersSetters {
-  setSelectedCountryName: (value: string | null) => void;
+  setSelectedDestination: (value: string | null) => void;
   setStartDateFrom: (value: string | null) => void;
   setStartDateTo: (value: string | null) => void;
   setPriceMin: (value: number | null) => void;
@@ -33,8 +33,8 @@ export const useFiltersState = (
   initialData?: FilterInitialData | null,
   urlFilters?: Partial<FiltersState> | null,
 ) => {
-  const [selectedCountryName, setSelectedCountryName] = useState<string | null>(
-    urlFilters?.selectedCountryName || null,
+  const [selectedDestination, setSelectedDestination] = useState<string | null>(
+    urlFilters?.selectedDestination || null,
   );
   const [startDateFrom, setStartDateFrom] = useState<string | null>(
     urlFilters?.startDateFrom || null,
@@ -55,8 +55,8 @@ export const useFiltersState = (
   // Initialize values from URL parameters when they change
   useEffect(() => {
     if (urlFilters) {
-      if (urlFilters.selectedCountryName !== undefined) {
-        setSelectedCountryName(urlFilters.selectedCountryName);
+      if (urlFilters.selectedDestination !== undefined) {
+        setSelectedDestination(urlFilters.selectedDestination);
       }
       if (urlFilters.startDateFrom !== undefined) {
         setStartDateFrom(urlFilters.startDateFrom);
@@ -107,7 +107,7 @@ export const useFiltersState = (
   }, []);
 
   const clearAll = useCallback(() => {
-    setSelectedCountryName(null);
+    setSelectedDestination(null);
     setStartDateFrom(null);
     setStartDateTo(null);
     setPriceMin(serverPriceMin);
@@ -118,7 +118,7 @@ export const useFiltersState = (
 
   return {
     filters: {
-      selectedCountryName,
+      selectedDestination,
       startDateFrom,
       startDateTo,
       priceMin,
@@ -127,7 +127,7 @@ export const useFiltersState = (
       selectedPeriodSet,
     } as FiltersState,
     setters: {
-      setSelectedCountryName,
+      setSelectedDestination,
       setStartDateFrom,
       setStartDateTo,
       setPriceMin,
