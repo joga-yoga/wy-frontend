@@ -148,14 +148,51 @@ const indexVersion = z.object({
   total: z.number().int().nonnegative(),
   revision: z.string().regex(/^[a-f0-9]{64}$/),
 });
+const articleSlug = z
+  .string()
+  .min(1)
+  .refine((slug) => !/[/?#]/.test(slug) && slug !== "." && slug !== "..");
+
+const navigationSchema = z
+  .object({
+    total: z.number().int().min(0).max(6),
+    items: z.array(
+      z.object({
+        slug: articleSlug,
+        title: z.string().trim().min(1),
+        published_at: z.string().datetime({ offset: true }).nullable(),
+      }),
+    ),
+  })
+  .refine(
+    ({ total, items }) =>
+      items.length === total && new Set(items.map((item) => item.slug)).size === total,
+  );
+
+// This optional block has its own time budget. Do not retry the catalogue or
+// turn a transport error into a cacheable, authoritative empty publication list.
+export async function getReadingLinks(pinned: string[]) {
+  const baseURL = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
+  if (!baseURL) throw new Error("Article API endpoint is not configured");
+  try {
+    const { data } = await axiosInstance.get<unknown>(ARTICLES_ENDPOINT + "/navigation/links", {
+      baseURL,
+      params: { pinned: pinned.join(",") },
+      timeout: 1800,
+      signal: AbortSignal.timeout(2000),
+    });
+    return navigationSchema.parse(data).items;
+  } catch (error) {
+    logArticleFailure("navigation", error);
+    throw new Error("Article navigation unavailable");
+  }
+}
+
 const articleIndex = indexVersion
   .extend({
     items: z.array(
       z.object({
-        slug: z
-          .string()
-          .min(1)
-          .refine((slug) => !/[/?#]/.test(slug) && slug !== "." && slug !== ".."),
+        slug: articleSlug,
         title: z.string().min(1),
         updated_at: z.string().datetime({ offset: true }),
         categories: z.array(z.string()),

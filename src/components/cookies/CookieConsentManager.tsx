@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
@@ -17,7 +18,9 @@ import {
   syncMixpanelAnalyticsConsent,
 } from "@/lib/mixpanelClient";
 
-import { CookieSettingsModal } from "./CookieSettingsModal";
+const CookieSettingsModal = dynamic(() =>
+  import("./CookieSettingsModal").then((module) => module.CookieSettingsModal),
+);
 
 export function CookieConsentManager() {
   const { user } = useAuth();
@@ -103,7 +106,7 @@ export function CookieConsentManager() {
 
             <p className="mt-3 text-base leading-relaxed text-gray-800">
               Klikając „Zaakceptuj wszystko”, wyrażasz zgodę na{" "}
-              <Link href="/policy" className="font-semibold underline">
+              <Link href="/policy" prefetch={false} className="font-semibold underline">
                 Politykę plików cookie joga.yoga
               </Link>
               . Swoje preferencje możesz zmienić w dowolnym momencie.
@@ -144,21 +147,23 @@ export function CookieConsentManager() {
         </div>
       ) : null}
 
-      <CookieSettingsModal
-        open={isSettingsOpen}
-        analyticsEnabled={analyticsEnabled}
-        marketingEnabled={marketingEnabled}
-        onOpenChange={handleSettingsOpenChange}
-        onAnalyticsChange={setAnalyticsEnabled}
-        onMarketingChange={setMarketingEnabled}
-        onAcceptAll={() => saveConsent({ analytics: true, marketing: true })}
-        onSaveSelected={() =>
-          saveConsent({
-            analytics: analyticsEnabled,
-            marketing: marketingEnabled,
-          })
-        }
-      />
+      {isSettingsOpen && (
+        <CookieSettingsModal
+          open={isSettingsOpen}
+          analyticsEnabled={analyticsEnabled}
+          marketingEnabled={marketingEnabled}
+          onOpenChange={handleSettingsOpenChange}
+          onAnalyticsChange={setAnalyticsEnabled}
+          onMarketingChange={setMarketingEnabled}
+          onAcceptAll={() => saveConsent({ analytics: true, marketing: true })}
+          onSaveSelected={() =>
+            saveConsent({
+              analytics: analyticsEnabled,
+              marketing: marketingEnabled,
+            })
+          }
+        />
+      )}
     </>
   );
 }

@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   getPublishedArticle,
   getPublishedArticles,
+  getReadingLinks,
   publishedIndexSnapshot,
   usesArticleFixtures,
 } from "../../src/app/(public)/blog/api";
@@ -21,7 +22,12 @@ import {
   blogIndexPath,
   parseBlogPage,
 } from "../../src/app/(public)/blog/pagination";
-import { readingList, selectReadingLinks } from "../../src/app/(public)/blog/reading-list";
+import {
+  createReadingFallback,
+  offlineReadingLinks,
+  readingList,
+  selectReadingLinks,
+} from "../../src/app/(public)/blog/reading-list";
 import { blogRouteStatus } from "../../src/app/(public)/blog/routing";
 import {
   articleJsonLd,
@@ -217,6 +223,36 @@ async function main() {
     ...readingList,
   ]);
 
+  const backup = createReadingFallback();
+  const live = [{ slug: "fresh", title: "Nowy artykuł" }];
+  assert.deepEqual(backup(null, 0), offlineReadingLinks);
+  assert.deepEqual(backup({ items: live, checkedAt: 1 }, 1), live);
+  assert.deepEqual(backup(null, 599_999), live);
+  assert.deepEqual(backup(null, 600_001), offlineReadingLinks);
+  assert.deepEqual(backup({ items: [], checkedAt: 700_000 }, 700_000), []);
+  assert.deepEqual(backup({ items: live, checkedAt: 1 }, 700_001), []);
+  assert.deepEqual(backup(null, 700_002), []);
+
+  let attempts = 0;
+  let navigation = { total: 1, items: [{ ...live[0], published_at: "2026-09-01T12:00:00Z" }] };
+  axiosInstance.defaults.adapter = async (config) => {
+    attempts++;
+    assert.equal(config.url, "/public/articles/navigation/links");
+    assert.equal(config.params.pinned, readingList.join(","));
+    assert.ok(config.timeout && config.timeout <= 2000);
+    return { data: navigation, status: 200, statusText: "OK", headers: {}, config };
+  };
+  assert.deepEqual(await getReadingLinks(readingList), navigation.items);
+  navigation = { total: 0, items: [] };
+  assert.deepEqual(await getReadingLinks(readingList), []);
+  navigation = { total: 1, items: [] };
+  await assert.rejects(getReadingLinks(readingList), /unavailable/);
+  axiosInstance.defaults.adapter = async () => {
+    attempts++;
+    throw new AxiosError("timeout", "ECONNABORTED");
+  };
+  await assert.rejects(getReadingLinks(readingList), /unavailable/);
+  assert.equal(attempts, 4);
   let paginationParams: unknown;
   axiosInstance.defaults.adapter = async (config) => {
     paginationParams = config.params;

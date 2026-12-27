@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 
 import { getPublicInstructors } from "@/lib/api/getPublicInstructors";
 import { getPublicStudios } from "@/lib/api/getPublicStudios";
@@ -37,7 +38,7 @@ async function getPublicStats(): Promise<PublicStats> {
   const base = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
   if (!base) throw new Error("API endpoint is not configured");
   // Server-side fetch follows the existing public API helpers and Cache Components.
-  const response = await fetch(`${base}/public/stats`);
+  const response = await fetch(`${base}/public/stats`, { signal: AbortSignal.timeout(3500) });
   if (!response.ok) throw new Error(`Failed to load partner stats: ${response.status}`);
   return response.json();
 }
@@ -48,35 +49,26 @@ async function getStudioCount(): Promise<number> {
   cacheTag("studios", "studios:public");
   const base = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
   if (!base) throw new Error("API endpoint is not configured");
-  const response = await fetch(`${base}/public/studios/slugs`);
+  const response = await fetch(`${base}/public/studios/slugs`, {
+    signal: AbortSignal.timeout(3500),
+  });
   if (!response.ok) throw new Error(`Failed to load studio count: ${response.status}`);
   const slugs: string[] = await response.json();
   return new Set(slugs.filter(Boolean)).size;
 }
 
-export async function getPartnersData() {
-  const results = await Promise.allSettled([
-    getPublicStats(),
-    getStudioCount(),
-    getPublicInstructors({ limit: 1 }),
-    getPublicStudios(1),
-    getRetreats(
-      new URLSearchParams({ limit: "1", skip: "0", sortBy: "published_at", sortOrder: "desc" }),
-    ),
-  ]);
-  const labels = [
-    "stats",
-    "studio count",
-    "instructor example",
-    "studio example",
-    "retreat example",
-  ];
+function reportErrors(results: PromiseSettledResult<unknown>[], labels: string[]) {
   results.forEach((result, index) => {
     if (result.status === "rejected") {
-      console.error(`Failed to load partners ${labels[index]}:`, result.reason);
+      console.error("Could not load homepage " + labels[index]);
     }
   });
-  const [statsResult, countResult, instructorResult, studioResult, retreatResult] = results;
+}
+
+export async function getPartnerStats() {
+  const results = await Promise.allSettled([getPublicStats(), getStudioCount()]);
+  reportErrors(results, ["stats", "studio count"]);
+  const [statsResult, countResult] = results;
   const stats: PartnerStat[] = [];
   if (statsResult.status === "fulfilled") {
     const data = statsResult.value;
@@ -105,6 +97,27 @@ export async function getPartnersData() {
     });
   }
 
+  return stats;
+}
+
+async function studioExample() {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 300, expire: 1800 });
+  cacheTag("studios", "studios:public");
+  return getPublicStudios(1);
+}
+
+export async function getPartnerExamples() {
+  await connection();
+  const results = await Promise.allSettled([
+    getPublicInstructors({ limit: 1 }),
+    studioExample(),
+    getRetreats(
+      new URLSearchParams({ limit: "1", skip: "0", sortBy: "published_at", sortOrder: "desc" }),
+    ),
+  ]);
+  reportErrors(results, ["instructor example", "studio example", "retreat example"]);
+  const [instructorResult, studioResult, retreatResult] = results;
   const examples: PartnerExample[] = [];
   const instructor =
     instructorResult.status === "fulfilled" ? instructorResult.value[0] : undefined;
@@ -148,5 +161,5 @@ export async function getPartnersData() {
       action: "Zobacz wyjazd",
     });
   }
-  return { stats, examples };
+  return examples;
 }
