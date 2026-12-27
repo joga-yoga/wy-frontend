@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+
+import { renderToStaticMarkup } from "react-dom/server";
+
+import {
+  destinationLabel,
+  destinations,
+  selectedDestination,
+  setDestination,
+} from "@/app/(public)/retreats/components/destinations";
+import CountriesSection from "@/app/(public)/retreats/components/filters-modal/sections/CountriesSection";
+import { buildFilterUrl } from "@/app/(public)/retreats/components/filters-modal/utils/validation";
+
+const data = {
+  countries: [
+    { country_code: "PL", name: "Poland" },
+    { country_code: "pl", name: "Polska" },
+    { country_code: "IN", name: "Indie" },
+    { country_code: null, name: "India" },
+    { country_code: "IT", name: "Italy" },
+  ],
+  state_provinces: [{ name: "Bali", country_code: "ID" }],
+  price_min: 950,
+  price_max: 8290,
+};
+const items = destinations(data);
+assert.deepEqual(
+  items.map((item) => item.label),
+  ["Polska", "Indie", "Włochy", "Bali"],
+);
+assert.equal(destinations({ ...data, state_provinces: [] }).length, 3);
+const chips = renderToStaticMarkup(
+  <CountriesSection
+    destinations={items}
+    selectedDestination="Bali"
+    onDestinationSelect={() => {}}
+  />,
+);
+assert.equal(chips.match(/aria-pressed="true"/g)?.length, 1);
+assert.equal(chips.match(/<svg/g)?.length, 4);
+assert.ok(!chips.includes("Indonezja"));
+
+const params = new URLSearchParams(
+  "country=Indie&sortBy=price&sortOrder=asc&price_max=3000&skip=10",
+);
+assert.equal(selectedDestination(params), "India");
+setDestination(params, "Bali");
+assert.equal(selectedDestination(params), "Bali");
+assert.equal(params.toString(), "sortBy=price&sortOrder=asc&price_max=3000&state_province=Bali");
+const filters = {
+  selectedDestination: "Bali",
+  startDateFrom: null,
+  startDateTo: null,
+  priceMin: 950,
+  priceMax: 3000,
+  selectedLanguageCode: null,
+  selectedPeriodSet: null,
+};
+assert.equal(
+  buildFilterUrl(filters, 950, 8290, params),
+  "/wyjazdy?sortBy=price&sortOrder=asc&state_province=Bali&price_max=3000",
+);
+setDestination(params, "Italy");
+assert.equal(params.get("country"), "Italy");
+assert.ok(!params.has("state_province"));
+setDestination(params, null);
+assert.equal(params.toString(), "sortBy=price&sortOrder=asc&price_max=3000");
+
+const ubud = { country: "Indonezja", country_code: "ID", state_province: null, city: "Ubud" };
+assert.equal(destinationLabel(ubud), "Bali");
+assert.equal(destinationLabel({ ...ubud, city: "Candidasa" }), "Bali");
+assert.equal(destinationLabel({ ...ubud, city: "Jakarta" }), "Indonezja");
+assert.equal(destinationLabel({ ...ubud, state_province: "Jawa" }), "Indonezja");
+assert.equal(
+  destinationLabel({ ...ubud, city: "Varkala", country_code: "IN", state_province: "Kerala" }),
+  "Indie",
+);

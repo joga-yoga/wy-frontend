@@ -1,32 +1,35 @@
 "use client";
 
-import FilterItem from "@/app/(public)/retreats/components/filters-modal/components/FilterItem";
+import { SelectionChip } from "@/components/ui/selection-chip";
+
+import type { Destination } from "../../destinations";
 
 interface CountriesSectionProps {
-  selectedCountryName?: string | null;
-  onCountrySelect?: (countryName: string) => void;
-  countries?: { name: string; country_code: string }[];
+  selectedDestination: string | null;
+  onDestinationSelect: (value: string) => void;
+  destinations: Destination[];
 }
 
 export const CountriesSection = ({
-  selectedCountryName,
-  onCountrySelect,
-  countries,
+  selectedDestination,
+  onDestinationSelect,
+  destinations,
 }: CountriesSectionProps) => {
-  if (!countries) return null;
+  if (!destinations.length) return null;
 
   return (
     <div className="mx-7 my-11">
-      <p className="text-sub-descript-18 md:text-descr-under-big-head">Lokalizacja</p>
-      <div className="flex flex-wrap gap-x-[12px] gap-y-4 mt-5">
-        {countries.map((country) => (
-          <FilterItem
-            key={country.name}
-            title={country.name}
-            countryCode={country.country_code}
-            isSelected={selectedCountryName === country.name}
-            onClick={() => onCountrySelect?.(country.name)}
-          />
+      <p className="text-sub-descript-18 md:text-descr-under-big-head">Kierunek wyjazdu</p>
+      <div className="flex flex-wrap gap-x-3 gap-y-4 mt-5">
+        {destinations.map(({ value, label, Icon }) => (
+          <SelectionChip
+            key={value}
+            icon={<Icon className="stroke-[4px]" />}
+            selected={selectedDestination === value}
+            onClick={() => onDestinationSelect(value)}
+          >
+            {label}
+          </SelectionChip>
         ))}
       </div>
     </div>
