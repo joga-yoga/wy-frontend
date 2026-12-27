@@ -235,17 +235,19 @@ function StudioTools({ className = "" }: { className?: string }) {
         alt=""
         width={24}
         height={24}
-        className="mt-0.5 shrink-0 lg:hidden"
+        className="mt-0.5 size-6 shrink-0 lg:hidden"
       />
     </Link>
   );
 }
 
+// Keep below-the-fold content in the HTML. Until a section is rendered,
+// reserve its approximate height for scrolling, then reuse the measured size.
 function Benefits() {
   return (
     <section
       aria-labelledby="partners-benefits-title"
-      className="mx-auto max-w-[1440px] lg:px-[45px]"
+      className="mx-auto max-w-[1440px] [contain-intrinsic-block-size:auto_900px] [content-visibility:auto] lg:px-[45px] lg:[contain-intrinsic-block-size:auto_550px]"
     >
       <h2
         id="partners-benefits-title"
@@ -404,7 +406,7 @@ async function Examples({ data }: { data: Promise<PartnerExample[]> }) {
       <Divider />
       <section
         aria-labelledby="partners-examples-title"
-        className="mx-auto max-w-[1440px] px-8 py-6 lg:px-20 lg:py-0"
+        className="mx-auto max-w-[1440px] px-8 py-6 [contain-intrinsic-block-size:auto_1100px] [content-visibility:auto] lg:px-20 lg:py-0 lg:[contain-intrinsic-block-size:auto_570px]"
       >
         <h2
           id="partners-examples-title"
@@ -437,7 +439,7 @@ export function PartnersPageContent() {
         <Examples data={examples} />
       </Suspense>
       <Divider />
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-8 pb-10 md:flex-row md:flex-wrap md:gap-10 lg:px-20 lg:pb-14 xl:gap-14">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-8 pb-10 [contain-intrinsic-block-size:auto_1450px] [content-visibility:auto] md:flex-row md:[contain-intrinsic-block-size:auto_940px] md:flex-wrap md:gap-10 lg:px-20 lg:pb-14 lg:[contain-intrinsic-block-size:auto_600px] xl:gap-14">
         <Suspense fallback={null}>
           <DiscoverYoga examples={examples} />
         </Suspense>

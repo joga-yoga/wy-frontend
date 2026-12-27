@@ -33,7 +33,9 @@ function withClient(action: (client: Client) => void) {
 }
 
 async function initialize(token: string) {
-  const { default: mixpanel } = await import("mixpanel-browser");
+  // We use autocapture and profiles, but do not record sessions. The default
+  // entry point also ships the entire replay recorder to every mobile visitor.
+  const { default: mixpanel } = await import("mixpanel-browser/src/loaders/loader-module-core");
   mixpanel.init(token, {
     autocapture: true,
     ignore_dnt: true,
