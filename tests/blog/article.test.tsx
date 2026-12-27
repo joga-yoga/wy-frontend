@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   getPublishedArticle,
   getPublishedArticles,
+  publishedIndexSnapshot,
   usesArticleFixtures,
 } from "../../src/app/(public)/blog/api";
 import { ArticleText, safeArticleHref } from "../../src/app/(public)/blog/article-text";
@@ -20,6 +21,7 @@ import {
   blogIndexPath,
   parseBlogPage,
 } from "../../src/app/(public)/blog/pagination";
+import { readingList, selectReadingLinks } from "../../src/app/(public)/blog/reading-list";
 import { blogRouteStatus } from "../../src/app/(public)/blog/routing";
 import {
   articleJsonLd,
@@ -181,6 +183,40 @@ async function main() {
     config,
   });
   assert.equal((await getPublishedArticles()).total, 3);
+  const entries = [...readingList, "old", "new", "newer", "scheduled", "hidden"].map((slug) => ({
+    slug,
+    title: slug + " title",
+    categories: [],
+    robots: slug === "hidden" ? "FOLLOW, NOINDEX" : null,
+    updated_at: "2026-09-01T12:00:00Z",
+  }));
+  axiosInstance.defaults.adapter = async (config) => ({
+    data: { total: entries.length, revision: "f".repeat(64), items: entries },
+    status: 200,
+    statusText: "OK",
+    headers: {},
+    config,
+  });
+  const snapshot = await publishedIndexSnapshot();
+  assert.equal(snapshot.revision, "f".repeat(64));
+  const dates = [
+    { slug: "old", publishedAt: 1 },
+    { slug: "scheduled", publishedAt: 6 },
+    { slug: "new", publishedAt: 2 },
+    { slug: "hidden", publishedAt: 4 },
+    { slug: "withdrawn", publishedAt: 5 },
+    { slug: readingList[0], publishedAt: 4 },
+  ];
+  const slugs = (publications: typeof dates) =>
+    selectReadingLinks(snapshot.items, publications, 5).map((article) => article.slug);
+  assert.deepEqual(slugs([]), readingList);
+  assert.deepEqual(slugs(dates), ["new", "old", ...readingList]);
+  assert.deepEqual(slugs([...dates, { slug: "newer", publishedAt: 3 }]), [
+    "newer",
+    "new",
+    ...readingList,
+  ]);
+
   let paginationParams: unknown;
   axiosInstance.defaults.adapter = async (config) => {
     paginationParams = config.params;

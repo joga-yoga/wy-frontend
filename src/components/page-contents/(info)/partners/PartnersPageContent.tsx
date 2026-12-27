@@ -387,12 +387,6 @@ export async function PartnersPageContent() {
   return (
     <main className="bg-white text-gray-800">
       <Hero stats={stats} />
-      <Suspense fallback={<div className="min-h-96" aria-hidden="true" />}>
-        <DiscoverYoga />
-      </Suspense>
-      <Suspense fallback={null}>
-        <ReadingLinks home />
-      </Suspense>
       <Divider first />
       <Offers />
       <Divider />
@@ -421,6 +415,14 @@ export async function PartnersPageContent() {
         </>
       )}
       <Divider />
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-8 pb-10 md:flex-row md:flex-wrap md:gap-10 lg:px-20 lg:pb-14 xl:gap-14">
+        <Suspense fallback={null}>
+          <DiscoverYoga featuredRetreatHref={examples.find((e) => e.kind === "retreat")?.href} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <ReadingLinks home />
+        </Suspense>
+      </div>
     </main>
   );
 }

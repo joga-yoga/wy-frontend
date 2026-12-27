@@ -176,13 +176,18 @@ export async function publishedVersion(slug?: string, category?: BlogCategory) {
   );
 }
 
-export async function publishedIndex() {
+export async function publishedIndexSnapshot() {
   const snapshot = articleIndex.parse(await requestArticles(ARTICLES_ENDPOINT + "/index/entries"));
-  return snapshot.items.filter(
+  const items = snapshot.items.filter(
     (a) =>
       !a.robots
         ?.toLowerCase()
         .split(/[\s,]+/)
         .some((r) => r === "noindex" || r === "none"),
   );
+  return { revision: snapshot.revision, items };
+}
+
+export async function publishedIndex() {
+  return (await publishedIndexSnapshot()).items;
 }

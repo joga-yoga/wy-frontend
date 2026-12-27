@@ -9,6 +9,36 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test("home keeps navigation in the footer and new articles after the introduction", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const reading = page.getByRole("region", { name: "Polecane artykuły" });
+  await expect(reading.locator('a[href="/blog/lokalne-faq"]')).toBeVisible();
+  const headings = await page.locator("main h2").allTextContents();
+  expect(headings[0]).toContain("Co można stworzyć");
+  expect(headings.at(-1)).toContain("Polecane artykuły");
+  for (const href of [
+    "/blog",
+    "/wydarzenia",
+    "/wyjazdy",
+    "/studia",
+    "/instruktorzy",
+    "/warszawa/studia",
+    "/krakow/studia",
+    "/wroclaw/studia",
+    "/studia/hatha",
+    "/krakow/studia/hatha",
+  ]) {
+    const selector = 'a[href="' + href + '"]';
+    await expect(page.locator(selector)).toHaveCount(1);
+    await expect(page.locator("footer").locator(selector)).toBeVisible();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+});
+
 test("published list and article HTML, metadata and optional content", async ({
   page,
   request,
@@ -21,6 +51,7 @@ test("published list and article HTML, metadata and optional content", async ({
   expect(html).toContain('href="/blog/lokalny-dlugi-artykul"');
   expect(html).toContain('href="https://joga.yoga/blog"');
   await page.goto("/blog");
+  await expect(page.locator("footer").getByText("Miasta i style")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Blog");
   await expect(
     page.locator("footer").getByRole("link", { name: "Blog", exact: true }),
