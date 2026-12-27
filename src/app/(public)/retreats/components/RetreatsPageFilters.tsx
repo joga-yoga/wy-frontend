@@ -235,18 +235,19 @@ export const RetreatsPageFilters = () => {
           <div
             role="group"
             aria-label="Kierunki wyjazdów"
-            className="flex min-w-0 items-center gap-1 overflow-x-auto lg:gap-3"
+            className="flex min-w-0 items-center gap-0.5 overflow-x-auto xl:gap-4"
           >
             {filterItems.map(({ value, label, Icon }) => (
               <button
                 key={value}
                 type="button"
+                aria-label={label}
+                title={label}
                 aria-pressed={selected === value}
-                className="flex h-20 min-w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-transparent px-1 text-sm font-medium leading-4 text-gray-800 transition-colors hover:bg-gray-100 focus-visible:outline-offset-[-4px] aria-pressed:border-brand-green aria-pressed:bg-brand-green-700/5 aria-pressed:text-brand-green-700 lg:min-w-20"
+                className="flex aspect-square w-20 min-w-17 items-center justify-center border-2 border-transparent text-gray-600 transition-colors focus-visible:outline-offset-[-4px] aria-[pressed=false]:hover:bg-gray-100 aria-pressed:border-brand-green"
                 onClick={() => handleLocationClick(value)}
               >
-                <Icon aria-hidden="true" className="size-13 stroke-[2.25px]" />
-                {label}
+                <Icon aria-hidden="true" className="size-full stroke-[1.75px]" />
               </button>
             ))}
           </div>
