@@ -27,6 +27,7 @@ export interface Event {
   slug: string;
   title: string;
   description: string | null;
+  updated_at?: string;
   start_date: string;
   end_date: string | null;
   occurrences?: EventOccurrence[] | null;

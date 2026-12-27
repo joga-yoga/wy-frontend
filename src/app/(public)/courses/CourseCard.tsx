@@ -5,6 +5,7 @@ import { WyImage } from "@/components/custom/WyImage";
 import CustomOnlineIcon from "@/components/icons/CustomOnlineIcon";
 import { getCurrencySymbol } from "@/lib/currency";
 import { formatDateStartFull } from "@/lib/formatDateRange";
+import { offerFacts } from "@/lib/offerFacts";
 import { renderShortLocation } from "@/lib/renderLocation";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +22,8 @@ interface CourseCardProps {
 }
 
 export const CourseCard: React.FC<CourseCardProps> = ({ event, className }) => {
-  const displayLocationTitle = renderShortLocation(event.location);
+  const facts = offerFacts(event);
+  const displayLocationTitle = facts.firstVenue ?? renderShortLocation(event.location);
   const coverImage = event.image_ids?.[0];
 
   return (
@@ -107,7 +109,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ event, className }) => {
           {event.price != null && event.price > 0 && (
             <div className="flex flex-col justify-center items-end shrink-0">
               <span className="text-sub-descript-18 md:text-middle-header-22 text-right text-gray-700">
-                {`od ${event.price} ${getCurrencySymbol(event.currency)}`}
+                {`od ${facts.price?.toLocaleString("pl-PL")} ${getCurrencySymbol(event.currency)}`}
               </span>
             </div>
           )}

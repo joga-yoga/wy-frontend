@@ -6,9 +6,9 @@ import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   project: "workshops",
-  title: "Pokaż swoją jogę | joga.yoga",
+  title: "Wyjazdy z jogą, warsztaty, kursy i studia jogi | joga.yoga",
   description:
-    "Stwórz stronę nauczyciela lub studia jogi, pokaż wydarzenia, kursy i wyjazdy. Prowadź grafik zajęć i przyjmuj zapisy na joga.yoga.",
+    "Znajdź wyjazd z jogą, warsztaty, kurs lub studio w swoim mieście. Prowadzisz zajęcia? Dodaj wydarzenie i pokaż swój grafik na joga.yoga.",
   path: "/",
 });
 

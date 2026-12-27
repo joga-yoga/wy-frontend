@@ -71,7 +71,7 @@ for (const kind of ["direct", "draft"] as const) {
       const html = await city.text();
       expect(html).toContain(name);
       expect(html).toContain(`href="${path}"`);
-      const xml = await (await request.get("/sitemap.xml")).text();
+      const xml = await (await request.get("/sitemap-directory.xml")).text();
       expect(xml.split(`<loc>${site}${path}</loc>`)).toHaveLength(2);
     }
     const original = kind === "direct" ? "Joga bez pośpiechu" : "Joga w drugim studiu";
@@ -133,7 +133,7 @@ for (const kind of ["direct", "draft"] as const) {
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
     await expect(page.getByText("Dopłata za matę — 5 zł", { exact: true })).toHaveCount(0);
     expect(await (await request.get("/krakow/studia")).text()).not.toContain(`href="${path}"`);
-    expect(await (await request.get("/sitemap.xml")).text()).not.toContain(
+    expect(await (await request.get("/sitemap-directory.xml")).text()).not.toContain(
       `<loc>${site}${path}</loc>`,
     );
   });
@@ -147,7 +147,7 @@ test("late attachment returns one real redirect including its schedule", async (
   const oldPath = `/studio/${legacy.slug}`;
   expect((await request.get(oldPath)).status()).toBe(200);
   expect(await (await request.get("/krakow/studia")).text()).toContain(`href="${oldPath}"`);
-  expect(await (await request.get("/sitemap.xml")).text()).toContain(site + oldPath);
+  expect(await (await request.get("/sitemap-directory.xml")).text()).toContain(site + oldPath);
   const response = await request.post(`${api}/studio-setup/save`, {
     headers: { Authorization: `Bearer ${token}` },
     data: {
@@ -184,7 +184,7 @@ test("late attachment returns one real redirect including its schedule", async (
   const city = await (await request.get("/krakow/studia")).text();
   expect(city).not.toContain(`href="${oldPath}"`);
   expect(city).toContain(`href="/studio/${managed.slug}"`);
-  const xml = await (await request.get("/sitemap.xml")).text();
+  const xml = await (await request.get("/sitemap-directory.xml")).text();
   expect(xml).not.toContain(`<loc>${site}${oldPath}</loc>`);
   expect(xml.split(`<loc>${site}/studio/${managed.slug}</loc>`)).toHaveLength(2);
 });

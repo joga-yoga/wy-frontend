@@ -19,11 +19,13 @@ const getFormattedProgramDateTitle = (dateValue?: string | null) => {
   }
 
   const dateString = date.toLocaleDateString("pl-PL", {
+    timeZone: "UTC",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   });
   const dayOfWeekString = date.toLocaleDateString("pl-PL", {
+    timeZone: "UTC",
     weekday: "long",
   });
 
@@ -70,7 +72,7 @@ export const EventMainContent: React.FC<EventMainContentProps> = ({
 
                 if (project === "retreats" && isStartDateValid) {
                   const currentDate = new Date(startDateObj);
-                  currentDate.setDate(startDateObj.getDate() + index);
+                  currentDate.setUTCDate(startDateObj.getUTCDate() + index);
                   displayDayTitle =
                     getFormattedProgramDateTitle(currentDate.toISOString()) || `Dzień ${index + 1}`;
                 }

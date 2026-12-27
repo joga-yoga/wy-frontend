@@ -17,6 +17,7 @@ export interface LocationDetail {
   state_province: string | null;
   postal_code: string | null;
   country: string | null;
+  country_code?: string | null;
   latitude: number | null;
   longitude: number | null;
   google_place_id: string | null;
@@ -55,6 +56,7 @@ export interface EventDetail {
   title: string;
   description: string | null;
   location: LocationDetail | null;
+  updated_at?: string;
   start_date: string;
   end_date: string | null;
   occurrences?: EventOccurrence[] | null;

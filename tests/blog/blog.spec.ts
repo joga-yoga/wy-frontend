@@ -106,7 +106,8 @@ test("production HTTP distinguishes missing, malformed and failed upstream respo
       expect(unavailable.headers().link).toBeUndefined();
       expect(await unavailable.text()).toContain("Nie udało się wczytać bloga");
     }
-    expect((await request.get("/sitemap.xml")).status()).toBe(500);
+    expect((await request.get("/sitemap-articles.xml")).status()).toBe(503);
+    expect((await request.get("/sitemap.xml")).status()).toBe(200);
   } finally {
     await request.delete("http://127.0.0.1:4020/test-control/list-failure");
   }
@@ -240,7 +241,10 @@ test("legacy XML routes go directly to the primary sitemap", async ({ request })
   const xml = await request.get("/sitemap.xml", { maxRedirects: 0 });
   expect(xml.status()).toBe(200);
   expect(xml.headers()["content-type"]).toContain("application/xml");
-  expect(await xml.text()).toContain("<urlset");
+  const root = await xml.text();
+  expect(root).toContain("<sitemapindex");
+  for (const group of ["static", "articles", "events", "directory"])
+    expect(root).toContain("/sitemap-" + group + ".xml");
 });
 
 test("unmapped organizer profiles return 404 without a redirect to another 404", async ({
@@ -278,7 +282,7 @@ test("public application and Vercel aliases redirect only blog paths to joga.yog
 test("sitemap uses the HTTP collection and stable backend modification dates", async ({
   request,
 }) => {
-  const response = await request.get("/sitemap.xml");
+  const response = await request.get("/sitemap-articles.xml");
   expect(response.status()).toBe(200);
   const xml = await response.text();
   expect(xml).toContain("<loc>https://joga.yoga/blog</loc>");
@@ -292,17 +296,17 @@ test("sitemap uses the HTTP collection and stable backend modification dates", a
 test("sitemap reuses validated styles and rejects incomplete event data", async ({ request }) => {
   const control = "http://127.0.0.1:4020/test-control";
   const reads = async () => (await (await request.get(control + "/style-reads")).json()).styleReads;
-  expect((await request.get("/sitemap.xml")).status()).toBe(200);
+  expect((await request.get("/sitemap-directory.xml")).status()).toBe(200);
   const before = await reads();
-  expect((await request.get("/sitemap.xml")).status()).toBe(200);
+  expect((await request.get("/sitemap-directory.xml")).status()).toBe(200);
   expect(await reads()).toBe(before);
   await request.post(control + "/workshop-slugs-failure");
   try {
-    expect((await request.get("/sitemap.xml")).status()).toBe(500);
+    expect((await request.get("/sitemap-events.xml")).status()).toBe(503);
   } finally {
     await request.delete(control + "/workshop-slugs-failure");
   }
-  expect((await request.get("/sitemap.xml")).status()).toBe(200);
+  expect((await request.get("/sitemap-events.xml")).status()).toBe(200);
 });
 
 test("paginated HTML stays crawlable, canonical and bounded on both domains", async ({
@@ -325,7 +329,7 @@ test("paginated HTML stays crawlable, canonical and bounded on both domains", as
   expect(html).not.toMatch(/<meta name="robots" content="noindex/);
   expect(
     (await (await request.get("http://127.0.0.1:4020/test-control/list-reads")).json()).listReads,
-  ).toBe(2);
+  ).toBeLessThanOrEqual(1);
 
   await page.goto("/blog");
   await expect(page.locator("main article")).toHaveCount(12);
@@ -361,7 +365,7 @@ test("rubrics render as indexable pages and scoped search can expand to the full
   request,
 }) => {
   const rubrics = ["joga", "medytacja", "zdrowie", "rozwoj-osobisty", "filozofia"];
-  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const sitemap = await (await request.get("/sitemap-articles.xml")).text();
   const robots = await (await request.get("/robots.txt")).text();
   for (const slug of rubrics) {
     const response = await request.get(`/blog/${slug}`);
@@ -450,4 +454,23 @@ test("pagination normalizes duplicate first-page URLs and excludes invalid pages
   expect(beyondEnd.headers()["x-robots-tag"]).toBe("noindex");
   expect(beyondEnd.headers().link).toBeUndefined();
   expect(await beyondEnd.text()).toMatch(/<meta name="robots" content="noindex/);
+});
+
+test("blog validates visibility before serving versioned responses", async ({ request }) => {
+  const control = "http://127.0.0.1:4020/test-control";
+  const path = "/blog/pagination-15";
+  await request.post(control + "/counts");
+  try {
+    const first = await (await request.get(path)).text();
+    expect(first).toContain("Artykuł do paginacji 15");
+    const second = await request.get(path);
+    expect(second.status()).toBe(200);
+    const counters = await (await request.get(control + "/counts")).json();
+    expect(counters.versionReads).toBe(2);
+    expect(counters.bodyReads).toBeLessThanOrEqual(1);
+    await request.post(control + "/article-edit");
+    expect(await (await request.get(path)).text()).toContain("Zmieniony tytuł");
+  } finally {
+    await request.delete(control + "/article-edit");
+  }
 });

@@ -229,11 +229,11 @@ async function main() {
   );
   const indexProxyRequests: unknown[] = [];
   axiosInstance.defaults.adapter = async (config) => {
-    const isIndex = config.url?.endsWith("/public/articles");
+    const isIndex = config.url?.endsWith("/public/articles/index/entries");
     if (isIndex) indexProxyRequests.push(config.params);
     return {
       data: isIndex
-        ? { total: 13, items: articleFixtureList().items.slice(0, 1) }
+        ? { total: config.params.slug ? 1 : 13, revision: "a".repeat(64), items: null }
         : articleFixtures[0],
       status: 200,
       statusText: "OK",
@@ -263,7 +263,7 @@ async function main() {
     canonicalAlias.headers.get("location"),
     "https://joga.yoga/blog/historia-i-filozofia-jogi-w-indiach?utm_source=legacy",
   );
-  assert.deepEqual(indexProxyRequests, [{ limit: 1, offset: 0 }]);
+  assert.deepEqual(indexProxyRequests, [{ compact: true, slug: undefined, category: undefined }]);
   assert.equal(
     (await proxy(new NextRequest("http://localhost/blog/lokalna-praktyka"))).status,
     200,

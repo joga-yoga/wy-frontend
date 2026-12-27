@@ -1,11 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 
+import { ReadingLinks } from "@/app/(public)/blog/reading-links";
 import { WyImage } from "@/components/custom/WyImage";
 import CustomPartnersComunityIcon from "@/components/icons/CustomPartnersComunityIcon";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
+import { DiscoverYoga } from "./DiscoverYoga";
 import { getPartnersData, type PartnerExample, type PartnerStat } from "./partners-data";
 
 const focusClass =
@@ -384,6 +387,12 @@ export async function PartnersPageContent() {
   return (
     <main className="bg-white text-gray-800">
       <Hero stats={stats} />
+      <Suspense fallback={<div className="min-h-96" aria-hidden="true" />}>
+        <DiscoverYoga />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ReadingLinks home />
+      </Suspense>
       <Divider first />
       <Offers />
       <Divider />

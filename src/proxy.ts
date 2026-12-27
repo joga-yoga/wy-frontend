@@ -1,6 +1,7 @@
 import type { NextFetchEvent } from "next/server";
 import { NextRequest, NextResponse } from "next/server";
 
+import { revisionHeader } from "@/app/(public)/blog/api";
 import {
   blogArticleAliasTarget,
   isBlogMirrorHost,
@@ -227,6 +228,11 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   // The public layout streams a fallback before the page can call notFound().
   const offer = /^\/(wyjazdy|wydarzenia|kursy|courses)\/([^/]+)\/?$/.exec(pathname);
   if (offer && !["dodaj", "faq"].includes(offer[2])) {
+    if (offer[1] === "courses") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/kursy/" + offer[2];
+      return NextResponse.redirect(url, 308);
+    }
     const collection =
       offer[1] === "wyjazdy" ? "retreats" : offer[1] === "wydarzenia" ? "workshops" : "courses";
     const endpoint = process.env.NEXT_PUBLIC_API_ENDPOINT;
@@ -274,15 +280,25 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const studioAlias = await redirectStudioAlias(request);
   if (studioAlias) return studioAlias;
 
-  const blogStatus = await blogRouteStatus(pathname, blogPage, blogQuery);
-  if (blogStatus) return blogProblemResponse(blogStatus);
   if (pathname === "/blog" || pathname.startsWith("/blog/")) {
-    if (blogQuery) return NextResponse.next({ headers: { "X-Robots-Tag": "noindex, follow" } });
+    const headers = new Headers(request.headers);
+    headers.delete(revisionHeader);
+    const blogStatus = await blogRouteStatus(pathname, blogPage, blogQuery, (revision) =>
+      headers.set(revisionHeader, revision),
+    );
+    if (blogStatus) return blogProblemResponse(blogStatus);
+    const next = NextResponse.next({ request: { headers } });
+    next.headers.set("Cache-Control", "private, no-store");
+    if (blogQuery) {
+      next.headers.set("X-Robots-Tag", "noindex, follow");
+      return next;
+    }
     const canonical = isBlogListing
       ? new URL(blogIndexPath(blogPage, rubric?.slug), blogUrl()).href
       : blogUrl(decodeURIComponent(pathname.slice("/blog/".length)));
     // Dynamic metadata can stream into the body. Send the same URL with the response headers.
-    return NextResponse.next({ headers: { Link: `<${canonical}>; rel="canonical"` } });
+    next.headers.set("Link", `<${canonical}>; rel="canonical"`);
+    return next;
   }
   const waitUntil = (task: Promise<unknown>) => event.waitUntil(task);
   let cityVersion: string | undefined;

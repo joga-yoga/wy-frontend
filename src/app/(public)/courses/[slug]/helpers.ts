@@ -3,7 +3,7 @@ import { pl } from "date-fns/locale";
 
 export function formatPolishDate(dateStr: string): string {
   try {
-    return format(parseISO(dateStr), "d MMMM yyyy", { locale: pl });
+    return format(parseISO(dateStr.slice(0, 10)), "d MMMM yyyy", { locale: pl });
   } catch {
     return dateStr;
   }

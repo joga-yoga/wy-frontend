@@ -21,6 +21,7 @@ import { PublicLocation } from "@/components/common/location/PublicLocation";
 import { WyImage } from "@/components/custom/WyImage";
 import { DetailPageLink } from "@/components/navigation/DetailPageLink";
 import { getCurrencySymbol } from "@/lib/currency";
+import { offerFacts } from "@/lib/offerFacts";
 
 import { BALANCE_METHOD_SHORT, formatPolishDate } from "../helpers";
 import { CourseEventDetail } from "../types";
@@ -31,10 +32,10 @@ import { ExpandableDescription } from "./ExpandableDescription";
 // Use brand colors from globals.css
 function formatProgramDateTitle(start?: string | null, end?: string | null): string {
   if (!start) return "";
-  const startDate = parseISO(start);
+  const startDate = parseISO(start.slice(0, 10));
   if (Number.isNaN(startDate.getTime())) return "";
 
-  const endDate = end ? parseISO(end) : null;
+  const endDate = end ? parseISO(end.slice(0, 10)) : null;
   if (!endDate || Number.isNaN(endDate.getTime()) || end === start) {
     return format(startDate, "d MMMM yyyy", { locale: pl });
   }
@@ -72,6 +73,7 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
     return null;
   })();
 
+  const facts = offerFacts(event);
   const dateBadge = formatProgramDateTitle(event.start_date, event.end_date);
   const locationBadge = event.location ? event.location.city || event.location.title || null : null;
 
@@ -131,6 +133,15 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
         </div>
       )}
 
+      {facts.firstVenue && (
+        <div className="mt-4 space-y-1">
+          <p>
+            Rozpoczęcie i pobyt od 28 maja do 6 czerwca w {facts.firstVenue}. Kolejne zjazdy w{" "}
+            {event.location?.title}.
+          </p>
+          <p>{facts.details}</p>
+        </div>
+      )}
       {/* Description */}
       {event.description && (
         <div className="mt-4">
@@ -435,7 +446,7 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
               <div className="flex items-center justify-between px-4 py-4">
                 <span className="text-gray-700">Cena całkowita</span>
                 <span className="text-2xl font-bold text-gray-900">
-                  {event.price.toLocaleString("pl-PL")} {getCurrencySymbol(event.currency)}
+                  {facts.price?.toLocaleString("pl-PL")} {getCurrencySymbol(event.currency)}
                 </span>
               </div>
               {(event.deposit_amount != null ||

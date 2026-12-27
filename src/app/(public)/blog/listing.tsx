@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 
-import { getPublishedArticles } from "./api";
 import { BlogIndex } from "./blog-index";
 import { parseBlogPage, parseBlogQuery } from "./pagination";
+import { readPublicListing } from "./public-reads";
+import { ReadingLinks } from "./reading-links";
 import type { BlogCategory, BlogRubric } from "./rubrics";
 import { blogMetadata } from "./seo";
 
@@ -11,7 +12,7 @@ export type BlogSearchParams = Promise<Record<string, string | string[] | undefi
 
 // Metadata and content share the same filtered response during a render.
 const readListing = cache(async (page: number, q: string, category?: BlogCategory) => {
-  const list = await getPublishedArticles({ page, q, category });
+  const list = await readPublicListing(page, q, category);
   if (page > 1 && list.items.length === 0) notFound();
   return list;
 });
@@ -39,5 +40,17 @@ export async function BlogListing({
   rubric?: BlogRubric;
 }) {
   const listing = await loadBlogListing(searchParams, rubric);
-  return <BlogIndex {...listing} rubric={rubric} />;
+  return (
+    <BlogIndex
+      {...listing}
+      rubric={rubric}
+      recommended={
+        listing.page === 1 && !listing.q ? (
+          <Suspense fallback={null}>
+            <ReadingLinks rubric={rubric?.slug} />
+          </Suspense>
+        ) : null
+      }
+    />
+  );
 }

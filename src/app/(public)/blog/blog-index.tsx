@@ -14,12 +14,14 @@ export function BlogIndex({
   total = items.length,
   q = "",
   rubric,
+  recommended,
 }: {
   items: ArticleSummary[];
   page?: number;
   total?: number;
   q?: string;
   rubric?: BlogRubric;
+  recommended?: React.ReactNode;
 }) {
   const title = rubric?.name ?? "Blog";
   return (
@@ -82,6 +84,7 @@ export function BlogIndex({
             : "Nie ma jeszcze opublikowanych artykułów."}
         </p>
       )}
+      {recommended}
       <BlogPagination
         page={page}
         totalPages={Math.ceil(total / BLOG_PAGE_SIZE)}
