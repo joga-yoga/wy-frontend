@@ -12,7 +12,22 @@ test.beforeEach(async ({ page }) => {
 test("home keeps navigation in the footer and new articles after the introduction", async ({
   page,
 }) => {
-  await page.goto("/");
+  const response = await page.goto("/");
+  const html = await response!.text();
+  const firstScreen = html.indexOf('id="partners-title"');
+  expect(firstScreen).toBeGreaterThan(0);
+  expect(firstScreen).toBeLessThan(html.indexOf("<footer"));
+  expect(html).not.toContain("data-page-spinner");
+  await expect(page.locator("main img").first()).toHaveAttribute("fetchpriority", "high");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /^https:\/\/joga\.yoga\/?$/,
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://joga.yoga/images/social_wydarzenia.png",
+  );
+  await expect(page.locator("header")).toHaveCount(0);
   const reading = page.getByRole("region", { name: "Polecane artykuły" });
   await expect(reading.locator('a[href="/blog/lokalne-faq"]')).toBeVisible();
   const headings = await page.locator("main h2").allTextContents();
@@ -37,6 +52,23 @@ test("home keeps navigation in the footer and new articles after the introductio
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+});
+
+test("homepage cookie preferences load on demand and the blog retains its navigation", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Ustawienia plików cookie" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Twoje ustawienia prywatności");
+  await dialog.getByRole("button", { name: "Zapisz wybrane" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.locator("footer").getByRole("link", { name: "Blog", exact: true }).click();
+  await expect(page).toHaveURL(/\/blog$/);
+  await expect(page.getByRole("banner")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("#partners-title")).toBeVisible();
+  await expect(page.locator("header:visible")).toHaveCount(0);
 });
 
 test("published list and article HTML, metadata and optional content", async ({

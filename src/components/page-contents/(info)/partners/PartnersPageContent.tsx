@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
 import { DiscoverYoga } from "./DiscoverYoga";
-import { getPartnersData, type PartnerExample, type PartnerStat } from "./partners-data";
+import { getPartnerExamples, getPartnerStats, type PartnerExample } from "./partners-data";
 
 const focusClass =
   "outline-none focus-visible:ring-2 focus-visible:ring-gray-600 focus-visible:ring-offset-4";
@@ -67,7 +67,26 @@ function Divider({ first = false }: { first?: boolean }) {
   );
 }
 
-function Hero({ stats }: { stats: PartnerStat[] }) {
+async function PartnerStats() {
+  const stats = await getPartnerStats();
+  if (!stats.length) return null;
+  return (
+    <dl className="hidden min-h-[535px] w-[35.2%] max-w-[400px] shrink-0 flex-col justify-center gap-6 rounded-[22px] bg-gray-50/76 px-[clamp(24px,3.2vw,46px)] py-10 lg:flex">
+      {stats.map((stat) => (
+        <div key={stat.description}>
+          <dt className="text-[30px] leading-[41px] font-semibold tracking-[-0.02em] text-gray-600">
+            {stat.value}
+          </dt>
+          <dd className="mt-1 text-[18px] leading-[22px] font-medium tracking-[-0.02em] text-gray-800">
+            {stat.description}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Hero() {
   return (
     <section
       aria-labelledby="partners-title"
@@ -77,7 +96,8 @@ function Hero({ stats }: { stats: PartnerStat[] }) {
         src="/images/partners/hero-coast.png"
         alt=""
         fill
-        preload
+        loading="eager"
+        fetchPriority="high"
         sizes="100vw"
         className="-z-20 object-cover lg:object-bottom"
       />
@@ -123,23 +143,14 @@ function Hero({ stats }: { stats: PartnerStat[] }) {
             variant="outline"
             className="mt-auto h-[33px] w-[min(100%,248px)] rounded-[22px] border border-gray-700 bg-white px-3 py-2 text-[15px] leading-[17px] font-normal text-gray-700 hover:bg-gray-100 lg:mt-9 lg:h-[43px] lg:w-full lg:text-[20px] lg:font-medium"
           >
-            <Link href="/account/login">Zacznij tworzyć</Link>
+            <Link href="/account/login" prefetch={false}>
+              Zacznij tworzyć
+            </Link>
           </Button>
         </div>
-        {stats.length > 0 && (
-          <dl className="hidden min-h-[535px] w-[35.2%] max-w-[400px] shrink-0 flex-col justify-center gap-6 rounded-[22px] bg-gray-50/76 px-[clamp(24px,3.2vw,46px)] py-10 lg:flex">
-            {stats.map((stat) => (
-              <div key={stat.description}>
-                <dt className="text-[30px] leading-[41px] font-semibold tracking-[-0.02em] text-gray-600">
-                  {stat.value}
-                </dt>
-                <dd className="mt-1 text-[18px] leading-[22px] font-medium tracking-[-0.02em] text-gray-800">
-                  {stat.description}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <Suspense fallback={null}>
+          <PartnerStats />
+        </Suspense>
       </div>
     </section>
   );
@@ -162,6 +173,7 @@ function Offers() {
           <Link
             key={offer.icon}
             href={offer.href}
+            prefetch={false}
             aria-label={offer.title}
             className={`group relative flex min-h-[190px] min-w-0 flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-xs transition-colors hover:bg-gray-50 lg:min-h-0 lg:gap-[22px] lg:border-transparent lg:p-0 lg:shadow-none ${focusClass}`}
           >
@@ -211,6 +223,7 @@ function StudioTools({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/system-dla-studiow-jogi"
+      prefetch={false}
       aria-label="Narzędzia dla studiów"
       className={`group flex items-start gap-4 rounded-lg transition-colors hover:bg-white/60 ${focusClass} ${className}`}
     >
@@ -309,7 +322,7 @@ function Registration() {
           variant="cta"
           className="h-auto min-h-[33px] w-full rounded-[22px] px-3 py-2 text-[15px] leading-[17px] font-normal whitespace-normal lg:min-h-[43px] lg:py-[13px] lg:text-[20px] lg:font-medium"
         >
-          <Link href="/account/login">
+          <Link href="/account/login" prefetch={false}>
             <span className="lg:hidden">Zarejestruj się i działaj</span>
             <span className="hidden lg:inline">Dołącz teraz i stwórz profil</span>
           </Link>
@@ -323,6 +336,7 @@ function ExampleCard({ example }: { example: PartnerExample }) {
   return (
     <Link
       href={example.href}
+      prefetch={false}
       className={`group flex min-w-0 flex-col gap-3 rounded-3xl border border-gray-200 bg-gray-50 px-6 py-2 transition-colors hover:bg-gray-100 lg:gap-5 lg:p-6 ${focusClass}`}
     >
       <h3 className="text-[20px] leading-7 font-medium text-gray-700 lg:leading-8">
@@ -382,42 +396,50 @@ function ExampleCard({ example }: { example: PartnerExample }) {
   );
 }
 
-export async function PartnersPageContent() {
-  const { stats, examples } = await getPartnersData();
+async function Examples({ data }: { data: Promise<PartnerExample[]> }) {
+  const examples = await data;
+  if (!examples.length) return null;
+  return (
+    <>
+      <Divider />
+      <section
+        aria-labelledby="partners-examples-title"
+        className="mx-auto max-w-[1440px] px-8 py-6 lg:px-20 lg:py-0"
+      >
+        <h2
+          id="partners-examples-title"
+          className="text-[22px] leading-[30px] font-medium tracking-[-0.02em] text-gray-700"
+        >
+          Przykłady stron na joga.yoga
+        </h2>
+        <div className="mt-6 grid gap-4 lg:mt-12 lg:grid-cols-3 lg:gap-6">
+          {examples.map((example) => (
+            <ExampleCard key={example.kind} example={example} />
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function PartnersPageContent() {
+  const examples = getPartnerExamples();
   return (
     <main className="bg-white text-gray-800">
-      <Hero stats={stats} />
+      <Hero />
       <Divider first />
       <Offers />
       <Divider />
       <Benefits />
       <Divider />
       <Registration />
-      {examples.length > 0 && (
-        <>
-          <Divider />
-          <section
-            aria-labelledby="partners-examples-title"
-            className="mx-auto max-w-[1440px] px-8 py-6 lg:px-20 lg:py-0"
-          >
-            <h2
-              id="partners-examples-title"
-              className="text-[22px] leading-[30px] font-medium tracking-[-0.02em] text-gray-700"
-            >
-              Przykłady stron na joga.yoga
-            </h2>
-            <div className="mt-6 grid gap-4 lg:mt-12 lg:grid-cols-3 lg:gap-6">
-              {examples.map((example) => (
-                <ExampleCard key={example.kind} example={example} />
-              ))}
-            </div>
-          </section>
-        </>
-      )}
+      <Suspense fallback={null}>
+        <Examples data={examples} />
+      </Suspense>
       <Divider />
       <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-8 pb-10 md:flex-row md:flex-wrap md:gap-10 lg:px-20 lg:pb-14 xl:gap-14">
         <Suspense fallback={null}>
-          <DiscoverYoga featuredRetreatHref={examples.find((e) => e.kind === "retreat")?.href} />
+          <DiscoverYoga examples={examples} />
         </Suspense>
         <Suspense fallback={null}>
           <ReadingLinks home />

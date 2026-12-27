@@ -1,5 +1,6 @@
 import { CalendarDays, type LucideIcon, Mountain } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 
 import type { Event as PublicOffer } from "@/app/(public)/retreats/types";
 import { getCourses } from "@/lib/api/getCourses";
@@ -8,6 +9,8 @@ import { getWorkshops } from "@/lib/api/workshops";
 import { getCurrencySymbol } from "@/lib/currency";
 import { formatDateRange, formatDateStartWithTimeCompact } from "@/lib/formatDateRange";
 import { offerFacts } from "@/lib/offerFacts";
+
+import type { PartnerExample } from "./partners-data";
 
 // Offers store venue calendar dates. Keep the day as published in every runtime zone.
 const days = new Intl.DateTimeFormat("pl-PL", {
@@ -94,7 +97,8 @@ function Agenda({
   );
 }
 
-export async function DiscoverYoga({ featuredRetreatHref }: { featuredRetreatHref?: string }) {
+export async function DiscoverYoga({ examples }: { examples: Promise<PartnerExample[]> }) {
+  await connection();
   const [workshops, courses, retreats] = await Promise.allSettled([
     getWorkshops(upcoming()),
     getCourses(upcoming()),
@@ -103,6 +107,7 @@ export async function DiscoverYoga({ featuredRetreatHref }: { featuredRetreatHre
   const events = [...rows(workshops, "wydarzenia"), ...rows(courses, "kursy")]
     .sort((a, b) => a.offer.start_date.localeCompare(b.offer.start_date))
     .slice(0, 4);
+  const featuredRetreatHref = (await examples).find((e) => e.kind === "retreat")?.href;
   const trips = rows(retreats, "wyjazdy").filter((trip) => trip.href !== featuredRetreatHref);
   return (
     <>

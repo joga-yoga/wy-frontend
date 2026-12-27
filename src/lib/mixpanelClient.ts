@@ -1,5 +1,3 @@
-import mixpanel from "mixpanel-browser";
-
 import { getStoredCookieConsent } from "@/lib/cookieConsent";
 import { getImageUrl } from "@/lib/imageHelpers";
 
@@ -15,7 +13,28 @@ export const initMixpanel = () => {
     console.warn("Mixpanel token or mode is missing! Check your .env file.");
     return;
   }
-  mixpanel.init(MIXPANEL_TOKEN, {
+  ready ??= initialize(MIXPANEL_TOKEN).catch(() => {
+    console.warn("Mixpanel could not be loaded.");
+    return null;
+  });
+};
+
+type Client = typeof import("mixpanel-browser").default;
+let ready: Promise<Client | null> | undefined;
+
+// The SDK is optional. Off builds should never download it. In enabled builds
+// callbacks share one initialization and run in registration order.
+function withClient(action: (client: Client) => void) {
+  void ready
+    ?.then((client) => {
+      if (client) action(client);
+    })
+    .catch(() => console.warn("Mixpanel operation failed."));
+}
+
+async function initialize(token: string) {
+  const { default: mixpanel } = await import("mixpanel-browser");
+  mixpanel.init(token, {
     autocapture: true,
     ignore_dnt: true,
     api_host: "https://mix.joga.yoga",
@@ -41,7 +60,8 @@ export const initMixpanel = () => {
   } catch (e) {
     console.log(e);
   }
-};
+  return mixpanel;
+}
 
 // Persistence may be disabled, so consent_state must be re-registered on
 // every page load: call this on init with the stored consent decision
@@ -51,7 +71,7 @@ export const syncMixpanelAnalyticsConsent = (
   analyticsEnabled: boolean,
   options?: { trackDecision?: boolean },
 ) => {
-  try {
+  withClient((mixpanel) => {
     if (analyticsEnabled) {
       // Re-enabling persistence stores the current $device_id, so identity
       // is stable from this point on. With consent we can also keep
@@ -64,11 +84,9 @@ export const syncMixpanelAnalyticsConsent = (
     }
 
     if (options?.trackDecision) {
-      trackEvent("consent_decision", { accepted: analyticsEnabled });
+      mixpanel.track("consent_decision", { accepted: analyticsEnabled });
     }
-  } catch (e) {
-    console.log(e);
-  }
+  });
 };
 
 type MixpanelUserProfile = {
@@ -90,7 +108,7 @@ export const buildMixpanelProfile = (user: {
 });
 
 export const identifyMixpanelUser = (userId: string, profile?: MixpanelUserProfile) => {
-  try {
+  withClient((mixpanel) => {
     if (!getStoredCookieConsent()?.analytics) {
       return;
     }
@@ -111,17 +129,13 @@ export const identifyMixpanelUser = (userId: string, profile?: MixpanelUserProfi
     if (Object.keys(people).length > 0) {
       mixpanel.people.set(people);
     }
-  } catch (e) {
-    console.log(e);
-  }
+  });
 };
 
 export const resetMixpanelUser = () => {
-  try {
+  withClient((mixpanel) => {
     mixpanel.reset();
-  } catch (e) {
-    console.log(e);
-  }
+  });
 };
 
 enum MIXPANEL_EVENTS {
@@ -134,17 +148,13 @@ enum MIXPANEL_EVENTS {
 type MixpanelEventType = keyof typeof MIXPANEL_EVENTS;
 
 export const trackEvent = (event_name: MixpanelEventType, props?: any) => {
-  try {
+  withClient((mixpanel) => {
     mixpanel.track(event_name, props);
-  } catch (e) {
-    console.log(e);
-  }
+  });
 };
 
 export const trackPageview = (props?: any) => {
-  try {
+  withClient((mixpanel) => {
     mixpanel.track_pageview(props);
-  } catch (e) {
-    console.log(e);
-  }
+  });
 };

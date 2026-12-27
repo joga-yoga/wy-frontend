@@ -67,6 +67,13 @@ createServer((request, response) => {
     edited = request.method === "POST";
     return response.end("{}");
   }
+  if (pathname === "/public/articles/navigation/links") {
+    const pinned = url.searchParams.get("pinned")?.split(",") ?? [];
+    const items = paginationArticles
+      .filter(({ slug, published_at }) => published_at || pinned.includes(slug))
+      .map(({ slug, title, published_at }) => ({ slug, title, published_at }));
+    return response.end(JSON.stringify({ total: items.length, items }));
+  }
   if (pathname === "/public/articles/index/entries") {
     const slug = url.searchParams.get("slug");
     const compact = url.searchParams.get("compact") === "true";

@@ -1,31 +1,30 @@
 import { BookOpen, ChevronRight } from "lucide-react";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
+import { connection } from "next/server";
 
-import { getPublishedArticles, publishedIndexSnapshot } from "./api";
-import { readingList, selectReadingLinks } from "./reading-list";
+import { getReadingLinks } from "./api";
+import { createReadingFallback, readingList, selectReadingLinks } from "./reading-list";
 import type { BlogCategory } from "./rubrics";
 import { blogPath } from "./seo";
 
-// The compact index lacks published_at. Cache only dates from the summaries
-// by index revision so a new publication does not wait for the hourly refresh.
-async function publicationDates(revision: string) {
+const resolveHomeLinks = createReadingFallback();
+
+async function readingLinks() {
   "use cache";
-  cacheLife({ stale: 30, revalidate: 3600, expire: 86400 });
-  cacheTag("blog", "blog:reading-links", "blog:dates:" + revision);
-  const { items } = await getPublishedArticles({ allowFixtures: false });
-  return items.flatMap(({ slug, published_at }) =>
+  cacheTag("blog", "blog:reading-links");
+  const items = await getReadingLinks(readingList).catch(() => null);
+  if (!items) {
+    // Limit repeat calls during an outage without caching fallback content.
+    cacheLife({ stale: 30, revalidate: 10, expire: 300 });
+    return null;
+  }
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  const dates = items.flatMap(({ slug, published_at }) =>
     published_at ? [{ slug, publishedAt: Date.parse(published_at) }] : [],
   );
-}
-
-async function readingLinks(home: boolean) {
-  "use cache";
-  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
-  cacheTag("blog", "blog:reading-links");
-  const { revision, items } = await publishedIndexSnapshot();
-  const dates = home ? await publicationDates(revision).catch(() => []) : [];
-  return selectReadingLinks(items, dates, Date.now());
+  const checkedAt = Date.now();
+  return { items: selectReadingLinks(items, dates, checkedAt), checkedAt };
 }
 
 export async function ReadingLinks({
@@ -38,8 +37,12 @@ export async function ReadingLinks({
   home?: boolean;
 }) {
   if (current && !readingList.includes(current)) return null;
-  const items = await readingLinks(home).catch(() => []);
-  const related = items.filter((a) => a.slug !== current);
+  // Keep the live publication check below the static first screen. Recover
+  // outside the cache so an outage never replaces a good result with a fallback.
+  if (home) await connection();
+  const snapshot = await readingLinks().catch(() => null);
+  const items = home ? resolveHomeLinks(snapshot) : (snapshot?.items ?? []);
+  const related = items.filter((a) => a.slug !== current && (home || readingList.includes(a.slug)));
   if (!related.length) return null;
   if (home) {
     return (
