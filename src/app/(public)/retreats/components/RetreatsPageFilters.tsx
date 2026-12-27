@@ -244,7 +244,7 @@ export const RetreatsPageFilters = () => {
                 aria-label={label}
                 title={label}
                 aria-pressed={selected === value}
-                className="flex aspect-square w-20 min-w-17 items-center justify-center border-2 border-transparent text-gray-600 transition-colors focus-visible:outline-offset-[-4px] aria-[pressed=false]:hover:bg-gray-100 aria-pressed:border-brand-green"
+                className="flex aspect-square w-20 min-w-17 items-center justify-center rounded-xl border-2 border-transparent text-gray-600 transition-colors focus-visible:outline-offset-[-4px] aria-[pressed=false]:hover:bg-gray-100 aria-pressed:border-brand-green"
                 onClick={() => handleLocationClick(value)}
               >
                 <Icon aria-hidden="true" className="size-full stroke-[1.75px]" />
