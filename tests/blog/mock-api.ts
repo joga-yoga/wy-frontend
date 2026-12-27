@@ -17,6 +17,17 @@ createServer((request, response) => {
   const { pathname } = url;
   response.setHeader("Content-Type", "application/json");
   if (pathname === "/health") return response.end("{}");
+  if (pathname === "/public/studios" || pathname === "/instructors/public")
+    return response.end("[]");
+  if (pathname === "/public/stats") {
+    return response.end(
+      JSON.stringify({
+        total_public_workshops: 0,
+        total_countries_with_public_retreats: 0,
+        total_public_retreats_in_poland: 0,
+      }),
+    );
+  }
   if (pathname === "/test-control/workshop-slugs-failure") {
     failWorkshopSlugs = request.method === "POST";
     return response.end("{}");

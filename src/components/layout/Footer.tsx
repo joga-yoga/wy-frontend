@@ -36,63 +36,61 @@ const DIRECTORY_SECTION: FooterSectionDef = {
   ],
 };
 
+const HOME_AREAS: FooterSectionDef = {
+  title: "Miasta i style",
+  links: [
+    { label: "Warszawa", href: "/warszawa/studia" },
+    { label: "Kraków", href: "/krakow/studia" },
+    { label: "Wrocław", href: "/wroclaw/studia" },
+    { label: "Hatha joga", href: "/studia/hatha" },
+    { label: "Hatha joga w Krakowie", href: "/krakow/studia/hatha" },
+  ],
+};
+
+const ABOUT_SECTION: FooterSectionDef = {
+  title: "O nas",
+  links: [
+    { label: "Blog", href: "/blog" },
+    { label: "Kontakt", href: "/contact" },
+  ],
+};
+
 function buildFooterSections(
   prefix: string,
   project: "main" | "retreats" | "workshops",
+  isHome: boolean,
 ): FooterSectionDef[] {
-  if (project === "main") {
-    return [
-      DIRECTORY_SECTION,
+  if (project === "main") return [DIRECTORY_SECTION, ABOUT_SECTION];
+  const help = {
+    title: "Pomoc",
+    links: [
+      { label: "FAQ dla organizatorów", href: prefix + "/faq/organizers" },
       {
-        title: "O nas",
-        links: [
-          { label: "Blog", href: "/blog" },
-          { label: "Kontakt", href: "/contact" },
-        ],
+        label: project === "retreats" ? "FAQ dla podróżujących" : "FAQ dla uczestników",
+        href: prefix + "/faq/travelers",
       },
-    ];
-  }
-
-  return [
-    {
-      title: "Pomoc",
-      links: [
-        { label: "FAQ dla organizatorów", href: `${prefix}/faq/organizers` },
-        {
-          label: project === "retreats" ? "FAQ dla podróżujących" : "FAQ dla uczestników",
-          href: `${prefix}/faq/travelers`,
-        },
-      ],
-    },
-    DIRECTORY_SECTION,
-    {
-      title: "O nas",
-      links: [
-        { label: "Blog", href: "/blog" },
-        { label: "Kontakt", href: "/contact" },
-      ],
-    },
-  ];
+    ],
+  };
+  return isHome
+    ? [DIRECTORY_SECTION, HOME_AREAS, help, ABOUT_SECTION]
+    : [help, DIRECTORY_SECTION, ABOUT_SECTION];
 }
 
-const FooterSection = ({
-  title,
-  links,
-  className,
-}: {
-  title: string;
-  links: { label: string; href: string; isExternal?: boolean }[];
-  className?: string;
-}) => {
+const FooterSection = ({ title, links, isHome }: FooterSectionDef & { isHome: boolean }) => {
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
+    <div className={cn("flex flex-col", isHome ? "min-w-0 gap-2" : "gap-4")}>
       <h3 className="text-footer-links font-bold text-gray-600">{title}</h3>
-      <ul className="flex flex-col gap-4">
+      <ul className={cn("flex flex-col", !isHome && "gap-4")}>
         {links.map((link) => (
           <li className="text-footer-links text-gray-600 hover:underline" key={link.label}>
             <Link
               href={link.href}
-              prefetch={link.href === "/blog" ? false : undefined}
+              className={
+                isHome
+                  ? "flex min-h-11 items-center py-2 leading-5 [overflow-wrap:anywhere]"
+                  : undefined
+              }
+              prefetch={isHome || link.href === "/blog" ? false : undefined}
               target={link.isExternal ? "_blank" : undefined}
               rel={link.isExternal ? "noopener noreferrer" : undefined}
             >
@@ -198,7 +196,8 @@ export const Footer: React.FC = () => {
         ? "retreats"
         : "workshops";
   const sectionPrefix = project === "retreats" ? "/wyjazdy" : "/wydarzenia";
-  const FOOTER_SECTIONS = buildFooterSections(sectionPrefix, project);
+  const isHome = pathname === "/";
+  const sections = buildFooterSections(sectionPrefix, project, isHome);
 
   const handleOpenCookieSettings = () => {
     window.dispatchEvent(new CustomEvent(COOKIE_SETTINGS_OPEN_EVENT));
@@ -213,13 +212,20 @@ export const Footer: React.FC = () => {
       <footer className="w-full bg-gray-100">
         <div
           className={cn(
-            "container-wy mx-auto px-5 md:px-8 pt-10 pb-[100px] md:pb-10",
+            "mx-auto pt-10 pb-[100px] md:pb-10",
+            isHome ? "max-w-[1440px] px-8 lg:px-20" : "container-wy px-5 md:px-8",
             isEventPage && "pb-[160px] md:pb-[160px]",
           )}
         >
-          <div className="flex flex-col md:flex-row md:items-start md:justify-start gap-10 md:gap-20">
-            {FOOTER_SECTIONS.map((section, index) => (
-              <FooterSection key={section.title} title={section.title} links={section.links} />
+          <div
+            className={
+              isHome
+                ? "grid grid-cols-2 gap-x-5 gap-y-7 md:grid-cols-[1.2fr_1fr_1fr_0.65fr] lg:gap-x-10"
+                : "flex flex-col md:flex-row md:items-start md:justify-start gap-10 md:gap-20"
+            }
+          >
+            {sections.map((section) => (
+              <FooterSection key={section.title} {...section} isHome={isHome} />
             ))}
           </div>
           <Separator className="my-6" />
