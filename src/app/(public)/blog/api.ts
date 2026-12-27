@@ -1,5 +1,5 @@
 import { isAxiosError } from "axios";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 
 import { axiosInstance } from "@/lib/axiosInstance";
 
@@ -24,11 +24,30 @@ export function usesArticleFixtures(): boolean {
 
 // Server-only consumers (pages, sitemap and proxy). Use the shared HTTP client and the
 // existing server API_ENDPOINT override; never log response bodies or axios configs.
-async function requestArticles(path: string, params?: ArticleListQuery): Promise<unknown> {
+async function requestArticles(
+  path: string,
+  params?: ArticleListQuery & { compact?: boolean; slug?: string },
+): Promise<unknown> {
   const baseURL = process.env.API_ENDPOINT ?? process.env.NEXT_PUBLIC_API_ENDPOINT;
   if (!baseURL) throw new Error("Article API endpoint is not configured");
-  const response = await axiosInstance.get<unknown>(path, { baseURL, timeout: 10_000, params });
-  return response.data;
+  // Bound retries to transient read failures. Never retry a 404 or malformed data.
+  for (const timeout of [5000, 3500]) {
+    try {
+      const response = await axiosInstance.get<unknown>(path, { baseURL, timeout, params });
+      return response.data;
+    } catch (error) {
+      if (
+        !isAxiosError(error) ||
+        timeout === 3500 ||
+        !(
+          ["ECONNABORTED", "ECONNRESET", "ETIMEDOUT"].includes(error.code ?? "") ||
+          [502, 503, 504].includes(error.response?.status ?? 0)
+        )
+      )
+        throw error;
+    }
+  }
+  throw new Error("Article service unavailable");
 }
 
 export function getPublishedArticles({
@@ -123,4 +142,47 @@ function logArticleFailure(operation: string, error: unknown) {
             ? error.message
             : "Unknown error",
   });
+}
+
+const indexVersion = z.object({
+  total: z.number().int().nonnegative(),
+  revision: z.string().regex(/^[a-f0-9]{64}$/),
+});
+const articleIndex = indexVersion
+  .extend({
+    items: z.array(
+      z.object({
+        slug: z
+          .string()
+          .min(1)
+          .refine((slug) => !/[/?#]/.test(slug) && slug !== "." && slug !== ".."),
+        title: z.string().min(1),
+        updated_at: z.string().datetime({ offset: true }),
+        categories: z.array(z.string()),
+        robots: z.string().nullable(),
+      }),
+    ),
+  })
+  .refine(
+    ({ total, items }) =>
+      items.length === total && new Set(items.map((a) => a.slug)).size === total,
+  );
+
+export const revisionHeader = "x-joga-blog-revision";
+
+export async function publishedVersion(slug?: string, category?: BlogCategory) {
+  return indexVersion.parse(
+    await requestArticles(ARTICLES_ENDPOINT + "/index/entries", { compact: true, slug, category }),
+  );
+}
+
+export async function publishedIndex() {
+  const snapshot = articleIndex.parse(await requestArticles(ARTICLES_ENDPOINT + "/index/entries"));
+  return snapshot.items.filter(
+    (a) =>
+      !a.robots
+        ?.toLowerCase()
+        .split(/[\s,]+/)
+        .some((r) => r === "noindex" || r === "none"),
+  );
 }

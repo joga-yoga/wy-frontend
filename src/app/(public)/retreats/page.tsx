@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import React, { Suspense } from "react";
 
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -66,6 +67,15 @@ const RetreatsPage = async (props: PageProps) => {
         <RetreatsPageFilters />
       </Suspense>
       <main className="container-wy mx-auto px-0 md:px-8 pt-0 md:pt-5 pb-[calc(72px+1px+20px)] md:pb-8">
+        <header className="mb-5 px-5 pt-4 md:px-0 md:pt-0">
+          <h1 className="text-2xl font-semibold text-gray-800 md:text-3xl">Wyjazdy z jogą</h1>
+          <p className="mt-1 text-base text-gray-600">
+            Wybierz termin i miejsce. Porównaj program, zakwaterowanie i koszt pobytu.{" "}
+            <Link href="/wydarzenia" prefetch={false} className="underline underline-offset-4">
+              Zobacz warsztaty i kursy
+            </Link>
+          </p>
+        </header>
         {error ? (
           <p className="text-center text-red-600 py-10">Error: {error}</p>
         ) : (

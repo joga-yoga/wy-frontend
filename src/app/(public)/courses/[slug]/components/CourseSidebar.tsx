@@ -7,6 +7,7 @@ import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/Off
 import { ReservationModal } from "@/app/(public)/retreats/[slug]/components/ReservationModal";
 import { Button } from "@/components/ui/button";
 import { getCurrencySymbol } from "@/lib/currency";
+import { offerFacts } from "@/lib/offerFacts";
 
 import { BALANCE_METHOD_SHORT, formatPolishDate } from "../helpers";
 import { CourseEventDetail } from "../types";
@@ -30,7 +31,7 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({ event }) => {
         {event.price != null && (
           <div>
             <p className="text-3xl font-bold text-gray-900">
-              {event.price.toLocaleString("pl-PL")} {currency}
+              {offerFacts(event).price?.toLocaleString("pl-PL")} {currency}
             </p>
             {event.deposit_amount != null && (
               <p className="text-sm text-gray-500 mt-1">

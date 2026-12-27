@@ -20,7 +20,13 @@ function ArticleDate({ value, label }: { value: string; label: string }) {
   );
 }
 
-export function ArticleView({ article }: { article: ArticleDetail }) {
+export function ArticleView({
+  article,
+  related,
+}: {
+  article: ArticleDetail;
+  related?: React.ReactNode;
+}) {
   return (
     <main className="mx-auto max-w-3xl px-5 md:px-8 py-8 md:py-14">
       <nav aria-label="Okruszki" className="mb-8 text-sm text-gray-600">
@@ -123,6 +129,7 @@ export function ArticleView({ article }: { article: ArticleDetail }) {
           )}
         </div>
       </article>
+      {related}
       <div className="mt-12 border-t pt-6">
         <Link href="/blog" prefetch={false} className="font-semibold underline underline-offset-4">
           ← Wróć do bloga

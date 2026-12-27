@@ -13,6 +13,11 @@ import { enUS, pl } from "date-fns/locale"; // Import the Polish locale
 // or before any date-fns functions are called.
 setDefaultOptions({ locale: pl });
 
+// Public offers store venue calendar days, including midnight with a Z suffix.
+// Keep those days independent of the runtime locale, including around New Year.
+const warsawYear = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", year: "numeric" });
+const currentOfferYear = () => Number(warsawYear.format(new Date()));
+
 /**
  * Checks if two Date objects represent the same day (ignoring time).
  * @param date1 The first Date object.
@@ -39,7 +44,7 @@ function formatSingleDate(date: Date | null): string {
   if (!date || isNaN(date.getTime())) {
     return ""; // Invalid date object
   }
-  const currentYear = new Date().getFullYear();
+  const currentYear = currentOfferYear();
   if (date.getFullYear() === currentYear) {
     // 'd MMM' will automatically use the default Polish locale
     return format(date, "d MMM");
@@ -69,14 +74,14 @@ export function formatDateRange(startDateStr?: string | null, endDateStr?: strin
 
   try {
     if (startDateStr) {
-      startDate = parseISO(startDateStr);
+      startDate = parseISO(startDateStr.slice(0, 10));
       // Check if parseISO resulted in an invalid date
       if (isNaN(startDate.getTime())) {
         throw new Error("Invalid start date string");
       }
     }
     if (endDateStr) {
-      endDate = parseISO(endDateStr);
+      endDate = parseISO(endDateStr.slice(0, 10));
       // Check if parseISO resulted in an invalid date
       if (isNaN(endDate.getTime())) {
         throw new Error("Invalid end date string");
@@ -114,7 +119,7 @@ export function formatDateRange(startDateStr?: string | null, endDateStr?: strin
     endDate = actualEndDate;
   }
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = currentOfferYear();
 
   if (isSameDay(startDate, endDate)) {
     // If the dates are the same, just format that single date
@@ -214,10 +219,9 @@ export function formatDateTimeRange(
     const utcHours = String(date.getUTCHours()).padStart(2, "0");
     const utcMinutes = String(date.getUTCMinutes()).padStart(2, "0");
 
-    // Create a temporary date string to use format with Polish locale
-    // This is a bit of a workaround to use date-fns polish locale
-    const tempDate = new Date(Date.UTC(utcYear, utcMonth - 1, utcDay, 0, 0, 0));
-    const currentYear = new Date().getFullYear();
+    // Use local noon to format the venue day with date-fns.
+    const tempDate = new Date(utcYear, utcMonth - 1, utcDay, 12);
+    const currentYear = currentOfferYear();
     const dateStr =
       currentYear === utcYear ? format(tempDate, "d MMM") : format(tempDate, "d MMM yyyy");
 
@@ -261,9 +265,9 @@ export function formatDateTimeRange(
 export function formatDateStartFull(dateStr: string | null | undefined): string {
   if (!dateStr) return "";
   try {
-    const date = parseISO(dateStr);
+    const date = parseISO(dateStr.slice(0, 10));
     if (isNaN(date.getTime())) return "Nieprawidłowa data";
-    const currentYear = new Date().getFullYear();
+    const currentYear = currentOfferYear();
     return currentYear === date.getFullYear()
       ? format(date, "d MMMM", { locale: pl })
       : format(date, "d MMMM yyyy", { locale: pl });
@@ -324,7 +328,7 @@ export function formatDateStartWithTime(dateStr: string | Date | null | undefine
     const utcDay = date.getUTCDate();
 
     // Create a temporary date to format day of week and month in Polish
-    const tempDate = new Date(Date.UTC(utcYear, utcMonth - 1, utcDay, 0, 0, 0));
+    const tempDate = new Date(utcYear, utcMonth - 1, utcDay, 12);
     const formatted = format(tempDate, "EEEE, d MMMM", { locale: pl });
     const [dayOfWeek, monthAndDay] = formatted.split(", ");
     const capitalizedDayOfWeek = dayOfWeek.charAt(0).toUpperCase() + dayOfWeek.slice(1);
@@ -353,9 +357,7 @@ export function formatDateStartWithTimeCompact(dateStr: string | Date | null | u
     const utcMinutes = String(date.getUTCMinutes()).padStart(2, "0");
     const timeStr = `${utcHours}:${utcMinutes}`;
 
-    const tempDate = new Date(
-      Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
-    );
+    const tempDate = new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12);
     const dayAbbr = format(tempDate, "EEE", { locale: pl });
     const dayNum = format(tempDate, "d", { locale: pl });
     const monthAbbr = format(tempDate, "MMM", { locale: pl });

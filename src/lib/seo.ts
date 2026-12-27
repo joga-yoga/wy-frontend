@@ -6,6 +6,8 @@ import { stripHtml } from "@/lib/plainText";
 import type { InstructorPublic } from "@/types/instructor";
 import type { StudioDirectoryItem, StudioPublic } from "@/types/studio";
 
+import { offerFacts, workshopDate } from "./offerFacts";
+
 export type SeoProject = "retreats" | "workshops";
 
 type ProjectSeoConfig = {
@@ -93,6 +95,8 @@ export function buildEventJsonLd({
   imageUrl?: string;
 }) {
   const calendarDates = path.startsWith("/kursy/") || path.startsWith("/wyjazdy/");
+  const country = event.location?.country_code || event.location?.country;
+  const { firstVenue } = offerFacts(event);
   const location = event.location
     ? compactRecord({
         "@type": "Place",
@@ -116,8 +120,10 @@ export function buildEventJsonLd({
     name: event.title,
     description: stripHtml(event.description),
     image: imageUrl ? [imageUrl] : undefined,
-    startDate: calendarDates ? event.start_date?.slice(0, 10) : event.start_date,
-    endDate: calendarDates ? event.end_date?.slice(0, 10) : event.end_date,
+    startDate: calendarDates
+      ? event.start_date?.slice(0, 10)
+      : workshopDate(event.start_date, country),
+    endDate: calendarDates ? event.end_date?.slice(0, 10) : workshopDate(event.end_date, country),
     eventAttendanceMode: event.is_online
       ? event.is_onsite
         ? "https://schema.org/MixedEventAttendanceMode"
@@ -135,7 +141,21 @@ export function buildEventJsonLd({
         ? "https://schema.org/EventCancelled"
         : "https://schema.org/EventScheduled",
     url: absoluteUrl(project, path),
-    location,
+    location:
+      firstVenue && location
+        ? [
+            {
+              "@type": "Place",
+              name: firstVenue,
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Kraków",
+                addressCountry: "PL",
+              },
+            },
+            location,
+          ]
+        : location,
     offers:
       event.price != null &&
       event.can_inquire !== false &&

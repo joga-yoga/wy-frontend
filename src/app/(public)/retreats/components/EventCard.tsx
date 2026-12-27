@@ -13,6 +13,7 @@ import { FlagIcon } from "@/components/icons/react-flagkit";
 import { useEventsFilter } from "@/context/EventsFilterContext";
 import { getCurrencySymbol } from "@/lib/currency";
 import { formatDateRange } from "@/lib/formatDateRange";
+import { offerFacts } from "@/lib/offerFacts";
 import { renderShortLocation } from "@/lib/renderLocation";
 
 import { Event } from "../types";
@@ -58,6 +59,7 @@ interface EventCardProps {
 const EventCard: React.FC<EventCardProps> = ({ event }) => {
   const { bookmarkedEventIds, addBookmark, removeBookmark } = useEventsFilter();
 
+  const facts = offerFacts(event);
   const displayCountry = event.location?.country || "";
   const displayLocationTitle = renderShortLocation(event.location);
 
@@ -203,7 +205,7 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
               <div className="flex flex-row justify-end items-center w-full">
                 <span className="text-sub-descript-18 md:text-middle-header-22 text-right text-gray-700 flex-grow">
                   {event.price !== null
-                    ? `od ${event.price} ${getCurrencySymbol(event.currency)}`
+                    ? `od ${facts.price?.toLocaleString("pl-PL")} ${getCurrencySymbol(event.currency)}`
                     : "Cena N/A"}
                 </span>
               </div>
@@ -211,7 +213,7 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
                 <div className="flex flex-row justify-end items-center w-full h-[22px]">
                   <span className="text-m-sunscript-font md:text-sub-descript-18 text-gray-400 text-right flex-grow">
                     {calculatePricePerDay(
-                      event.price,
+                      facts.price,
                       event.start_date,
                       event.end_date,
                       event.currency,

@@ -6,6 +6,7 @@ import CustomOnlineIcon from "@/components/icons/CustomOnlineIcon";
 import CustomSkillLevelIcon from "@/components/icons/CustomSkillLevelIcon";
 import { getCurrencySymbol } from "@/lib/currency";
 import { formatDurationInHours } from "@/lib/formatDateRange";
+import { offerFacts } from "@/lib/offerFacts";
 
 import { EventDetail } from "../types";
 import { CancellationPolicySection } from "./CancellationPolicySection";
@@ -46,6 +47,7 @@ export const EventSidebar: React.FC<EventSidebarProps> = ({
   isMultiDay,
   showSessions = false,
 }) => {
+  const facts = offerFacts(event);
   const sessions = showSessions ? event.occurrences : undefined;
   return (
     <div className={`flex flex-col gap-5 md:gap-[44px] ${className}`}>
@@ -75,9 +77,10 @@ export const EventSidebar: React.FC<EventSidebarProps> = ({
                 <div>
                   <p className="text-m-header md:text-subheader">Cena</p>
                   <p className="text-m-descript md:text-sub-descript-18 text-gray-500">
-                    {event.price != null
-                      ? `${event.price.toFixed(2)} ${getCurrencySymbol(event.currency)} za jedną osobę`
-                      : "Cena nie podana"}
+                    {facts.details ??
+                      (event.price != null
+                        ? `${event.price.toFixed(2)} ${getCurrencySymbol(event.currency)} za jedną osobę`
+                        : "Cena niepodana")}
                   </p>
                 </div>
               </div>

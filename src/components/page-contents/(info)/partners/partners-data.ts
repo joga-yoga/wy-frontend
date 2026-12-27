@@ -83,18 +83,18 @@ export async function getPartnersData() {
     stats.push(
       {
         value: data.total_public_workshops,
-        description: `${plural(data.total_public_workshops, ["wydarzenie", "wydarzenia", "wydarzeń"])} z jogą w kalendarzu`,
+        description: `${plural(data.total_public_workshops, ["wydarzenie", "wydarzenia", "wydarzeń"])} z jogą od początku`,
       },
       {
         value: data.total_countries_with_public_retreats,
         description:
           data.total_countries_with_public_retreats === 1
-            ? "kraj, w którym działamy"
-            : `${plural(data.total_countries_with_public_retreats, ["kraj", "kraje", "krajów"])}, w których działamy`,
+            ? "kraj na mapie wyjazdów"
+            : `${plural(data.total_countries_with_public_retreats, ["kraj", "kraje", "krajów"])} na mapie wyjazdów`,
       },
       {
         value: data.total_public_retreats_in_poland,
-        description: `${plural(data.total_public_retreats_in_poland, ["wyjazd", "wyjazdy", "wyjazdów"])} z jogą w Polsce`,
+        description: `${plural(data.total_public_retreats_in_poland, ["wyjazd", "wyjazdy", "wyjazdów"])} w Polsce od początku`,
       },
     );
   }

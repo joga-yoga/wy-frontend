@@ -7,6 +7,9 @@ import { paginationArticles } from "./pagination-fixtures";
 let failList = false;
 let missingArticle = false;
 let listReads = 0;
+let versionReads = 0;
+let bodyReads = 0;
+let edited = false;
 let failWorkshopSlugs = false;
 let styleReads = 0;
 createServer((request, response) => {
@@ -41,6 +44,47 @@ createServer((request, response) => {
     if (request.method === "POST") listReads = 0;
     return response.end(JSON.stringify({ listReads }));
   }
+  if (pathname === "/test-control/counts") {
+    if (request.method === "POST") {
+      versionReads = 0;
+      bodyReads = 0;
+      listReads = 0;
+    }
+    return response.end(JSON.stringify({ versionReads, bodyReads, listReads }));
+  }
+  if (pathname === "/test-control/article-edit") {
+    edited = request.method === "POST";
+    return response.end("{}");
+  }
+  if (pathname === "/public/articles/index/entries") {
+    const slug = url.searchParams.get("slug");
+    const compact = url.searchParams.get("compact") === "true";
+    const category = getBlogRubric(url.searchParams.get("category") ?? undefined)?.slug;
+    if (compact) versionReads++;
+    if (slug === "malformed") return response.end("{}");
+    if (failList || slug === "upstream-failure") {
+      response.statusCode = 503;
+      return response.end("{}");
+    }
+    const items = articleFixtureList({ category }, paginationArticles)
+      .items.filter(
+        (i) => (!slug || i.slug === slug) && !(missingArticle && i.slug === "lokalna-praktyka"),
+      )
+      .map((i) => ({
+        slug: i.slug,
+        title: i.title,
+        categories: i.taxonomy?.categories ?? [],
+        robots: null,
+        updated_at: i.updated_at,
+      }));
+    return response.end(
+      JSON.stringify({
+        total: items.length,
+        revision: (missingArticle ? "c" : edited ? "b" : "a").repeat(64),
+        items: compact ? null : items,
+      }),
+    );
+  }
   if (pathname === "/public/articles") {
     listReads++;
     response.statusCode = failList ? 503 : 200;
@@ -60,13 +104,20 @@ createServer((request, response) => {
   }
   if (pathname === "/public/articles/malformed") return response.end("{}");
   if (pathname.startsWith("/public/articles/")) {
+    bodyReads++;
     const article = paginationArticles.find(
       (item) =>
         item.slug === decodeURIComponent(pathname.slice(17)) &&
         !(missingArticle && item.slug === "lokalna-praktyka"),
     );
     response.statusCode = article ? 200 : 404;
-    return response.end(JSON.stringify(article ?? { detail: "Article not found" }));
+    return response.end(
+      JSON.stringify(
+        article && edited
+          ? { ...article, title: "Zmieniony tytuł" }
+          : (article ?? { detail: "Article not found" }),
+      ),
+    );
   }
   // Unrelated sitemap groups can legitimately be empty in this isolated test backend.
   if (pathname === "/instructors/index") return response.end("[]");
