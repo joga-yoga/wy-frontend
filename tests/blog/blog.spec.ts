@@ -29,7 +29,10 @@ test("home keeps navigation in the footer and new articles after the introductio
   );
   await expect(page.locator("header")).toHaveCount(0);
   const reading = page.getByRole("region", { name: "Polecane artykuły" });
-  await expect(reading.locator('a[href="/blog/lokalne-faq"]')).toBeVisible();
+  const newArticle = reading.locator('a[href="/blog/lokalne-faq"]');
+  await newArticle.scrollIntoViewIfNeeded();
+  await expect(newArticle).toBeInViewport();
+  await expect(newArticle).toBeVisible();
   const headings = await page.locator("main h2").allTextContents();
   expect(headings[0]).toContain("Co można stworzyć");
   expect(headings.at(-1)).toContain("Polecane artykuły");
