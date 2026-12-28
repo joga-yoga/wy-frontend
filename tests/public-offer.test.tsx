@@ -99,6 +99,36 @@ assert.match(
   renderToStaticMarkup(<OfferAvailability event={{ ...event, phase: "completed" }} />),
   /zakończone/,
 );
+for (const [project, path, label] of [
+  ["retreats", "/wyjazdy", "Zobacz aktualne wyjazdy"],
+  ["workshops", "/wydarzenia", "Zobacz aktualne wydarzenia"],
+] as const) {
+  const archived = renderToStaticMarkup(
+    <EventSidebar
+      event={{ ...event, phase: "completed", location: null, organizers: [] }}
+      project={project}
+      isMultiDay={false}
+    />,
+  );
+  assert.equal(archived.split(`href="${path}"`).length, 2);
+  assert.ok(archived.includes(label));
+  assert.match(archived, /Wydarzenie zakończone/);
+  const withStudio = renderToStaticMarkup(
+    <OfferAvailability event={{ ...event, phase: "completed" }} project={project} />,
+  );
+  assert.ok(withStudio.includes(label));
+  assert.match(withStudio, /href="\/studio\/studio-a"/);
+  for (const phase of ["upcoming", "ongoing", "cancelled", undefined] as const) {
+    const current = renderToStaticMarkup(
+      <OfferAvailability event={{ ...event, phase }} project={project} />,
+    );
+    assert.doesNotMatch(current, /Zobacz aktualne/);
+  }
+}
+assert.doesNotMatch(
+  renderToStaticMarkup(<CourseSidebar event={{ ...event, phase: "completed" }} />),
+  /Zobacz aktualne/,
+);
 console.log("public-offer.test.tsx: ok");
 
 for (const path of ["/kursy/test", "/wyjazdy/test"]) {
