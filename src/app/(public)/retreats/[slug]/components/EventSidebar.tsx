@@ -127,7 +127,7 @@ export const EventSidebar: React.FC<EventSidebarProps> = ({
                   </div>
                 </div>
               )}
-              <OfferAvailability event={event} />
+              <OfferAvailability event={event} project={project} />
             </div>
           </div>
         </div>
