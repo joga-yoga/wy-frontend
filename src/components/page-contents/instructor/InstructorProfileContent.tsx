@@ -152,6 +152,18 @@ export function InstructorProfileContent({
           </>
         )}
 
+        {profile.courses.length > 0 && (
+          <>
+            <ProfileEventSection
+              id="instructor-courses-title"
+              title="Kursy"
+              items={profile.courses}
+              wrapCards
+            />
+            <ContentSeparator />
+          </>
+        )}
+
         {hasCompletedItems && (
           <>
             {sampleSections.completed && <SampleDataMarker />}
