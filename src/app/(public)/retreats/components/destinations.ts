@@ -1,6 +1,7 @@
 import { MapPin } from "lucide-react";
 
 import BaliIcon from "@/components/icons/countries/BaliIcon";
+import GreeceIcon from "@/components/icons/countries/GreeceIcon";
 import IndiaIcon from "@/components/icons/countries/IndiaIcon";
 import ItalyIcon from "@/components/icons/countries/ItalyIcon";
 import PolandIcon from "@/components/icons/countries/PolandIcon";
@@ -23,10 +24,13 @@ const countries = [
   { code: "ID", value: "Indonesia", label: "Indonezja", Icon: MapPin },
 ];
 const bali = { code: "ID", value: "Bali", label: "Bali", Icon: BaliIcon };
+// Keep the existing ?country=GR URLs and Greece's position after Bali.
+const greece = { code: "GR", value: "GR", label: "Grecja", Icon: GreeceIcon };
 export type Destination = (typeof countries)[number];
 
 function countryFor(name: string, code?: string | null) {
   const key = (code?.trim() || name.trim()).toLowerCase();
+  if (["gr", "greece", "grecja"].includes(key)) return greece;
   return countries.find(({ code, value, label }) =>
     [code, value, label].some((alias) => alias.toLowerCase() === key),
   );
