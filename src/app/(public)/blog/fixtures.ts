@@ -74,7 +74,7 @@ export const articleFixtures: ArticleDetail[] = [
   },
   {
     slug: "lokalne-faq",
-    taxonomy: { categories: ["Rozwój osobisty", "Filozofia jogi"], tags: [] },
+    taxonomy: { categories: ["Rozwój osobisty", "Filozofia jogi", "Biznes joga"], tags: [] },
     title: "Pytania o praktykę — przykład lokalny",
     description: "Lokalny przykład FAQ, cytowań i dostarczonej informacji medycznej.",
     lead: "Przykład pokazuje opcjonalne elementy dostarczone przez backend.",
