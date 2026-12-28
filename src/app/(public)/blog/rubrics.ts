@@ -27,6 +27,12 @@ export const blogRubrics = [
     name: "Filozofia jogi",
     description: "Poznaj idee, tradycje i teksty, które kształtują praktykę jogi poza matą.",
   },
+  {
+    slug: "biznes-joga",
+    name: "Biznes joga",
+    description:
+      "Jak otworzyć studio jogi, ustalać ceny zajęć i organizować wyjazdy? Porady dla nauczycieli jogi i osób prowadzących szkoły.",
+  },
 ] as const;
 
 export type BlogRubric = (typeof blogRubrics)[number];

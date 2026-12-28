@@ -430,7 +430,7 @@ test("rubrics render as indexable pages and scoped search can expand to the full
   page,
   request,
 }) => {
-  const rubrics = ["joga", "medytacja", "zdrowie", "rozwoj-osobisty", "filozofia"];
+  const rubrics = ["joga", "medytacja", "zdrowie", "rozwoj-osobisty", "filozofia", "biznes-joga"];
   const sitemap = await (await request.get("/sitemap-articles.xml")).text();
   const robots = await (await request.get("/robots.txt")).text();
   for (const slug of rubrics) {
@@ -445,7 +445,17 @@ test("rubrics render as indexable pages and scoped search can expand to the full
 
   await page.goto("/blog");
   const categoryNav = page.getByRole("navigation", { name: "Rubryki bloga" });
-  await expect(categoryNav.getByRole("link")).toHaveCount(5);
+  await expect(categoryNav.getByRole("link")).toHaveCount(rubrics.length);
+  const business = categoryNav.getByRole("link", { name: "Biznes joga" });
+  await expect(business).toHaveAttribute("href", "/blog/biznes-joga");
+  await business.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Biznes joga");
+  await expect(business).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("main article:visible")).toHaveCount(1);
+  await expect(
+    page.locator('main article:visible a[href="/blog/lokalne-faq"]').first(),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await categoryNav.getByRole("link", { name: "Medytacja" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Medytacja");
   await expect(categoryNav.getByRole("link", { name: "Medytacja" })).toHaveAttribute(
