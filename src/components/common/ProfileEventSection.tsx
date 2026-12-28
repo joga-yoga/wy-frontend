@@ -22,9 +22,16 @@ type ProfileEventSectionProps = {
   title: string;
   items: ProfileEventCardViewModel[];
   studio?: boolean;
+  wrapCards?: boolean;
 };
 
-export function ProfileEventSection({ id, title, items, studio }: ProfileEventSectionProps) {
+export function ProfileEventSection({
+  id,
+  title,
+  items,
+  studio,
+  wrapCards = studio,
+}: ProfileEventSectionProps) {
   const emoji = title === "Wyjazdy" ? "🏕️" : title === "Wydarzenia" ? "🧘" : null;
 
   return (
@@ -51,26 +58,26 @@ export function ProfileEventSection({ id, title, items, studio }: ProfileEventSe
       </div>
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         {items.map((item) => (
-          <ProfileEventCard key={item.id} item={item} studio={studio} />
+          <ProfileEventCard key={item.id} item={item} wrap={wrapCards} />
         ))}
       </div>
     </section>
   );
 }
 
-function ProfileEventCard({ item, studio }: { item: ProfileEventCardViewModel; studio?: boolean }) {
+function ProfileEventCard({ item, wrap }: { item: ProfileEventCardViewModel; wrap?: boolean }) {
   const content = (
     <article
       className={cn(
         "flex w-full items-stretch gap-3 overflow-hidden",
-        studio ? "min-h-[132px] md:min-h-[150px]" : "h-[150px] max-w-[366px] md:max-w-none",
+        wrap ? "min-h-[132px] md:min-h-[150px]" : "h-[150px] max-w-[366px] md:max-w-none",
         item.href && "transition-opacity hover:opacity-90",
       )}
     >
       <div
         className={cn(
           "relative shrink-0 overflow-hidden rounded-2xl bg-[#F7F7F7]",
-          studio ? "w-1/3 max-w-[150px]" : "h-[150px] w-[150px]",
+          wrap ? "w-1/3 max-w-[150px]" : "h-[150px] w-[150px]",
         )}
       >
         {item.imageId ? (
@@ -89,7 +96,7 @@ function ProfileEventCard({ item, studio }: { item: ProfileEventCardViewModel; s
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col py-1">
-        <div className={cn("text-m-header text-[#717171]", !studio && "truncate")}>
+        <div className={cn("text-m-header text-[#717171]", !wrap && "truncate")}>
           {item.dateLabel}
           {item.timeLabel ? `  ${item.timeLabel}` : ""}
         </div>
@@ -97,7 +104,7 @@ function ProfileEventCard({ item, studio }: { item: ProfileEventCardViewModel; s
         <h3
           className={cn(
             "text-m-header font-semibold text-[#222222]",
-            studio ? "mt-2 break-words" : "mt-3 line-clamp-1",
+            wrap ? "mt-2 break-words" : "mt-3 line-clamp-1",
           )}
         >
           {item.title}

@@ -1,4 +1,5 @@
 import type { ProfileEventCardViewModel } from "@/components/common/ProfileEventSection";
+import { getCurrencySymbol } from "@/lib/currency";
 import { formatDateRange } from "@/lib/formatDateRange";
 import type {
   CertificateItem,
@@ -21,7 +22,13 @@ export type InstructorCertificateViewModel = {
   imageId: string | null;
 };
 
-export type InstructorEventKind = "retreat" | "workshop";
+const eventPaths = {
+  retreat: "/wyjazdy",
+  workshop: "/wydarzenia",
+  course: "/kursy",
+} as const;
+
+export type InstructorEventKind = keyof typeof eventPaths;
 
 export type InstructorEventCardViewModel = ProfileEventCardViewModel & {
   kind: InstructorEventKind;
@@ -74,6 +81,7 @@ export type InstructorProfileViewModel = {
   galleryImageIds: string[];
   retreats: InstructorEventCardViewModel[];
   workshops: InstructorEventCardViewModel[];
+  courses: InstructorEventCardViewModel[];
   completedItems: CompletedItemViewModel[];
 };
 
@@ -127,6 +135,7 @@ export function buildInstructorProfileViewModel(
     galleryImageIds: unique(instructor.photo_ids ?? []),
     retreats: mapEvents(data.upcoming_retreats ?? [], "retreat"),
     workshops: mapEvents(data.upcoming_workshops ?? [], "workshop"),
+    courses: mapEvents(data.upcoming_courses ?? [], "course"),
     completedItems: mapCompletedEvents([
       ...(data.past_retreats ?? []),
       ...(data.past_workshops ?? []),
@@ -250,12 +259,13 @@ function mapEvents(
   return events.slice(0, 4).map((event, index) => ({
     id: event.id || `${kind}-${index}`,
     kind,
-    href: event.slug ? `${kind === "retreat" ? "/wyjazdy" : "/wydarzenia"}/${event.slug}` : null,
+    href: event.slug ? `${eventPaths[kind]}/${event.slug}` : null,
     dateLabel: formatDateRange(event.start_date, event.end_date),
-    timeLabel: formatTime(event.start_date),
+    timeLabel: kind === "course" ? null : formatTime(event.start_date),
     title: normalizeLabel(event.title),
-    excerpt: truncateText(event.description, 180),
-    priceLabel: formatEventPrice(event.price, event.currency),
+    excerpt:
+      kind === "course" ? (event.location?.city ?? "") : truncateText(event.description, 180),
+    priceLabel: formatEventPrice(event.price, event.currency, kind),
     imageId: firstUsableImage(event.image_ids),
   }));
 }
@@ -275,9 +285,11 @@ function mapCompletedEvents(events: OrganizerEvent[]): CompletedItemViewModel[] 
 function formatEventPrice(
   price: number | null | undefined,
   currency: string | null | undefined,
+  kind: InstructorEventKind,
 ): string {
   if (price === null || price === undefined || Number.isNaN(price)) return "Cena do ustalenia";
   if (price <= 0) return "Bezpłatne";
+  if (kind === "course") return `${price.toLocaleString("pl-PL")} ${getCurrencySymbol(currency)}`;
   return `od ${Math.round(price)} ${currency || "PLN"}`;
 }
 
