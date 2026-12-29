@@ -304,6 +304,7 @@ const Filters = () => {
 
           <BookmarkButton
             isActive={isBookmarksActive}
+            label={isBookmarksActive ? "Pokaż wszystkie" : "Pokaż zapisane"}
             toggleHandler={toggleBookmarksView}
             size="mobile-footer"
             className={

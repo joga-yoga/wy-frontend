@@ -3,53 +3,33 @@
 import "swiper/css";
 import "swiper/css/pagination";
 
-import { ArrowLeft, ArrowRight, Calendar, ImageOff } from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ImageOff } from "lucide-react";
+import React, { useRef, useState } from "react";
 import { Swiper, SwiperClass, SwiperSlide } from "swiper/react";
 
-import { BookmarkButton } from "@/components/custom/BookmarkButton";
 import { PREDEFINED_TAGS } from "@/components/custom/TagsSelect";
 import { WyImage } from "@/components/custom/WyImage";
 import CustomOnlineIcon from "@/components/icons/CustomOnlineIcon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useEventsFilter } from "@/context/EventsFilterContext";
 import { getCurrencySymbol } from "@/lib/currency";
-import { formatDateStart, formatDateStartWithTimeCompact } from "@/lib/formatDateRange";
+import { formatDateStartWithTimeCompact } from "@/lib/formatDateRange";
 import { renderShortLocation } from "@/lib/renderLocation";
 import { cn } from "@/lib/utils";
 
 import { Event } from "../retreats/types";
+import { EventCardHeader, EventTypeBadge } from "./components/EventCardMeta";
 
 interface WorkshopCardProps {
   event: Event;
   className?: string;
+  showType?: boolean;
 }
 
-export const WorkshopCard: React.FC<WorkshopCardProps> = ({ event, className }) => {
-  const { bookmarkedEventIds, addBookmark, removeBookmark } = useEventsFilter();
-
+export const WorkshopCard: React.FC<WorkshopCardProps> = ({ event, className, showType }) => {
   const displayLocationTitle = renderShortLocation(event.location);
 
   const [hidePrev, setHidePrev] = useState(true);
   const [hideNext, setHideNext] = useState(!(event.image_ids && event.image_ids.length > 1));
-
-  // Start false to match SSR output, then sync from localStorage after mount
-  const [isBookmarkedLocal, setIsBookmarkedLocal] = useState(false);
-  useEffect(() => {
-    setIsBookmarkedLocal(bookmarkedEventIds.includes(event.id));
-  }, [bookmarkedEventIds, event.id]);
-
-  const handleBookmarkClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const newBookmarkState = !isBookmarkedLocal;
-    setIsBookmarkedLocal(newBookmarkState);
-    if (newBookmarkState) {
-      addBookmark(event.id);
-    } else {
-      removeBookmark(event.id);
-    }
-  };
 
   const updateNavVisibility = (swiper: SwiperClass) => {
     setHidePrev(swiper.isBeginning);
@@ -72,23 +52,9 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ event, className }) 
         className,
       )}
     >
-      <div className="flex flex-row items-center p-0 gap-2 md:gap-4 w-full h-[32px] md:h-[55px] self-stretch">
-        <div className="flex flex-row justify-center items-center p-0 bg-gray-100 px-4 md:px-4 py-0.5 md:py-1.5 rounded-[4px] gap-2 md:gap-3">
-          <Calendar className="w-[28px] h-[28px] md:w-[28px] md:h-[28px]" />
-          <span className="text-xl md:text-2xl font-medium text-black whitespace-nowrap leading-1 md:pt-[2px]">
-            {formatDateStartWithTimeCompact(event.start_date)}
-          </span>
-        </div>
-        <div className="flex-grow"></div>
-        <BookmarkButton
-          isActive={isBookmarkedLocal}
-          toggleHandler={handleBookmarkClick}
-          size="small"
-          variant="black"
-        />
-      </div>
+      <EventCardHeader id={event.id} date={formatDateStartWithTimeCompact(event.start_date)} />
       <div className="flex flex-col items-start md:items-center p-0 gap-6 w-full self-stretch">
-        <div className="flex flex-col gap-[12px] w-full md:min-w-[420px] flex-shrink-0">
+        <div className="flex flex-col gap-[12px] w-full flex-shrink-0">
           <div className="relative w-full h-[220px] md:h-[300px] rounded-[11px] overflow-hidden">
             {event.image_ids && event.image_ids.length > 0 ? (
               <Swiper
@@ -122,6 +88,7 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ event, className }) 
                 <ImageOff className="w-16 h-16 text-gray-400" />
               </div>
             )}
+            {showType && <EventTypeBadge kind="workshop" />}
             {event.image_ids && event.image_ids.length > 1 && (
               <>
                 <button
