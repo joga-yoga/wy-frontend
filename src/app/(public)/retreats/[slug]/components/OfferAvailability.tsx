@@ -60,7 +60,7 @@ export function OfferAvailability({
       {unavailable && (
         <p>
           {event.inquiry_unavailable_reason === "unclaimed_studio"
-            ? "Ogłoszenie ma charakter informacyjny. Studio nie uruchomiło jeszcze zapisów przez joga.yoga."
+            ? "Ogłoszenie ma charakter informacyjny. Organizator nie uruchomił jeszcze zapisów przez joga.yoga"
             : "Rezerwacja przez joga.yoga jest niedostępna."}
         </p>
       )}

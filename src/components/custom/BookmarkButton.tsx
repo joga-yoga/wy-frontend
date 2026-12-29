@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 export const BookmarkButton = ({
   isActive,
+  label,
   toggleHandler,
   size = "small",
   variant = "default",
@@ -13,6 +14,7 @@ export const BookmarkButton = ({
   activeIconClassName,
 }: {
   isActive: boolean;
+  label?: string;
   toggleHandler: (e?: any) => void;
   size?: "xs" | "small" | "large" | "mobile-footer" | "desktop-filter";
   variant?: "default" | "black";
@@ -22,6 +24,8 @@ export const BookmarkButton = ({
 }) => {
   return (
     <button
+      type="button"
+      aria-label={label}
       onClick={toggleHandler}
       className={cn(
         "relative flex items-center justify-center bg-gray-100 rounded-full",

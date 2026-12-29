@@ -271,7 +271,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
               isStudioMarketingPage
                 ? "hidden"
                 : isCataloguePage
-                  ? undefined
+                  ? "sm:max-lg:hidden"
                   : "hidden md:inline-block",
             )}
           >
@@ -293,7 +293,11 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
             }
             className={cn(
               "group relative h-10 w-10 items-center justify-center text-black",
-              isStudioMarketingPage ? "inline-flex" : isCataloguePage ? "hidden" : "md:hidden",
+              isStudioMarketingPage
+                ? "inline-flex"
+                : isCataloguePage
+                  ? "hidden sm:max-lg:inline-flex"
+                  : "md:hidden",
             )}
           >
             <CustomPlusIconMobile className="h-10 w-10" />
@@ -302,6 +306,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
           {isCataloguePage && (
             <BookmarkButton
               isActive={isBookmarksActive}
+              label={isBookmarksActive ? "Pokaż wszystkie" : "Pokaż zapisane"}
               toggleHandler={toggleBookmarksView}
               size="large"
               className="hidden md:flex"

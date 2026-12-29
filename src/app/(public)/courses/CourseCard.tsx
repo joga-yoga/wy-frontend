@@ -1,4 +1,4 @@
-import { Calendar, Clock, ImageOff } from "lucide-react";
+import { Clock, ImageOff } from "lucide-react";
 import React from "react";
 
 import { WyImage } from "@/components/custom/WyImage";
@@ -10,6 +10,7 @@ import { renderShortLocation } from "@/lib/renderLocation";
 import { cn } from "@/lib/utils";
 
 import { Event } from "../retreats/types";
+import { EventCardHeader, EventTypeBadge } from "../workshops/components/EventCardMeta";
 
 export interface CourseCardEvent extends Event {
   is_teacher_training?: boolean | null;
@@ -33,29 +34,12 @@ export const CourseCard: React.FC<CourseCardProps> = ({ event, className }) => {
         className,
       )}
     >
-      {/* Date + Course badge row */}
-      <div className="flex flex-row items-center gap-2 md:gap-4 w-full h-[32px] md:h-[55px] self-stretch">
-        <div className="flex flex-row justify-center items-center bg-gray-100 px-4 py-0.5 md:py-1.5 rounded-[4px] gap-2 md:gap-3">
-          <Calendar className="w-[28px] h-[28px]" />
-          <span className="text-xl md:text-2xl font-medium text-black whitespace-nowrap leading-1 md:pt-[2px]">
-            {formatDateStartFull(event.start_date)}
-          </span>
-        </div>
-        <div className="flex-grow" />
-        <div className="flex items-center gap-1.5 bg-gray-100 px-3 py-1 md:py-1.5 rounded-[4px]">
-          <img
-            src="/images/logo/logo-courses.png"
-            className="w-5 h-5 md:w-6 md:h-6"
-            alt=""
-            aria-hidden="true"
-          />
-          <span className="text-sm md:text-base font-medium text-black">Kurs</span>
-        </div>
-      </div>
+      <EventCardHeader id={event.id} date={formatDateStartFull(event.start_date)} />
 
       {/* Image + location */}
       <div className="flex flex-col gap-[12px] w-full flex-shrink-0">
         <div className="relative w-full h-[220px] md:h-[300px] rounded-[11px] overflow-hidden">
+          <EventTypeBadge kind="course" />
           {coverImage ? (
             <WyImage
               src={coverImage}

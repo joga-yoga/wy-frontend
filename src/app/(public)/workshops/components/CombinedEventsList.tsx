@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { CourseCard, type CourseCardEvent } from "@/app/(public)/courses/CourseCard";
 import { Event } from "@/app/(public)/retreats/types";
@@ -59,6 +59,9 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
   const { debouncedSearchTerm, isBookmarksActive, bookmarkedEventIds } = useEventsFilter();
 
   const [workshopEvents, setWorkshopEvents] = useState<Event[]>(initialWorkshops);
+  const [saved, setSaved] = useState<{ workshops: Event[]; courses: CourseCardEvent[] } | null>(
+    null,
+  );
   const [loading, setLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -75,37 +78,36 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
     }
   }, [initialWorkshops, initialTotal, isBookmarksActive]);
 
-  const getBookmarkedWorkshops = useCallback(async () => {
-    if (bookmarkedEventIds.length === 0) return [];
-    const response = await axiosInstance.post("/workshops/public/by-ids", {
-      event_ids: bookmarkedEventIds,
-    });
-    return response.data;
-  }, [bookmarkedEventIds]);
-
-  // Bookmark mode: show only bookmarked workshops (courses are not bookmarkable yet)
   useEffect(() => {
-    const fetchBookmarked = async () => {
-      if (!isBookmarksActive) return;
-      setLoading(true);
+    if (!isBookmarksActive || bookmarkedEventIds.length === 0) {
+      setSaved(null);
+      setLoading(false);
       setError(null);
-      try {
-        const response = await getBookmarkedWorkshops();
-        const events = Array.isArray(response) ? (response as Event[]) : [];
-        setWorkshopEvents(events);
-        setTotalWorkshops(events.length);
-        setSkip(events.length);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : "Wystąpił nieznany błąd";
-        setError(`Nie udało się załadować zapisanych warsztatów: ${msg}.`);
-        setWorkshopEvents([]);
-        setTotalWorkshops(0);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchBookmarked();
-  }, [isBookmarksActive, getBookmarkedWorkshops]);
+      return;
+    }
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    const body = { event_ids: bookmarkedEventIds };
+    setLoading(true);
+    setError(null);
+    Promise.all([
+      axiosInstance.post<Event[]>("/workshops/public/by-ids", body, options),
+      axiosInstance.post<CourseCardEvent[]>("/courses/public/by-ids", body, options),
+    ])
+      .then(([workshops, courses]) => {
+        if (!controller.signal.aborted)
+          setSaved({ workshops: workshops.data, courses: courses.data });
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setSaved(null);
+        setError("Nie udało się wczytać zapisanych wydarzeń. Spróbuj ponownie.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [isBookmarksActive, bookmarkedEventIds]);
 
   const handleLoadMore = async () => {
     if (loading || skip >= totalWorkshops || isLoadingMore) return;
@@ -134,26 +136,26 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
   const sortBy = searchParams.get("sortBy");
   const sortOrder = searchParams.get("sortOrder");
 
-  // Merge workshops + courses and sort by the active sort params.
-  // In bookmark mode, only show workshops (courses are not bookmarkable yet).
   const combined = useMemo(() => {
-    const courses = isBookmarksActive ? [] : initialCourses;
-    return mergeAndSort(workshopEvents, courses, sortBy, sortOrder);
-  }, [workshopEvents, initialCourses, isBookmarksActive, sortBy, sortOrder]);
+    if (isBookmarksActive) {
+      return mergeAndSort(saved?.workshops ?? [], saved?.courses ?? [], sortBy, sortOrder);
+    }
+    return mergeAndSort(workshopEvents, initialCourses, sortBy, sortOrder);
+  }, [workshopEvents, initialCourses, isBookmarksActive, saved, sortBy, sortOrder]);
 
   if (loading && combined.length === 0) {
     return <p className="text-center py-10">Ładowanie wydarzeń...</p>;
   }
 
   if (error) {
-    return <p className="text-center text-red-600 py-10">Error: {error}</p>;
+    return <p className="text-center text-red-600 py-10">{error}</p>;
   }
 
   if (combined.length === 0) {
     return (
       <p className="text-center py-10 text-gray-500">
         {isBookmarksActive
-          ? "Nie znaleziono zapisanych warsztatów."
+          ? "Nie znaleziono zapisanych wydarzeń."
           : debouncedSearchTerm
             ? `Nie znaleziono wydarzeń dla "${debouncedSearchTerm}".`
             : "Nie znaleziono wydarzeń."}
@@ -172,7 +174,7 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
               </DetailPageLink>
             ) : (
               <DetailPageLink href={`/wydarzenia/${item.slug}`}>
-                <WorkshopCard event={item} />
+                <WorkshopCard event={item} showType />
               </DetailPageLink>
             )}
             {index < combined.length - 1 && (

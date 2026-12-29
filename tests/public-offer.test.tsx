@@ -42,7 +42,7 @@ const availability = renderToStaticMarkup(<OfferAvailability event={event} />);
 assert.doesNotMatch(availability, /200|Cena|2099|10:00/);
 const pending = { ...event, inquiry_unavailable_reason: "unclaimed_studio" } as const;
 const explanation =
-  /Ogłoszenie ma charakter informacyjny\. Studio nie uruchomiło jeszcze zapisów przez joga\.yoga\./;
+  /Ogłoszenie ma charakter informacyjny\. Organizator nie uruchomił jeszcze zapisów przez joga\.yoga<\/p>/;
 const pendingHtml = renderToStaticMarkup(<CourseSidebar event={pending} />);
 assert.match(pendingHtml, explanation);
 assert.doesNotMatch(pendingHtml, /niedostępna|<form/);
