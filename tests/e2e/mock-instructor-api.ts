@@ -234,6 +234,49 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  if (url.pathname === "/instructor/venues-fixture") {
+    return json(res, 200, {
+      ...instructorFixture,
+      instructor: {
+        ...instructorFixture.instructor,
+        id: "venues-fixture",
+        slug: "venues-fixture",
+        is_claimed: false,
+        name: "Anna Kowalska",
+        image_id: null,
+        short_bio: null,
+      },
+      can_inquire: true,
+    });
+  }
+  if (url.pathname === "/public/instructors/venues-fixture/studios") {
+    return json(res, 200, [
+      { id: "studio-1", slug: "popup-fixture", name: "Studio Światło", link_confirmed: true },
+      { id: "other", slug: "other", name: "Inna sala", link_confirmed: false },
+    ]);
+  }
+  if (url.pathname === "/public/instructors/venues-fixture/schedule/preview") {
+    return json(res, 200, {
+      instructor_id: "venues-fixture",
+      occurrences: [
+        ["own", "solo", "independent", "Moja grupa"],
+        ["school", "studio", "studio-1", "Praktyka w studiu"],
+        ["pending", "studio", "other", "Inna sala"],
+      ].map(([id, organizer_kind, studio_id, template_title], i) => ({
+        id,
+        organizer_kind,
+        studio_id,
+        template_title,
+        studio_name: i === 1 ? "Studio Światło" : null,
+        address: ["Żoliborz · ul. Jasna 2", "Praga · ul. Długa 1", "ul. Klonowa 12"][i],
+        status: "scheduled",
+        viewer_has_booking: false,
+        calendar_date: "2099-01-19",
+        start_time: `2099-01-19T${16 + i}:00:00Z`,
+        end_time: `2099-01-19T${17 + i}:00:00Z`,
+      })),
+    });
+  }
   if (url.pathname === "/instructor/hero-fixture") {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify(instructorFixture));

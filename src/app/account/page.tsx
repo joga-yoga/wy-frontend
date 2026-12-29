@@ -12,8 +12,8 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 
 import { StatusChip } from "@/components/b2b/StatusChip";
 import { HashedAvatar } from "@/components/common/HashedAvatar";
@@ -124,6 +124,9 @@ export default function AccountHubPage() {
       </header>
 
       <div className="max-w-md mx-auto px-4 py-5 space-y-6">
+        <Suspense fallback={null}>
+          <InvitationHint />
+        </Suspense>
         <div className="flex items-center gap-3">
           <HashedAvatar
             seed={user?.id ?? identity.primary}
@@ -299,5 +302,18 @@ function StaticRow({
       </div>
       <StatusChip tone="gray">Wkrótce</StatusChip>
     </div>
+  );
+}
+
+function InvitationHint() {
+  const invitation = useSearchParams().get("invitation");
+  if (invitation === "unavailable") {
+    return <p role="alert">Nie udało się sprawdzić zaproszeń. Spróbuj ponownie.</p>;
+  }
+  if (invitation !== "missing") return null;
+  return (
+    <p role="status">
+      Nie ma zaproszenia dla tego konta. Sprawdź, na który adres e-mail wysłało je studio.
+    </p>
   );
 }

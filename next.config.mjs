@@ -49,6 +49,7 @@ const nextConfig = {
       { source: "/instruktor/dodaj/:path*", destination: "/instructor/dodaj/:path*" },
       { source: "/instruktor/:slug", destination: "/instructor/:slug" },
       { source: "/instruktor/:slug/grafik", destination: "/instructor/:slug/schedule" },
+      { source: "/instruktor/:slug/przejmij", destination: "/instructor/:slug/claim" },
       { source: "/instruktor/:slug/zajecia", destination: "/instructor/:slug/classes" },
       // Public studio schedule route rename (grafik → schedule)
       { source: "/studio/:slug/grafik", destination: "/studio/:slug/schedule" },
@@ -70,6 +71,11 @@ const nextConfig = {
       { source: "/wydarzenia/sitemap.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/wyjazdy/sitemap.xml", destination: "/sitemap.xml", permanent: true },
       { source: "/instructor/dodaj", destination: "/instruktor/dodaj", permanent: true },
+      {
+        source: "/instructor/:slug/claim",
+        destination: "/instruktor/:slug/przejmij",
+        permanent: true,
+      },
       {
         source: "/instructor/dodaj/:path*",
         destination: "/instruktor/dodaj/:path*",

@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 
 import { ContactPageContent } from "@/components/page-contents/(info)/ContactPageContent";
+import { instructorClaimSlug } from "@/lib/instructorClaim";
 import { buildPageMetadata } from "@/lib/seo";
 
 interface ContactPageProps {
@@ -29,7 +30,7 @@ export const generateMetadata = async (props: ContactPageProps): Promise<Metadat
       title,
       description,
       path: "/contact",
-      noIndex: isTakeoverFlow,
+      noIndex: isTakeoverFlow || Boolean(searchParams.instructor),
     }),
   };
 };
@@ -39,7 +40,8 @@ const ContactPage = async (props: ContactPageProps) => {
   const rawEventId = searchParams.eventId;
   const eventId = Array.isArray(rawEventId) ? rawEventId[0] : rawEventId;
 
-  return <ContactPageContent eventId={eventId} />;
+  const instructor = eventId ? undefined : instructorClaimSlug(searchParams.instructor);
+  return <ContactPageContent key={instructor} eventId={eventId} instructor={instructor} />;
 };
 
 export default ContactPage;

@@ -114,3 +114,21 @@ test("invalid destinations cannot escape the site or loop into login", async () 
     "/account",
   );
 });
+
+test("the instructor claim link survives sign-in and never provisions a business on entry", async () => {
+  const next = "/instruktor/anna-%C5%82%C4%85ka/przejmij?code=test";
+  assert.equal(loginContext(next)?.title, "Potwierdź swój profil");
+  assert.equal(await resolveAuthDestination({ next, user: customer, mode: "b2b" }, noLookup), next);
+});
+
+test("the public invitation shortcut only opens the partner inbox for an invite or a partner", async () => {
+  const next = "/account/partner/menu?invitations=1";
+  const request = { next, user: customer, mode: null };
+  assert.equal(
+    await resolveAuthDestination(request, async () => false),
+    "/account?invitation=missing",
+  );
+  assert.equal(await resolveAuthDestination(request, async () => true), next);
+  assert.equal(await resolveAuthDestination(request, noLookup), "/account?invitation=unavailable");
+  assert.equal(await resolveAuthDestination({ ...request, user: partner }, noLookup), next);
+});

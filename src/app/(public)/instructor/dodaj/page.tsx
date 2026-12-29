@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 
 import { InstructorCtaPageContent } from "@/components/instructor-cta/InstructorCtaPageContent";
-import { FEATURED_INSTRUCTOR } from "@/config/instructorCta";
-import { getPublicInstructors } from "@/lib/api/getPublicInstructors";
-import type { InstructorPublicListItem } from "@/types/instructor";
 
 export const metadata: Metadata = {
   title: "Stwórz stronę nauczyciela jogi | joga.yoga",
@@ -21,19 +17,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function InstructorCtaPage() {
-  await connection();
-
-  let additionalInstructors: InstructorPublicListItem[] = [];
-
-  try {
-    additionalInstructors = await getPublicInstructors({
-      limit: 2,
-      excludeSlug: FEATURED_INSTRUCTOR.slug,
-    });
-  } catch (error) {
-    console.error("Failed to load CTA instructor examples:", error);
-  }
-
-  return <InstructorCtaPageContent additionalInstructors={additionalInstructors} />;
+export default function InstructorCtaPage() {
+  return <InstructorCtaPageContent />;
 }

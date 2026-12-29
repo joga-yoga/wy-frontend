@@ -1,18 +1,4 @@
-import { expect, type Locator, test } from "@playwright/test";
-
-function getHeadingTypography(locator: Locator) {
-  return locator.evaluate((element) => {
-    const style = window.getComputedStyle(element);
-    return {
-      color: style.color,
-      fontFamily: style.fontFamily,
-      fontSize: style.fontSize,
-      fontWeight: style.fontWeight,
-      letterSpacing: style.letterSpacing,
-      lineHeight: style.lineHeight,
-    };
-  });
-}
+import { expect, test } from "@playwright/test";
 
 test.describe("instructor CTA landing", () => {
   test("renders the public landing without a header and with the main footer", async ({ page }) => {
@@ -20,136 +6,99 @@ test.describe("instructor CTA landing", () => {
     await page.goto("/instruktor/dodaj");
 
     await expect(
-      page.getByRole("heading", { name: "Tworzenie strony nauczyciela jogi" }),
+      page.getByRole("heading", { name: "Gdzie w tym tygodniu można z Tobą poćwiczyć?" }),
     ).toBeVisible();
     await expect(page.getByRole("banner")).toHaveCount(0);
     await expect(page.getByRole("contentinfo")).toBeVisible();
     await expect(page.getByRole("link", { name: "Kontakt" })).toBeVisible();
   });
 
-  test("keeps Anna first and does not render empty-state copy", async ({ page }) => {
-    await page.goto("/instruktor/dodaj");
-
-    const examples = page.getByRole("region", { name: "Strony innych nauczycieli" });
-    await expect(examples.getByRole("heading", { name: "Anna Kowalska" })).toBeVisible();
-    await expect(examples.getByRole("link")).toHaveCount(1);
-    await expect(page.getByText(/wkrótce/i)).toHaveCount(0);
-  });
-
-  for (const viewportWidth of [320, 375, 402]) {
-    test(`aligns the examples copy at 32px on a ${viewportWidth}px viewport`, async ({ page }) => {
-      await page.setViewportSize({ width: viewportWidth, height: 812 });
+  for (const width of [320, 390, 1440]) {
+    test(`shows one illustrative profile with two venues at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
       await page.goto("/instruktor/dodaj");
-
-      const examples = page.getByRole("region", { name: "Strony innych nauczycieli" });
-      const heading = examples.getByRole("heading", { name: "Strony innych nauczycieli" });
-      const description = examples.getByText("Poczuj inspirację");
-      const propertiesHeading = page.getByRole("heading", { name: "Co zawiera Twoja strona" });
-      const card = examples.locator('a[href="/instruktor/anna-kowalska"]');
-      const image = examples.getByRole("img", { name: "Anna Kowalska" });
-
-      const headingBox = await heading.boundingBox();
-      const descriptionBox = await description.boundingBox();
-      const cardBox = await card.boundingBox();
-      const imageBox = await image.boundingBox();
-
-      expect(headingBox).not.toBeNull();
-      expect(descriptionBox).not.toBeNull();
-      expect(cardBox).not.toBeNull();
-      expect(imageBox).not.toBeNull();
-
-      expect(headingBox!.x).toBeCloseTo(32, 0);
-      expect(headingBox!.width).toBeCloseTo(viewportWidth - 64, 0);
-      expect(descriptionBox!.x).toBeCloseTo(32, 0);
-      expect(descriptionBox!.width).toBeCloseTo(viewportWidth - 64, 0);
-      expect(cardBox!.x).toBeCloseTo(0, 0);
-      expect(cardBox!.width).toBeCloseTo(viewportWidth, 0);
-      expect(imageBox!.width / imageBox!.height).toBeGreaterThan(1.45);
-      await expect(getHeadingTypography(heading)).resolves.toEqual(
-        await getHeadingTypography(propertiesHeading),
+      const example = page.getByRole("region", { name: "Przykład profilu" });
+      await expect(example.getByText("Zobacz termin")).toBeVisible();
+      await expect(example.getByText("Sprawdź zapisy w studiu")).toBeVisible();
+      await expect(example.getByRole("link")).toHaveCount(0);
+      await expect(
+        page.getByRole("textbox", { name: "Imię i nazwisko, nazwa profilu lub link" }),
+      ).toHaveAttribute("placeholder", "Np. Anna Kowalska");
+      await expect(page.getByRole("link", { name: /Masz zaproszenie/ })).toHaveAttribute(
+        "href",
+        "/account/login?next=%2Faccount%2Fpartner%2Fmenu%3Finvitations%3D1",
       );
-
-      const hasHorizontalOverflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
       );
-      expect(hasHorizontalOverflow).toBe(false);
     });
   }
 
-  test("keeps the examples section at the existing 80px desktop inset", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/instruktor/dodaj");
-
-    const examples = page.getByRole("region", { name: "Strony innych nauczycieli" });
-    const heading = examples.getByRole("heading", { name: "Strony innych nauczycieli" });
-    const propertiesHeading = page.getByRole("heading", { name: "Co zawiera Twoja strona" });
-    const card = examples.locator('a[href="/instruktor/anna-kowalska"]');
-
-    const headingBox = await heading.boundingBox();
-    const cardBox = await card.boundingBox();
-
-    expect(headingBox).not.toBeNull();
-    expect(cardBox).not.toBeNull();
-    expect(headingBox!.x).toBeCloseTo(80, 0);
-    expect(cardBox!.x).toBeCloseTo(80, 0);
-    await expect(getHeadingTypography(heading)).resolves.toEqual(
-      await getHeadingTypography(propertiesHeading),
-    );
+  test("profile sends each class to the right venue or contact", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route("**/public/occurrences/*/detail**", (route) => {
+      const { pathname, searchParams } = new URL(route.request().url());
+      const id = pathname.split("/")[3];
+      const checkout = new URL(page.url()).pathname === "/book/class/own";
+      const own =
+        id === "own" && (checkout || searchParams.get("instructor_slug") === "venues-fixture");
+      const studio = id === "school" && searchParams.get("studio_id") === "studio-1";
+      if (!own && !studio) return route.fulfill({ status: 404 });
+      return route.fulfill({
+        json: {
+          id,
+          template_title: own ? "Hatha na Żoliborzu" : "Joga na Pradze",
+          status: "scheduled",
+          is_modified: false,
+          start_time: "2099-01-19T16:00:00Z",
+          end_time: "2099-01-19T17:00:00Z",
+          calendar_date: "2099-01-19",
+          studio: {
+            id: own ? "independent" : "studio-1",
+            name: own ? "Moja grupa" : "Studio Światło",
+            organizer_kind: own ? "solo" : "studio",
+            accepts_cash: true,
+            accepts_stripe: false,
+            accepts_bank_transfer: false,
+            passes: [],
+            sport_card_acceptances: [],
+            room_count: 0,
+          },
+        },
+      });
+    });
+    await page.goto("/instruktor/venues-fixture");
+    await page.getByRole("button", { name: "Tylko niezbędne" }).click();
+    const schedule = page.locator("#schedule");
+    await schedule.getByRole("button", { name: /Napisz do mnie/ }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page).toHaveURL("/instruktor/venues-fixture");
+    await page.keyboard.press("Escape");
+    await schedule.getByRole("button", { name: /Zobacz termin/ }).click();
+    await expect(page).toHaveURL("/instruktor/venues-fixture?occurrence=own");
+    const details = page.locator('[data-slot="drawer-popup"][data-open]');
+    await expect(details).toContainText("Hatha na Żoliborzu");
+    await details.getByRole("button", { name: "Zarezerwuj" }).click();
+    await expect(page).toHaveURL(/\/account\/login\?next=%2Fbook%2Fclass%2Fown/);
+    await page.goto("/instruktor/venues-fixture");
+    await schedule.getByRole("button", { name: /Sprawdź zapisy w studiu/ }).click();
+    await expect(page).toHaveURL("/studio/popup-fixture?occurrence=school");
+    await expect(details).toContainText("Joga na Pradze");
   });
 
-  test("matches the mobile schedule benefit composition", async ({ page }) => {
-    await page.setViewportSize({ width: 402, height: 900 });
-    await page.goto("/instruktor/dodaj");
-
-    const benefits = page.getByRole("region", { name: "Co daje strona na joga.yoga?" });
-    const card = benefits.getByTestId("instructor-schedule-benefit");
-    const title = card.getByRole("heading", { name: "Jeden grafik z różnych miejsc" });
-    const description = card.getByText("Połącz zajęcia z kilku studiów w jeden grafik");
-
-    const cardBox = await card.boundingBox();
-    const titleBox = await title.boundingBox();
-    const descriptionBox = await description.boundingBox();
-
-    expect(cardBox).not.toBeNull();
-    expect(titleBox).not.toBeNull();
-    expect(descriptionBox).not.toBeNull();
-    expect(cardBox!.width).toBeCloseTo(338, 0);
-    expect(cardBox!.height).toBeCloseTo(114, 0);
-    expect(titleBox!.x).toBeCloseTo(cardBox!.x + 24, 0);
-    expect(descriptionBox!.x).toBeCloseTo(cardBox!.x + 68, 0);
-    expect(descriptionBox!.y).toBeGreaterThan(titleBox!.y + titleBox!.height);
-  });
-
-  test("matches the desktop schedule benefit composition", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/instruktor/dodaj");
-
-    const benefits = page.getByRole("region", { name: "Co daje strona na joga.yoga?" });
-    const card = benefits.getByTestId("instructor-schedule-benefit");
-    const title = card.getByRole("heading", { name: "Jeden grafik z różnych miejsc" });
-    const description = card.getByText("Połącz zajęcia z kilku studiów w jeden grafik");
-
-    const cardBox = await card.boundingBox();
-    const titleBox = await title.boundingBox();
-    const descriptionBox = await description.boundingBox();
-
-    expect(cardBox).not.toBeNull();
-    expect(titleBox).not.toBeNull();
-    expect(descriptionBox).not.toBeNull();
-    expect(cardBox!.width).toBeCloseTo(568, 0);
-    expect(cardBox!.height).toBeCloseTo(81, 0);
-    expect(titleBox!.x).toBeCloseTo(cardBox!.x + 92, 0);
-    expect(descriptionBox!.x).toBeCloseTo(titleBox!.x, 0);
-    expect(descriptionBox!.y).toBeGreaterThan(titleBox!.y);
+  test("an instructor without a schedule has no invented booking action", async ({ page }) => {
+    await page.goto("/instruktor/hero-fixture");
+    await expect(page.getByRole("button", { name: /Napisz do:/ })).toBeVisible();
+    await expect(page.locator("#schedule")).toHaveCount(0);
   });
 
   test("validates an empty profile query before generation", async ({ page }) => {
     await page.setViewportSize({ width: 402, height: 900 });
     await page.goto("/instruktor/dodaj");
 
-    await page.getByRole("button", { name: "Zobacz szkic strony" }).click();
+    await page.getByRole("button", { name: "Przygotuj szkic profilu" }).click();
     await expect(page.locator("#instructor-query-mobile-error")).toHaveText(
-      "Podaj imię i nazwisko albo link do swojego profilu.",
+      "Wpisz imię i nazwisko, nazwę profilu lub link.",
     );
   });
 

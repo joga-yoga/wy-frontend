@@ -54,6 +54,7 @@ function formatDurationMinutes(start: string, end: string): string {
 
 interface SessionCardProps {
   occ: PublicOccurrence;
+  actionLabel?: string;
   onClick?: (occ: PublicOccurrence) => void;
   /** Injectable for deterministic testing; defaults to the real current time. */
   now?: Date;
@@ -64,6 +65,7 @@ interface SessionCardProps {
 
 export function SessionCard({
   occ,
+  actionLabel,
   onClick,
   now = new Date(),
   context = "studio",
@@ -95,7 +97,7 @@ export function SessionCard({
       colored={showColorBorder}
       struck={isCancelled}
       onClick={isInteractive ? () => onClick?.(occ) : undefined}
-      showChevron={showChevron}
+      showChevron={showChevron && isInteractive}
       timeAbove={
         showTimeChange ? (
           <span className="text-xs leading-none text-gray-400 line-through">
@@ -170,6 +172,9 @@ export function SessionCard({
         <p className="mt-1 text-sm text-gray-500">
           {[occ.venue_name, occ.address].filter(Boolean).join(" · ")}
         </p>
+      )}
+      {actionLabel && isInteractive && (
+        <p className="mt-1 text-sm font-semibold text-brand-green-700">{actionLabel}</p>
       )}
       {showInstructorChange && (
         <span className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">

@@ -147,6 +147,8 @@ enum MIXPANEL_EVENTS {
   "subscribe" = "subscribe",
   "error" = "error",
   "consent_decision" = "consent_decision",
+  "instructor_venue_opened" = "instructor_venue_opened",
+  "instructor_first_action" = "instructor_first_action",
 }
 
 type MixpanelEventType = keyof typeof MIXPANEL_EVENTS;

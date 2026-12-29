@@ -23,6 +23,7 @@ import {
 import { InstructorScheduleSneak } from "./components/InstructorScheduleSneak";
 import { InstructorSocialLinksSection } from "./components/InstructorSocialLinksSection";
 import { InstructorStudiosSection } from "./components/InstructorStudiosSection";
+import { useInstructorActions } from "./components/useInstructorActions";
 import type { InstructorProfileSection, InstructorProfileViewModel } from "./components/viewModel";
 
 export type InstructorBottomAction = {
@@ -35,6 +36,7 @@ interface InstructorProfileContentProps {
   data: InstructorDetails;
   profile: InstructorProfileViewModel;
   notice?: ReactNode;
+  ownerAction?: ReactNode;
   bottomPrimaryAction?: InstructorBottomAction;
   /** Suppresses the default "Napisz do mnie" CTA and its contact dialog entirely
    * (e.g. unpublished/minimal profile with nobody to actually contact yet). */
@@ -63,6 +65,7 @@ export function InstructorProfileContent({
   data,
   profile,
   notice,
+  ownerAction,
   bottomPrimaryAction,
   hideBottomAction = false,
   sampleSections = {},
@@ -72,6 +75,7 @@ export function InstructorProfileContent({
   const [isContactDrawerOpen, setIsContactDrawerOpen] = useState(false);
 
   const { instructor } = data;
+  const recordAction = useInstructorActions(instructor.id);
   const hasAbout = Boolean(profile.bio);
   const hasRetreats = profile.retreats.length > 0;
   const hasWorkshops = profile.workshops.length > 0;
@@ -88,8 +92,10 @@ export function InstructorProfileContent({
       return;
     }
 
+    recordAction("contact");
     setIsContactDrawerOpen(true);
   };
+  const onContact = hideBottomAction || bottomPrimaryAction ? undefined : handlePrimaryAction;
 
   return (
     <div className="min-h-screen bg-white text-[#222222]">
@@ -107,14 +113,24 @@ export function InstructorProfileContent({
 
         {instructor.slug && schedulePreview !== undefined && (
           <>
-            <InstructorScheduleSneak instructorSlug={instructor.slug} preview={schedulePreview} />
+            <InstructorScheduleSneak
+              instructorSlug={instructor.slug}
+              preview={schedulePreview}
+              studios={studios}
+              onContact={onContact}
+              onVisit={recordAction}
+            />
             {hasSchedule && <ContentSeparator />}
           </>
         )}
 
         {studios.length > 0 && (
           <>
-            <InstructorStudiosSection studios={studios} />
+            <InstructorStudiosSection
+              studios={studios}
+              onContact={onContact}
+              onVisit={recordAction}
+            />
             <ContentSeparator />
           </>
         )}
@@ -208,6 +224,7 @@ export function InstructorProfileContent({
             <InstructorGallery imageIds={profile.galleryImageIds} />
           </>
         )}
+        {ownerAction}
       </div>
 
       {!hideBottomAction && (

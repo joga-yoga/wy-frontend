@@ -2,6 +2,7 @@
 
 import { ArrowRight, Calendar } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import type { InstructorPublicSchedulePreviewResponse } from "@/app/(public)/instructor/[slug]/schedule/types";
 import { SessionCard } from "@/app/(public)/studio/[slug]/schedule/components/SessionCard";
@@ -9,6 +10,7 @@ import {
   LinkedSessionDetailDrawer,
   openSessionDetails,
 } from "@/app/(public)/studio/[slug]/schedule/LinkedSessionDetailDrawer";
+import type { StudioCardData } from "@/components/common/StudioCard";
 import {
   formatSneakDayHeader,
   formatWarsawDateShort,
@@ -20,9 +22,19 @@ import { cn } from "@/lib/utils";
 interface InstructorScheduleSneakProps {
   instructorSlug: string;
   preview?: InstructorPublicSchedulePreviewResponse | null;
+  studios: StudioCardData[];
+  onContact?: () => void;
+  onVisit: (action: "solo" | "studio", studioId?: string) => void;
 }
 
-export function InstructorScheduleSneak({ instructorSlug, preview }: InstructorScheduleSneakProps) {
+export function InstructorScheduleSneak({
+  instructorSlug,
+  preview,
+  studios,
+  onContact,
+  onVisit,
+}: InstructorScheduleSneakProps) {
+  const router = useRouter();
   const occurrences = preview?.occurrences ?? [];
   const groups = groupOccurrencesByDay(occurrences);
   const todayStr = formatWarsawDateShort(new Date());
@@ -41,14 +53,37 @@ export function InstructorScheduleSneak({ instructorSlug, preview }: InstructorS
               {formatSneakDayHeader(group.date, todayStr)}
             </p>
             <div className="space-y-2">
-              {group.occurrences.map((occ) => (
-                <SessionCard
-                  key={occ.id}
-                  occ={occ}
-                  context="instructor"
-                  onClick={(clicked) => openSessionDetails(clicked.id)}
-                />
-              ))}
+              {group.occurrences.map((occ) => {
+                const solo = occ.organizer_kind === "solo";
+                const school = studios.find((s) => s.id === occ.studio_id && s.link_confirmed);
+                const canOpen =
+                  occ.status === "scheduled" &&
+                  (solo || (school?.slug && occ.is_bookable !== false));
+                function showSession() {
+                  if (solo) {
+                    onVisit("solo");
+                    openSessionDetails(occ.id);
+                  } else if (school?.slug) {
+                    onVisit("studio", school.id);
+                    router.push(`/studio/${school.slug}?occurrence=${encodeURIComponent(occ.id)}`);
+                  }
+                }
+                return (
+                  <SessionCard
+                    key={occ.id}
+                    occ={occ}
+                    context="instructor"
+                    actionLabel={
+                      canOpen
+                        ? solo
+                          ? "Zobacz termin"
+                          : "Sprawdź zapisy w studiu"
+                        : "Napisz do mnie"
+                    }
+                    onClick={canOpen ? showSession : onContact}
+                  />
+                );
+              })}
             </div>
           </div>
         ))}

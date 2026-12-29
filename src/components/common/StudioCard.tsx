@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 export interface StudioCardData {
   id: string;
+  link_confirmed?: boolean;
   name: string;
   slug?: string | null;
   image_id?: string | null;

@@ -3,9 +3,15 @@ import { StudioCard } from "@/components/common/StudioCard";
 
 interface InstructorStudiosSectionProps {
   studios: StudioCardData[];
+  onVisit: (action: "studio", studioId: string) => void;
+  onContact?: () => void;
 }
 
-export function InstructorStudiosSection({ studios }: InstructorStudiosSectionProps) {
+export function InstructorStudiosSection({
+  studios,
+  onVisit,
+  onContact,
+}: InstructorStudiosSectionProps) {
   if (studios.length === 0) return null;
 
   return (
@@ -14,9 +20,26 @@ export function InstructorStudiosSection({ studios }: InstructorStudiosSectionPr
       <p className="mb-4 text-sm text-[#717171]">Regularnie prowadzę zajęcia w tych miejscach:</p>
 
       <div className="flex flex-col gap-3">
-        {studios.map((studio) => (
-          <StudioCard key={studio.id} studio={studio} />
-        ))}
+        {studios.map((studio) =>
+          studio.link_confirmed && studio.slug ? (
+            <div key={studio.id} onClickCapture={() => onVisit("studio", studio.id)}>
+              <StudioCard studio={studio} />
+            </div>
+          ) : (
+            <div key={studio.id}>
+              <StudioCard studio={{ ...studio, slug: null }} />
+              {onContact && (
+                <button
+                  type="button"
+                  className="ml-[60px] text-sm font-semibold text-brand-green-700"
+                  onClick={onContact}
+                >
+                  Napisz do mnie
+                </button>
+              )}
+            </div>
+          ),
+        )}
       </div>
     </section>
   );
