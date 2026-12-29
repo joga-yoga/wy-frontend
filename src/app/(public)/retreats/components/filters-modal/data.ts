@@ -17,30 +17,32 @@ export const prices: Price[] = [
   { min_price: 2001, max_price: 4000 },
 ];
 
+// Ferie spans all three Polish school breaks. The May and Christmas presets
+// include the adjacent travel weekends, as in the previous season.
 export const PeriodSets: PeriodSet[] = [
   {
-    start_date: "2026-01-19",
-    end_date: "2026-02-01",
-    name: "Ferie 2026",
+    start_date: "2027-01-18",
+    end_date: "2027-02-28",
+    name: "Ferie 2027",
   },
   {
-    start_date: "2026-04-05",
-    end_date: "2026-04-06",
-    name: "Wielkanoc 2026",
+    start_date: "2027-03-28",
+    end_date: "2027-03-29",
+    name: "Wielkanoc 2027",
   },
   {
-    start_date: "2026-04-25",
-    end_date: "2026-05-10",
-    name: "Majówka 2026",
+    start_date: "2027-04-24",
+    end_date: "2027-05-09",
+    name: "Majówka 2027",
   },
   {
-    start_date: "2026-05-23",
-    end_date: "2026-06-07",
-    name: "Zielone Święta 2026",
+    start_date: "2027-05-15",
+    end_date: "2027-05-30",
+    name: "Zielone Święta 2027",
   },
   {
-    start_date: "2026-12-24",
-    end_date: "2027-01-03",
-    name: "Wigilia 2026",
+    start_date: "2027-12-24",
+    end_date: "2028-01-02",
+    name: "Wigilia 2027",
   },
 ];

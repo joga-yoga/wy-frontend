@@ -12,6 +12,12 @@ import CountriesSection from "@/app/(public)/retreats/components/filters-modal/s
 import { buildFilterUrl } from "@/app/(public)/retreats/components/filters-modal/utils/validation";
 import FranceIcon from "@/components/icons/countries/FranceIcon";
 import GreeceIcon from "@/components/icons/countries/GreeceIcon";
+import { prepareSearchParams } from "@/lib/prepareSearchParams";
+
+const dates = prepareSearchParams(new URLSearchParams("start_date_to=2028-01-02"));
+assert.equal(dates.get("start_date_to"), "2028-01-02T23:59:59.999999Z");
+dates.set("start_date_to", "2028-01-02T15:00:00Z");
+assert.equal(prepareSearchParams(dates).get("start_date_to"), "2028-01-02T15:00:00Z");
 
 const data = {
   countries: [
@@ -92,7 +98,6 @@ const filters = {
   priceMin: 950,
   priceMax: 3000,
   selectedLanguageCode: null,
-  selectedPeriodSet: null,
 };
 assert.equal(
   buildFilterUrl(filters, 950, 8290, params),

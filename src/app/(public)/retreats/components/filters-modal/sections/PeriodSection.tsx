@@ -6,30 +6,21 @@ import Calendar from "@/app/(public)/retreats/components/filters-modal/component
 import FilterItem from "@/app/(public)/retreats/components/filters-modal/components/FilterItem";
 import { PeriodSets } from "@/app/(public)/retreats/components/filters-modal/data";
 import { formatDateRange } from "@/app/(public)/retreats/components/filters-modal/helpers";
-import { PeriodSet } from "@/app/(public)/retreats/components/filters-modal/types";
 
 interface PeriodSectionProps {
   startDateFrom?: string | null;
   startDateTo?: string | null;
-  onDateSelect?: (from: string | null, to: string | null) => void;
-  selectedPeriodSet?: PeriodSet | null;
-  onPeriodSelect?: (periodSet: PeriodSet) => void;
+  onDateSelect: (from: string | null, to: string | null) => void;
 }
 
-export const PeriodSection = ({
-  startDateFrom,
-  startDateTo,
-  onDateSelect,
-  selectedPeriodSet,
-  onPeriodSelect,
-}: PeriodSectionProps) => {
-  // Check if current dates match any existing period set
-  const isExistingPeriodSet = PeriodSets.some(
+export const PeriodSection = ({ startDateFrom, startDateTo, onDateSelect }: PeriodSectionProps) => {
+  // The URL, preset buttons and calendar all select the same date range.
+  const selected = PeriodSets.find(
     (periodSet) => startDateFrom === periodSet.start_date && startDateTo === periodSet.end_date,
   );
 
   // Show custom filter when both dates are set and don't match existing period sets
-  const showCustomFilter = startDateFrom && startDateTo && !isExistingPeriodSet;
+  const showCustomFilter = startDateFrom && startDateTo && !selected;
 
   // Format custom filter title
   const customFilterTitle = showCustomFilter ? formatDateRange(startDateFrom, startDateTo) : "";
@@ -42,18 +33,19 @@ export const PeriodSection = ({
         <FilterItem
           key="any-time"
           title="Dowolny termin"
-          isSelected={!startDateFrom && !startDateTo && !selectedPeriodSet}
-          onClick={() => {
-            onDateSelect?.(null, null);
-            onPeriodSelect?.(undefined as any);
-          }}
+          isSelected={!startDateFrom && !startDateTo}
+          onClick={() => onDateSelect(null, null)}
         />
         {PeriodSets.map((periodSet) => (
           <FilterItem
             key={periodSet.name}
             title={periodSet.name}
-            isSelected={selectedPeriodSet?.name === periodSet.name}
-            onClick={() => onPeriodSelect?.(periodSet)}
+            isSelected={selected === periodSet}
+            onClick={() =>
+              selected === periodSet
+                ? onDateSelect(null, null)
+                : onDateSelect(periodSet.start_date, periodSet.end_date)
+            }
           />
         ))}
         {showCustomFilter && (
@@ -61,9 +53,7 @@ export const PeriodSection = ({
             key="custom-period"
             title={customFilterTitle}
             isSelected={true}
-            onClick={() => {
-              onDateSelect?.(null, null);
-            }}
+            onClick={() => onDateSelect(null, null)}
           />
         )}
       </div>

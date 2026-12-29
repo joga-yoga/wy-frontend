@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { PeriodSet } from "@/app/(public)/retreats/components/filters-modal/types";
-
 import { WorkshopsFilterInitialData } from "./useFilterInitialData";
 
 export type WorkshopsFormat = "all" | "online" | "onsite";
@@ -13,7 +11,6 @@ export interface WorkshopsFiltersState {
   priceMin: number | null;
   priceMax: number | null;
   selectedLanguageCode: string | null;
-  selectedPeriodSet: PeriodSet | null;
   selectedTags: string[];
   format: WorkshopsFormat;
 }
@@ -25,7 +22,6 @@ export interface WorkshopsFiltersSetters {
   setPriceMin: (value: number | null) => void;
   setPriceMax: (value: number | null) => void;
   setSelectedLanguageCode: (value: string | null) => void;
-  setSelectedPeriodSet: (value: PeriodSet | null) => void;
   setSelectedTags: (value: string[]) => void;
   setFormat: (value: WorkshopsFormat) => void;
 }
@@ -33,7 +29,6 @@ export interface WorkshopsFiltersSetters {
 export interface WorkshopsFiltersActions {
   clearAll: () => void;
   resetPriceToServer: () => void;
-  resetPeriodToDefault: () => void;
 }
 
 export const useFiltersState = (
@@ -51,9 +46,6 @@ export const useFiltersState = (
   const [priceMax, setPriceMax] = useState<number | null>(urlFilters?.priceMax || null);
   const [selectedLanguageCode, setSelectedLanguageCode] = useState<string | null>(
     urlFilters?.selectedLanguageCode || null,
-  );
-  const [selectedPeriodSet, setSelectedPeriodSet] = useState<PeriodSet | null>(
-    urlFilters?.selectedPeriodSet || null,
   );
   const [selectedTags, setSelectedTags] = useState<string[]>(urlFilters?.selectedTags || []);
   const [format, setFormat] = useState<WorkshopsFormat>((urlFilters as any)?.format ?? "all");
@@ -97,12 +89,6 @@ export const useFiltersState = (
     setPriceMax(serverPriceMax);
   }, [serverPriceMin, serverPriceMax]);
 
-  const resetPeriodToDefault = useCallback(() => {
-    setStartDateFrom(null);
-    setStartDateTo(null);
-    setSelectedPeriodSet(null);
-  }, []);
-
   const clearAll = useCallback(() => {
     setSelectedCityName(null);
     setStartDateFrom(null);
@@ -110,7 +96,6 @@ export const useFiltersState = (
     setPriceMin(serverPriceMin);
     setPriceMax(serverPriceMax);
     setSelectedLanguageCode(null);
-    setSelectedPeriodSet(null);
     setSelectedTags([]);
     setFormat("all");
   }, [serverPriceMin, serverPriceMax]);
@@ -123,7 +108,6 @@ export const useFiltersState = (
       priceMin,
       priceMax,
       selectedLanguageCode,
-      selectedPeriodSet,
       selectedTags,
       format,
     } as WorkshopsFiltersState,
@@ -134,14 +118,12 @@ export const useFiltersState = (
       setPriceMin,
       setPriceMax,
       setSelectedLanguageCode,
-      setSelectedPeriodSet,
       setSelectedTags,
       setFormat,
     } as WorkshopsFiltersSetters,
     actions: {
       clearAll,
       resetPriceToServer,
-      resetPeriodToDefault,
     } as WorkshopsFiltersActions,
     serverData: {
       serverPriceMin,
