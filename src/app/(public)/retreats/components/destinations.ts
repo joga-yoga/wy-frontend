@@ -1,5 +1,3 @@
-import { MapPin } from "lucide-react";
-
 import BaliIcon from "@/components/icons/countries/BaliIcon";
 import FranceIcon from "@/components/icons/countries/FranceIcon";
 import GreeceIcon from "@/components/icons/countries/GreeceIcon";
@@ -22,7 +20,7 @@ const countries = [
   { code: "PT", value: "Portugal", label: "Portugalia", Icon: PortugalIcon },
   { code: "TH", value: "Thailand", label: "Tajlandia", Icon: ThailandIcon },
   { code: "LK", value: "Sri Lanka", label: "Sri Lanka", Icon: SrilankaIcon },
-  { code: "ID", value: "Indonesia", label: "Indonezja", Icon: MapPin },
+  { code: "ID", value: "Indonesia", label: "Indonezja", Icon: null },
 ];
 const bali = { code: "ID", value: "Bali", label: "Bali", Icon: BaliIcon };
 // Keep code-based URLs and the API order of these destinations after Bali.
@@ -39,12 +37,24 @@ function countryFor(name: string, code?: string | null) {
   );
 }
 
+const countryNames = new Intl.DisplayNames("pl", { type: "region", fallback: "none" });
+
+// Only destinations with a custom outline belong on the quick filter bar.
+export function mapDestinations(items: Destination[]) {
+  return items.filter((item) => item.Icon !== null);
+}
+
 export function destinations(data: FilterInitialData | null): Destination[] {
   if (!data) return [];
   const available = new Map<string, Destination>();
   for (const { name, country_code } of data.countries) {
     const code = country_code?.trim().toUpperCase() || "";
-    const item = countryFor(name, code) ?? { code, value: code || name, label: name, Icon: MapPin };
+    const item = countryFor(name, code) ?? {
+      code,
+      value: code || name,
+      label: /^[A-Z]{2}$/.test(code) ? (countryNames.of(code) ?? name) : name,
+      Icon: null,
+    };
     available.set(item.code || item.value, item);
   }
   const options = countries.filter(({ code }) => available.delete(code));
