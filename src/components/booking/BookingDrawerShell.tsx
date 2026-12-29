@@ -35,7 +35,7 @@ export function BookingDrawerShell({
       }}
       showSwipeHandle
     >
-      <DrawerContent>
+      <DrawerContent className="sm:mx-auto sm:max-w-lg">
         <div className="flex items-start justify-between px-5 pb-2 pt-2.5">
           <div className="min-w-0 pr-3">
             <DrawerTitle className="text-xl font-extrabold text-gray-900">{title}</DrawerTitle>

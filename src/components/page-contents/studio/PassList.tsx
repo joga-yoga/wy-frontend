@@ -128,7 +128,7 @@ export function PassList({
       )}
 
       <Drawer open={isPassOpen} onOpenChange={setIsPassOpen} showSwipeHandle>
-        <DrawerContent>
+        <DrawerContent className="sm:mx-auto sm:max-w-lg">
           <div className="flex items-center justify-end px-4 pb-2 pt-2">
             <DrawerTitle className="sr-only">{selectedPass?.name ?? ""}</DrawerTitle>
             <DrawerClose
@@ -166,7 +166,7 @@ export function PassList({
       </Drawer>
 
       <Drawer open={showDropIn} onOpenChange={setShowDropIn} showSwipeHandle>
-        <DrawerContent>
+        <DrawerContent className="sm:mx-auto sm:max-w-lg">
           <div className="flex items-center justify-end px-4 pb-2 pt-2">
             <DrawerTitle className="sr-only">Pojedyncze wejście</DrawerTitle>
             <DrawerClose

@@ -85,7 +85,7 @@ export function SportCardList({
       )}
 
       <Drawer open={isCardOpen} onOpenChange={setIsCardOpen} showSwipeHandle>
-        <DrawerContent>
+        <DrawerContent className="sm:mx-auto sm:max-w-lg">
           <div className="flex items-center justify-end px-4 pb-2 pt-2">
             <DrawerTitle className="sr-only">
               {selectedCard ? sportCardName(selectedCard) : ""}
