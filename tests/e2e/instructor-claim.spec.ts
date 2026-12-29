@@ -42,7 +42,7 @@ test("a missing address opens a manual request with just the Polish profile URL"
   await page.goto(`/instruktor/${encodeURIComponent(slug)}/przejmij`);
   await page.getByRole("button", { name: "Tylko niezbędne" }).click();
   await expect(page.getByRole("button", { name: "Wyślij link" })).toHaveCount(0);
-  await page.getByRole("link", { name: "Napisz do nas" }).click();
+  await expect(page.getByRole("button", { name: "Wyślij prośbę" })).toBeDisabled();
   await expect(page.locator("textarea[name=message]")).toHaveValue(
     /https:\/\/joga\.yoga\/instruktor\/anna-łąka$/,
   );
