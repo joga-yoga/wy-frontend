@@ -21,6 +21,7 @@ const publicPaths = [
   "/delete-account",
   "/cennik",
   "/system-dla-studiow-jogi",
+  "/jak-dzialaja-zapisy",
   "/instruktorzy",
   ...["wydarzenia", "wyjazdy", "kursy", "zajecia", "instruktor"].flatMap((root) => [
     `/${root}`,

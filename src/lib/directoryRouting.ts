@@ -53,6 +53,7 @@ export const KNOWN_ROOT_SEGMENTS = new Set([
   // info
   "cennik",
   "system-dla-studiow-jogi",
+  "jak-dzialaja-zapisy",
   "contact",
   "blog",
   "policy",
