@@ -61,7 +61,7 @@ export default async function InstructorClassesPage({ params }: Props) {
         ])}
       />
 
-      <div className="border-b bg-white px-4 py-4">
+      <div className="mx-auto max-w-lg border-b bg-white px-4 py-4">
         <div className="mb-3">
           <BackButton href={`/instruktor/${slug}`} />
         </div>

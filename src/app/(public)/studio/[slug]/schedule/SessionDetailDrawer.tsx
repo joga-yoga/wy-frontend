@@ -410,7 +410,7 @@ function PricingRow({ studio }: { studio: OccurrenceDetail["studio"] }) {
         <IoChevronForward className="h-5 w-5 shrink-0 text-gray-500" />
       </DrawerTrigger>
 
-      <DrawerContent>
+      <DrawerContent className="sm:mx-auto sm:max-w-lg">
         <div className="flex items-center justify-between px-4 pb-3 pt-2">
           <DrawerTitle className="text-lg font-semibold text-gray-900">Cennik i dostęp</DrawerTitle>
           <DrawerClose
@@ -586,7 +586,7 @@ function CancelSheet({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} showSwipeHandle>
-      <DrawerContent>
+      <DrawerContent className="sm:mx-auto sm:max-w-lg">
         <div className="px-4 pb-6 pt-2">
           {copy.showPositiveIcon && (
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#4F8A62]/10">
@@ -806,7 +806,7 @@ export function SessionDetailDrawer({
       snapPoints={[1]}
       showSwipeHandle
     >
-      <DrawerContent className={cn("border-4", borderClass)}>
+      <DrawerContent className={cn("border-4 sm:mx-auto sm:max-w-lg", borderClass)}>
         <DrawerTitle className="sr-only">{detail?.template_title ?? "Szczegóły zajęć"}</DrawerTitle>
 
         <div className="relative flex min-h-0 flex-1 flex-col">

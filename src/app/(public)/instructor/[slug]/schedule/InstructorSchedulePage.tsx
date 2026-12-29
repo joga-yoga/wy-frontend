@@ -249,7 +249,7 @@ export function InstructorSchedulePage({ instructor }: { instructor: InstructorP
   const todayStr = warsawCalendarDate(new Date());
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="mx-auto min-h-screen max-w-3xl bg-gray-50">
       <div ref={headerRef} className="sticky top-0 z-30 border-b bg-white">
         <ScheduleHeaderIdentity instructor={instructor} />
 
@@ -307,7 +307,7 @@ export function InstructorSchedulePage({ instructor }: { instructor: InstructorP
 
       <div
         data-toast-anchor=""
-        className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-between px-4"
+        className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-3xl items-center justify-between px-4"
         style={{ paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}
       >
         <button
