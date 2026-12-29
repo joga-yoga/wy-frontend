@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { ContactPageContent } from "@/components/page-contents/(info)/ContactPageContent";
 import { instructorClaimSlug } from "@/lib/instructorClaim";
@@ -41,7 +42,8 @@ const ContactPage = async (props: ContactPageProps) => {
   const eventId = Array.isArray(rawEventId) ? rawEventId[0] : rawEventId;
 
   const instructor = eventId ? undefined : instructorClaimSlug(searchParams.instructor);
-  return <ContactPageContent key={instructor} eventId={eventId} instructor={instructor} />;
+  if (instructor) redirect(`/instruktor/${encodeURIComponent(instructor)}/przejmij`);
+  return <ContactPageContent eventId={eventId} />;
 };
 
 export default ContactPage;

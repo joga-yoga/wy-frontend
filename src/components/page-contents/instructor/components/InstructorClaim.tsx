@@ -1,12 +1,14 @@
 "use client";
 
 import { isAxiosError } from "axios";
+import { Mail } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { IoLogoWhatsapp } from "react-icons/io5";
 
-import { ContactForm } from "@/components/page-contents/(info)/ContactPageContent";
 import { Button } from "@/components/ui/button";
+import { DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/context/AuthContext";
 import { clearAuthStorage } from "@/lib/auth/logoutChain";
 import { axiosInstance } from "@/lib/axiosInstance";
@@ -23,10 +25,16 @@ function editor(id: string) {
   return `/account/partner/instructors/${encodeURIComponent(id)}/edit`;
 }
 
-export function InstructorClaim({ slug }: { slug: string }) {
+interface InstructorClaimProps {
+  slug: string;
+  contact: string;
+  inDialog?: boolean;
+  ticket?: string;
+}
+
+export function InstructorClaim({ slug, contact, inDialog, ticket }: InstructorClaimProps) {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const ticket = useSearchParams().get("code");
   const profile = `/instruktor/${encodeURIComponent(slug)}`;
   const api = `/public/instructors/${encodeURIComponent(slug)}/claim`;
   const next = `${profile}/przejmij?code=${encodeURIComponent(ticket ?? "")}`;
@@ -60,6 +68,13 @@ export function InstructorClaim({ slug }: { slug: string }) {
   }, [api, loading, login, router, ticket, user]);
 
   const confirm = Boolean(ticket && !expired);
+  const offerContact =
+    view?.state === "manual" ||
+    view?.state === "sent" ||
+    (view?.state === "available" && !confirm) ||
+    Boolean(error);
+  const whatsapp = contact.startsWith("https://wa.me/");
+  const Title = inDialog ? DialogTitle : "h1";
 
   async function submit() {
     if (busy) return;
@@ -105,14 +120,11 @@ export function InstructorClaim({ slug }: { slug: string }) {
   }
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-10 md:py-16">
-      <Link href={profile} className="text-sm text-zinc-600 underline underline-offset-4">
-        Wróć do profilu
-      </Link>
-      <h1 className="mt-5 break-words text-2xl font-semibold">
+    <>
+      <Title className="break-words pr-6 text-2xl font-semibold leading-tight">
         {view?.name ?? "Dostęp do profilu"}
-      </h1>
-      <div className="mt-4 space-y-4 text-zinc-700" aria-live="polite">
+      </Title>
+      <div className="space-y-4 text-zinc-700" aria-live="polite">
         {!view && !error && <p>Otwieramy profil…</p>}
         {error && <p role="alert">{error}</p>}
         {view?.state === "available" && (
@@ -124,8 +136,10 @@ export function InstructorClaim({ slug }: { slug: string }) {
               </p>
             ) : (
               <p>
-                Wyślemy link na adres <strong>{view.masked_email}</strong>. Po potwierdzeniu możesz
-                edytować swój profil.
+                Wyślemy link potwierdzający na adres
+                <strong className="mt-1 block break-all text-lg text-zinc-900">
+                  {view.masked_email}
+                </strong>
               </p>
             )}
             <Button className="w-full" variant="green" size="cta" disabled={busy} onClick={submit}>
@@ -145,33 +159,40 @@ export function InstructorClaim({ slug }: { slug: string }) {
         )}
         {view?.state === "sent" && (
           <p>
-            Sprawdź pocztę pod adresem <strong>{view.masked_email}</strong>. Link jest ważny przez
-            godzinę.
+            Sprawdź pocztę pod adresem <strong className="break-all">{view.masked_email}</strong>.
+            Link jest ważny przez godzinę.
           </p>
         )}
         {view?.state === "claimed" && <p>Ten profil jest już powiązany z kontem.</p>}
-        {view?.state === "owner" && view.instructor_id ? (
+        {view?.state === "owner" && view.instructor_id && (
           <Button className="w-full" variant="green" size="cta" asChild>
             <Link href={editor(view.instructor_id)}>Edytuj profil</Link>
           </Button>
-        ) : view?.state === "manual" ? (
-          <ContactForm key={slug} instructor={slug} initialEmail={user?.email} />
-        ) : (
-          (view || error) &&
-          (!confirm || view?.state !== "available" || error) && (
-            <p className="text-sm">
-              {(view?.state === "sent" || (view?.state === "available" && !confirm)) &&
-                "Nie masz dostępu do tej skrzynki? "}
-              <Link
-                className="font-semibold underline underline-offset-4"
-                href={`/contact?instructor=${encodeURIComponent(slug)}`}
-              >
-                Napisz do nas
-              </Link>
-            </p>
-          )
+        )}
+        {view?.state === "manual" && !error && <p>Pomożemy Ci potwierdzić, że to Twój profil.</p>}
+        {offerContact && (
+          <div className="text-center">
+            {(view?.state === "sent" || (view?.state === "available" && !confirm)) && (
+              <p className="text-sm text-zinc-600">Nie masz dostępu do tej skrzynki?</p>
+            )}
+            <Button
+              variant={view?.state === "manual" ? "green" : "ghost"}
+              size="action"
+              className="w-full"
+              asChild
+            >
+              <a href={contact} target={whatsapp ? "_blank" : undefined} rel="noopener noreferrer">
+                {whatsapp ? (
+                  <IoLogoWhatsapp className="size-5" aria-hidden />
+                ) : (
+                  <Mail className="size-5" aria-hidden />
+                )}
+                {whatsapp ? "Napisz na WhatsAppie" : "Napisz do nas"}
+              </a>
+            </Button>
+          </div>
         )}
       </div>
-    </main>
+    </>
   );
 }

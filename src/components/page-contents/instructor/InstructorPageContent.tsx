@@ -1,24 +1,27 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 
 import type { InstructorPublicSchedulePreviewResponse } from "@/app/(public)/instructor/[slug]/schedule/types";
 import type { StudioCardData } from "@/components/common/StudioCard";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import type { InstructorDetails } from "@/types/instructor";
 
+import { InstructorClaim } from "./components/InstructorClaim";
 import { buildInstructorProfileViewModel } from "./components/viewModel";
 import { InstructorProfileContent } from "./InstructorProfileContent";
 
 interface InstructorPageContentProps {
   data: InstructorDetails;
+  claimContact: string;
   schedulePreview?: InstructorPublicSchedulePreviewResponse | null;
   studios?: StudioCardData[];
 }
 
 export function InstructorPageContent({
   data,
+  claimContact,
   schedulePreview,
   studios = [],
 }: InstructorPageContentProps) {
@@ -36,11 +39,17 @@ export function InstructorPageContent({
         isPublished && is_listed && is_claimed === false && slug ? (
           <footer className="px-4 py-6 md:px-8">
             <p className="text-m-descript text-gray-700">To Twój profil?</p>
-            <Button variant="green" size="cta" className="mt-4 w-full" asChild>
-              <Link href={`/instruktor/${encodeURIComponent(slug)}/przejmij`} prefetch={false}>
+            <Dialog>
+              <DialogTrigger render={<Button variant="green" size="cta" className="mt-4 w-full" />}>
                 Zarządzaj profilem
-              </Link>
-            </Button>
+              </DialogTrigger>
+              <DialogContent
+                closeLabel="Zamknij"
+                className="max-h-[90dvh] overflow-y-auto rounded-2xl sm:max-w-sm"
+              >
+                <InstructorClaim key={slug} slug={slug} contact={claimContact} inDialog />
+              </DialogContent>
+            </Dialog>
           </footer>
         ) : undefined
       }
