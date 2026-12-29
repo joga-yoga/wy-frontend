@@ -10,6 +10,7 @@ import {
 } from "@/app/(public)/retreats/components/destinations";
 import CountriesSection from "@/app/(public)/retreats/components/filters-modal/sections/CountriesSection";
 import { buildFilterUrl } from "@/app/(public)/retreats/components/filters-modal/utils/validation";
+import FranceIcon from "@/components/icons/countries/FranceIcon";
 import GreeceIcon from "@/components/icons/countries/GreeceIcon";
 
 const data = {
@@ -41,33 +42,41 @@ assert.equal(chips.match(/aria-pressed="true"/g)?.length, 1);
 assert.equal(chips.match(/<svg/g)?.length, 4);
 assert.ok(!chips.includes("Indonezja"));
 
-const withGreece = destinations({
-  ...data,
-  countries: [
-    { country_code: "GR", name: "Greece" },
-    ...data.countries,
-    { country_code: null, name: "Grecja" },
-  ],
-});
-assert.deepEqual(
-  withGreece.map(({ label }) => label),
-  [...items.map(({ label }) => label), "Grecja"],
-);
-const greek = withGreece.at(-1)!;
-assert.equal(greek.Icon, GreeceIcon);
-const outline = renderToStaticMarkup(<greek.Icon className="stroke-[1.75px]" aria-hidden="true" />);
-assert.match(outline, /viewBox="0 0 88 88"/);
-assert.match(outline, /stroke="currentColor"/);
-assert.match(outline, /class="stroke-\[1\.75px\]"/);
-assert.doesNotMatch(outline, /stroke="black"|<mask/);
-const corfu = new URLSearchParams("state_province=Bali&skip=10&sortBy=price");
-setDestination(corfu, greek.value);
-assert.equal(corfu.toString(), "sortBy=price&country=GR");
-for (const alias of ["GR", "Greece", "Grecja"]) {
-  assert.equal(selectedDestination(new URLSearchParams({ country: alias })), greek.value);
+for (const [code, name, label, Icon] of [
+  ["GR", "Greece", "Grecja", GreeceIcon],
+  ["FR", "France", "Francja", FranceIcon],
+] as const) {
+  const options = destinations({
+    ...data,
+    countries: [
+      { country_code: code, name },
+      ...data.countries,
+      { country_code: null, name: label },
+    ],
+  });
+  assert.deepEqual(
+    options.map(({ label }) => label),
+    [...items.map(({ label }) => label), label],
+  );
+  const destination = options.at(-1)!;
+  assert.equal(destination.Icon, Icon);
+  const outline = renderToStaticMarkup(
+    <destination.Icon className="stroke-[1.75px]" aria-hidden="true" />,
+  );
+  assert.match(outline, /viewBox="0 0 88 88"/);
+  assert.match(outline, /stroke="currentColor"/);
+  assert.match(outline, /class="stroke-\[1\.75px\]"/);
+  assert.doesNotMatch(outline, /stroke="black"|<mask/);
+  if (code === "FR") assert.equal(outline.match(/<path/g)?.length, 2);
+  const query = new URLSearchParams("state_province=Bali&skip=10&sortBy=price");
+  setDestination(query, destination.value);
+  assert.equal(query.toString(), `sortBy=price&country=${code}`);
+  for (const alias of [code, name, label]) {
+    assert.equal(selectedDestination(new URLSearchParams({ country: alias })), destination.value);
+  }
+  setDestination(query, null);
+  assert.equal(query.toString(), "sortBy=price");
 }
-setDestination(corfu, null);
-assert.equal(corfu.toString(), "sortBy=price");
 
 const params = new URLSearchParams(
   "country=Indie&sortBy=price&sortOrder=asc&price_max=3000&skip=10",
