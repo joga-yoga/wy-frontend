@@ -22,6 +22,7 @@ createServer((request, response) => {
   if (pathname === "/public/stats") {
     return response.end(
       JSON.stringify({
+        total_public_events: 0,
         total_public_workshops: 0,
         total_countries_with_public_retreats: 0,
         total_public_retreats_in_poland: 0,

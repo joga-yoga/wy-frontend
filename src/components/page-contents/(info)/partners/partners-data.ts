@@ -7,7 +7,7 @@ import { getRetreats } from "@/lib/api/retreats";
 import { renderShortLocation } from "@/lib/renderLocation";
 
 type PublicStats = {
-  total_public_workshops: number;
+  total_public_events?: number;
   total_countries_with_public_retreats: number;
   total_public_retreats_in_poland: number;
 };
@@ -72,11 +72,13 @@ export async function getPartnerStats() {
   const stats: PartnerStat[] = [];
   if (statsResult.status === "fulfilled") {
     const data = statsResult.value;
+    if (data.total_public_events != null) {
+      stats.push({
+        value: data.total_public_events,
+        description: "Aktualne i minione wydarzenia",
+      });
+    }
     stats.push(
-      {
-        value: data.total_public_workshops,
-        description: `${plural(data.total_public_workshops, ["wydarzenie", "wydarzenia", "wydarzeń"])} z jogą od początku`,
-      },
       {
         value: data.total_countries_with_public_retreats,
         description:
@@ -93,7 +95,7 @@ export async function getPartnerStats() {
   if (countResult.status === "fulfilled") {
     stats.push({
       value: countResult.value,
-      description: `${plural(countResult.value, ["studio", "studia", "studiów"])} jogi`,
+      description: `${plural(countResult.value, ["studio", "studia", "studiów"])} jogi w katalogu`,
     });
   }
 
