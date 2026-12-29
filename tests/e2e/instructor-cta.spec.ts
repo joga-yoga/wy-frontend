@@ -26,7 +26,7 @@ test.describe("instructor CTA landing", () => {
       ).toHaveAttribute("placeholder", "Np. Anna Kowalska");
       await expect(page.getByRole("link", { name: /Masz zaproszenie/ })).toHaveAttribute(
         "href",
-        "/account/partner/menu?invitations=1",
+        "/account/login?next=%2Faccount%2Fpartner%2Fmenu%3Finvitations%3D1",
       );
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,

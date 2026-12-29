@@ -241,6 +241,7 @@ const server = createServer(async (req, res) => {
         ...instructorFixture.instructor,
         id: "venues-fixture",
         slug: "venues-fixture",
+        is_claimed: false,
         name: "Anna Kowalska",
         image_id: null,
         short_bio: null,

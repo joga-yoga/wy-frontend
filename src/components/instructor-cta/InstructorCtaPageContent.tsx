@@ -31,6 +31,7 @@ import {
 } from "@/components/instructor-cta/InstructorCtaIcons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { invitationInbox } from "@/lib/auth/destination";
 import { axiosInstance } from "@/lib/axiosInstance";
 import { cn } from "@/lib/utils";
 import type { GeneratedInstructorProfileDraft } from "@/types/instructor";
@@ -321,7 +322,7 @@ function InstructorDraftForm({
         Przygotuj szkic profilu
       </Button>
       <Link
-        href="/account/partner/menu?invitations=1"
+        href={`/account/login?next=${encodeURIComponent(invitationInbox)}`}
         className="mt-4 text-center text-sm text-zinc-700 underline underline-offset-4 md:mt-0"
       >
         Masz zaproszenie od studia? Otwórz je, żeby dołączyć do zespołu

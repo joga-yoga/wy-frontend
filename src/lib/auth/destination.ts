@@ -28,6 +28,12 @@ export function loginContext(next: string | undefined) {
       hint: "Użyj adresu, na który przyszło zaproszenie",
     };
   }
+  if (/^\/instruktor\/[^/]+\/przejmij$/.test(pathname)) {
+    return {
+      title: "Potwierdź swój profil",
+      hint: "Użyj adresu e-mail, na który przyszedł link.",
+    };
+  }
   if (pathname.startsWith("/account/partner/studio/import/fitssey")) {
     return {
       title: "Wróć do przenoszenia grafiku",
@@ -70,6 +76,14 @@ export async function resolveAuthDestination(
   const target = safeAuthNext(next);
   if (target) {
     const url = new URL(target, "https://auth.invalid");
+    // A public invitation shortcut alone must not provision a partner account.
+    if (target === invitationInbox && !user?.partner) {
+      try {
+        return user && (await hasInvitation()) ? invitationInbox : "/account?invitation=missing";
+      } catch {
+        return "/account?invitation=unavailable";
+      }
+    }
     if (url.pathname !== "/account/login") return target;
     // Explicit customer destinations never query invitations.
     const email = url.searchParams.get("email");

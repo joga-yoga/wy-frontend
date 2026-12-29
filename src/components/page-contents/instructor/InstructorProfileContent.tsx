@@ -36,6 +36,7 @@ interface InstructorProfileContentProps {
   data: InstructorDetails;
   profile: InstructorProfileViewModel;
   notice?: ReactNode;
+  ownerAction?: ReactNode;
   bottomPrimaryAction?: InstructorBottomAction;
   /** Suppresses the default "Napisz do mnie" CTA and its contact dialog entirely
    * (e.g. unpublished/minimal profile with nobody to actually contact yet). */
@@ -64,6 +65,7 @@ export function InstructorProfileContent({
   data,
   profile,
   notice,
+  ownerAction,
   bottomPrimaryAction,
   hideBottomAction = false,
   sampleSections = {},
@@ -222,6 +224,7 @@ export function InstructorProfileContent({
             <InstructorGallery imageIds={profile.galleryImageIds} />
           </>
         )}
+        {ownerAction}
       </div>
 
       {!hideBottomAction && (
