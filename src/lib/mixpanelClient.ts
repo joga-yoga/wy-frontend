@@ -141,6 +141,8 @@ export const resetMixpanelUser = () => {
 };
 
 enum MIXPANEL_EVENTS {
+  "studio_profile_opened" = "studio_profile_opened",
+  "studio_profile_saved" = "studio_profile_saved",
   "test" = "test",
   "subscribe" = "subscribe",
   "error" = "error",

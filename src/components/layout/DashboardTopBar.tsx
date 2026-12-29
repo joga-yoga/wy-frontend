@@ -267,7 +267,7 @@ export function DashboardTopBar() {
           <div className="ml-auto flex items-center gap-2">
             {/* WY-65: account-level, so it sits beside the avatar on every main tab
                 rather than inside any one studio's screens. */}
-            <NotificationsBell />
+            <NotificationsBell openInvitations={searchParams.get("invitations") === "1"} />
             <HeaderAvatar />
           </div>
         </>

@@ -143,14 +143,16 @@ test("cards match the responsive layout, cancel restores focus and only confirma
     path: info.outputPath("direction-confirmation-mobile.png"),
     animations: "disabled",
   });
-  await dialog.getByRole("button", { name: "Potwierdź i kontynuuj" }).click();
-  await expect(page.getByRole("heading", { name: "Znajdź swoje studio" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Wybieram Studio" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Czy Twoje studio jest już w katalogu?" }),
+  ).toBeVisible();
   expect(state.writes).toEqual([]);
   expect(state.mode).toBeNull();
   await page.goto("/account/partner/offer");
   await solo.click();
   await expect(dialog).toContainText("Własny grafik zajęć");
-  await dialog.getByRole("button", { name: "Potwierdź i kontynuuj" }).click();
+  await dialog.getByRole("button", { name: "Wybieram Solo" }).click();
   await expect(
     page.getByRole("heading", { name: "Uzupełnij swój profil instruktora" }),
   ).toBeVisible();
@@ -180,7 +182,7 @@ test("direction dismissal preserves the warning while returning or continuing", 
   await solo.click();
   await expectIntactDismissal(
     popup,
-    () => popup.getByRole("button", { name: "Potwierdź i kontynuuj" }).click(),
+    () => popup.getByRole("button", { name: "Wybieram Solo" }).click(),
     "fade-in-place",
   );
   await expect(
@@ -235,7 +237,7 @@ test("Oferta solo setup retains its return target across failure and successful 
   const state = await directionSession(page);
   await page.goto("/account/partner/offer");
   await page.getByRole("button", { name: /^Solo Instruktor/ }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Potwierdź i kontynuuj" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Wybieram Solo" }).click();
   await expect(page).toHaveURL(/solo-booking\?from=offer$/);
   const save = page.getByRole("button", { name: "Zapisz ustawienia", exact: true });
   await save.click();
@@ -257,9 +259,14 @@ test("Oferta manual studio setup keeps its return target after save", async ({ p
   const state = await directionSession(page);
   await page.goto("/account/partner/offer");
   await page.getByRole("button", { name: /^Utwórz studio/ }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Potwierdź i kontynuuj" }).click();
-  await page.getByRole("link", { name: "Dodaj studio ręcznie" }).click();
-  await page.getByRole("textbox", { name: "Nazwa studia", exact: true }).fill("Studio testowe");
+  await page.getByRole("dialog").getByRole("button", { name: "Wybieram Studio" }).click();
+  await page
+    .getByRole("textbox", { name: "Nazwa studia lub adres", exact: true })
+    .fill("Studio testowe");
+  await page.getByRole("link", { name: "Wpisz dane ręcznie" }).click();
+  await expect(page.getByRole("textbox", { name: "Nazwa studia", exact: true })).toHaveValue(
+    "Studio testowe",
+  );
   const save = page.getByRole("button", { name: "Zapisz", exact: true });
   await save.click();
   await expect.poll(() => state.studioSaves).toBe(1);

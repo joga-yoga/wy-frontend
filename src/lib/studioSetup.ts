@@ -1,6 +1,25 @@
 import type { StudioFormValues } from "@/app/account/partner/studio/[studioId]/edit/types";
 import type { StudioIdentity } from "@/components/studio-cta/StudioDiscovery";
 
+import { manageListingPath } from "./directoryPaths";
+import { NAVIGATION_ORIGIN_STORAGE_KEY, readNavigationOrigin } from "./navigation-origin";
+
+// The catalogue hands off only a draft token. Restore the offer only for the
+// branch returned by that draft, never by matching a name or an address.
+export function restoreStudioOffer(identity: StudioIdentity | undefined) {
+  if (identity?.kind !== "directory") return;
+  const entry = readNavigationOrigin(manageListingPath(identity.id));
+  if (entry?.origin !== "/account/partner/offer") return;
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("from", "offer");
+    window.history.replaceState(null, "", url);
+    sessionStorage.removeItem(NAVIGATION_ORIGIN_STORAGE_KEY);
+  } catch {
+    // A blocked history or storage API must not interrupt draft hydration.
+  }
+}
+
 export type SetupSession = {
   operationKey: string;
   studioId?: string;

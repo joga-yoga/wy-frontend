@@ -1,5 +1,6 @@
 "use client";
 import { Download, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { MenuRow } from "@/components/menu/MenuRow";
@@ -19,6 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 import { importsApi } from "./api";
 
 export function ImportEntry() {
+  const fromOffer = useSearchParams().get("from") === "offer";
   const [visible, setVisible] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -69,7 +71,7 @@ export function ImportEntry() {
       </div>
       <div className="overflow-hidden rounded-b2b border bg-white">
         <MenuRow
-          href="/account/partner/studio/import/fitssey"
+          href={`/account/partner/studio/import/fitssey${fromOffer ? "?from=offer" : ""}`}
           title="Przenieś studio z Fitssey"
           subtitle="Sprawdź dane przed importem"
           Icon={Download}

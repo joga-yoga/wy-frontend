@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { AddStudioLink } from "@/components/directory/AddStudioLink";
 import { SelectionChip } from "@/components/ui/selection-chip";
 import { studios } from "@/lib/directoryCopy";
 import type { CityDirectoryPayload } from "@/types/studio";
@@ -35,6 +34,7 @@ export function CityStudioList({ payload }: { payload: CityDirectoryPayload }) {
 
   return (
     <>
+      <AddStudioLink />
       <StyleFilter
         facets={payload.styles}
         active={style}
@@ -82,13 +82,6 @@ export function CityStudioList({ payload }: { payload: CityDirectoryPayload }) {
           </p>
         )}
       </section>
-
-      <footer className="border-t border-gray-100 pt-5">
-        <p className="text-m-descript text-gray-700">Nie ma tu Twojego studia?</p>
-        <Button variant="outline" size="sm" className="mt-2" asChild>
-          <Link href="/studio/dodaj">Dodaj studio</Link>
-        </Button>
-      </footer>
     </>
   );
 }

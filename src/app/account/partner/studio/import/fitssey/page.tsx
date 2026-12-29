@@ -24,10 +24,12 @@ export default function FitsseyConnectPage() {
   const params = useSearchParams();
   const studioId = params.get("studioId") || undefined;
   const context = params.toString();
+  const fromOffer = params.get("from") === "offer";
+  const returnToEditor = params.has("setup") || params.has("draft");
   const backHref = studioId
     ? `/account/partner/menu/studio/${studioId}`
     : context
-      ? `/account/partner/studio/create?step=manual&${context}`
+      ? `/account/partner/studio/create?${returnToEditor ? "step=manual&" : ""}${context}`
       : "/account/partner/menu";
   const [uuid, setUuid] = useState("");
   const [key, setKey] = useState("");
@@ -136,8 +138,8 @@ export default function FitsseyConnectPage() {
         <CardContent>
           {enabled === false ? (
             <p className="text-gray-600">
-              Nowe importy są chwilowo niedostępne. Możesz wrócić do zapisanych importów lub
-              utworzyć studio ręcznie.
+              Nowe importy są chwilowo niedostępne. Możesz wrócić do zapisanych importów lub znaleźć
+              studio w katalogu.
             </p>
           ) : (
             <form onSubmit={connect} className="space-y-5">
@@ -221,7 +223,7 @@ export default function FitsseyConnectPage() {
             <Link
               key={job.id}
               className="flex justify-between gap-3 rounded-xl border bg-white p-4"
-              href={`/account/partner/studio/import/fitssey/${job.id}`}
+              href={`/account/partner/studio/import/fitssey/${job.id}${fromOffer ? "?from=offer" : ""}`}
             >
               <span>
                 Fitssey · {job.source_uuid}
@@ -243,9 +245,11 @@ export default function FitsseyConnectPage() {
           ))}
         </section>
       )}
-      {!studioId && (
+      {!studioId && !returnToEditor && (
         <Button asChild variant="outline">
-          <Link href="/account/partner/studio/create?step=manual">Utwórz studio ręcznie</Link>
+          <Link href={context ? backHref : "/account/partner/studio/create"}>
+            Znajdź swoje studio
+          </Link>
         </Button>
       )}
     </main>

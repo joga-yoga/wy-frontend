@@ -1,12 +1,11 @@
 import { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
 import { StudioCard } from "@/components/common/StudioCard";
+import { AddStudioLink } from "@/components/directory/AddStudioLink";
 import { DetailPageLink } from "@/components/navigation/DetailPageLink";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { Button } from "@/components/ui/button";
 import { getStudiosIndex, getStyleHubs } from "@/lib/api/getCityDirectory";
 import { getDirectorySearch } from "@/lib/api/getDirectorySearch";
 import {
@@ -138,6 +137,7 @@ export default async function StudiosIndexPage({ searchParams }: Props) {
           telefon, a przy {pagedCount} — także style i opis.
         </p>
       </header>
+      <AddStudioLink />
 
       <DirectorySearch />
 
@@ -227,13 +227,6 @@ export default async function StudiosIndexPage({ searchParams }: Props) {
           </div>
         </section>
       )}
-
-      <footer className="border-t border-gray-100 pt-5">
-        <p className="text-m-descript text-gray-700">Nie ma tu Twojego studia?</p>
-        <Button variant="outline" size="sm" className="mt-2" asChild>
-          <Link href="/studio/dodaj">Dodaj studio</Link>
-        </Button>
-      </footer>
     </DirectoryDocument>
   );
 }

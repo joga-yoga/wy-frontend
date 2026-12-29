@@ -7,11 +7,55 @@ export function safeAuthNext(value: string | null | undefined): string | undefin
   return value;
 }
 
-/** The old email-only login URL doubles as its continuation, without device storage. */
+export const invitationInbox = "/account/partner/menu?invitations=1";
+
+/** Both invitation link versions carry the invited address through verification. */
 export function authContinuation(params: Pick<URLSearchParams, "has" | "get">): string | undefined {
-  if (params.has("next")) return safeAuthNext(params.get("next"));
   const email = params.get("email");
-  return email ? `/account/login?email=${encodeURIComponent(email)}` : undefined;
+  const next = safeAuthNext(params.get("next"));
+  if (email && (!params.has("next") || next === "/account/partner")) {
+    return `/account/login?email=${encodeURIComponent(email)}`;
+  }
+  return next;
+}
+
+export function loginContext(next: string | undefined) {
+  if (!next) return;
+  const { pathname, searchParams } = new URL(next, "https://auth.invalid");
+  if (next === invitationInbox || (pathname === "/account/login" && searchParams.has("email"))) {
+    return {
+      title: "Dołącz do zespołu studia",
+      hint: "Użyj adresu, na który przyszło zaproszenie",
+    };
+  }
+  if (pathname.startsWith("/account/partner/studio/import/fitssey")) {
+    return {
+      title: "Wróć do przenoszenia grafiku",
+      hint: "Samo logowanie nie uruchamia importu",
+    };
+  }
+  if (
+    pathname === "/account/partner/studio/create" ||
+    pathname === "/studio/dodaj" ||
+    pathname.startsWith("/studio/dodaj/claim/") ||
+    pathname.startsWith("/studia/przejmij/")
+  ) {
+    return {
+      title: "Zaloguj się, żeby wrócić do danych studia",
+      hint: "Po zalogowaniu sprawdzisz adres i opis przed publikacją",
+    };
+  }
+  if (
+    pathname === "/account/partner/solo-booking" ||
+    (pathname === "/account/partner/instructors/create" &&
+      searchParams.get("returnTo") === "solo") ||
+    pathname.startsWith("/instruktor/dodaj/claim/")
+  ) {
+    return {
+      title: "Zachowaj swój profil nauczyciela",
+      hint: "Użyj adresu, pod którym chcesz prowadzić swoje zajęcia",
+    };
+  }
 }
 
 export async function resolveAuthDestination(
@@ -27,13 +71,12 @@ export async function resolveAuthDestination(
   if (target) {
     const url = new URL(target, "https://auth.invalid");
     if (url.pathname !== "/account/login") return target;
-    // Never navigate back into login indefinitely. Only the legacy email-only
-    // form is resolved here; explicit customer destinations never query invites.
+    // Explicit customer destinations never query invitations.
     const email = url.searchParams.get("email");
     if (email && !url.searchParams.has("next")) {
       if (user && email.trim().toLowerCase() === user.email.trim().toLowerCase()) {
         try {
-          if (await hasInvitation()) return "/account/partner";
+          if (await hasInvitation()) return invitationInbox;
         } catch {
           // Unconfirmed invitations cannot create a role.
         }

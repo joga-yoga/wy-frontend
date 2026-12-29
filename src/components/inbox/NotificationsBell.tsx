@@ -33,10 +33,10 @@ const CHIP_TONE: Record<InboxState, "green" | "amber" | "gray"> = {
  * feeds that used to live on Menu and Rezerwacje — rendering the same row through two code
  * paths is exactly how the contradictory statuses in WY-63 happened.
  */
-export function NotificationsBell() {
+export function NotificationsBell({ openInvitations = false }: { openInvitations?: boolean }) {
   const { toast } = useToast();
   const { refetch: refetchCapabilities } = usePartnerCapabilities();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(openInvitations);
   const [unread, setUnread] = useState(0);
   const [items, setItems] = useState<InboxItem[] | null>(null);
   const [selected, setSelected] = useState<InboxItem | null>(null);
@@ -62,6 +62,10 @@ export function NotificationsBell() {
   useEffect(() => {
     void refreshCount();
   }, [refreshCount]);
+
+  useEffect(() => {
+    if (openInvitations) setIsOpen(true);
+  }, [openInvitations]);
 
   const loadItems = useCallback(async () => {
     try {

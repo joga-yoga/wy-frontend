@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { CancellationPolicyFields } from "@/components/partner/CancellationPolicyFields";
 import { PhoneVerificationDialog } from "@/components/partner/PhoneVerificationDialog";
+import { modeNotice } from "@/components/partner/useBusinessModeConfirmation";
 import { Button } from "@/components/ui/button";
 import { usePartnerCapabilities } from "@/context/PartnerCapabilitiesContext";
 import { useToast } from "@/hooks/use-toast";
@@ -115,6 +116,7 @@ export default function SoloBookingSetupPage() {
         afternoonHoursBefore={afternoonHoursBefore}
         setAfternoonHoursBefore={setAfternoonHoursBefore}
       />
+      {!fromOffer && <p className="text-sm text-muted-foreground">{modeNotice}</p>}
       <div className="flex gap-3">
         <Button
           variant="outline"
