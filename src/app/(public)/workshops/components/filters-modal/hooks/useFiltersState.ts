@@ -48,7 +48,7 @@ export const useFiltersState = (
     urlFilters?.selectedLanguageCode || null,
   );
   const [selectedTags, setSelectedTags] = useState<string[]>(urlFilters?.selectedTags || []);
-  const [format, setFormat] = useState<WorkshopsFormat>((urlFilters as any)?.format ?? "all");
+  const [format, setFormat] = useState<WorkshopsFormat>(urlFilters?.format ?? "all");
 
   const [serverPriceMin, setServerPriceMin] = useState<number | null>(null);
   const [serverPriceMax, setServerPriceMax] = useState<number | null>(null);
@@ -64,6 +64,7 @@ export const useFiltersState = (
       if (urlFilters.selectedLanguageCode !== undefined)
         setSelectedLanguageCode(urlFilters.selectedLanguageCode);
       if (urlFilters.selectedTags !== undefined) setSelectedTags(urlFilters.selectedTags);
+      if (urlFilters.format !== undefined) setFormat(urlFilters.format);
     }
   }, [urlFilters]);
 
