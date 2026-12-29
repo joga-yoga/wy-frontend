@@ -36,17 +36,15 @@ export function StudioDiscovery() {
       aria-label={question}
     >
       <h1 className="text-2xl font-semibold">{question}</h1>
-      <p>
-        Wpisz nazwę i sprawdź adres. Jeśli znajdziesz swoją szkołę, zacznij od tego, co już o niej
-        wiemy.
-      </p>
+      <p>Znajdź swoją szkołę i sprawdź jej dane przed publikacją.</p>
       <label className="block text-sm font-medium">
-        Nazwa studia
+        Nazwa studia lub adres
         <Input
           className="mt-1 bg-white"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           autoComplete="off"
+          maxLength={200}
           placeholder="Wpisz co najmniej 3 znaki"
         />
       </label>

@@ -260,7 +260,9 @@ test("Oferta manual studio setup keeps its return target after save", async ({ p
   await page.goto("/account/partner/offer");
   await page.getByRole("button", { name: /^Utwórz studio/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Wybieram Studio" }).click();
-  await page.getByRole("textbox", { name: "Nazwa studia", exact: true }).fill("Studio testowe");
+  await page
+    .getByRole("textbox", { name: "Nazwa studia lub adres", exact: true })
+    .fill("Studio testowe");
   await page.getByRole("link", { name: "Wpisz dane ręcznie" }).click();
   await expect(page.getByRole("textbox", { name: "Nazwa studia", exact: true })).toHaveValue(
     "Studio testowe",

@@ -101,7 +101,7 @@ export function StudioSearchResults({
           </li>
         ))}
       </ul>
-      <p>Prowadzisz kilka miejsc? Wybierz najpierw jedną lokalizację.</p>
+      {results.length > 1 && <p>Prowadzisz kilka miejsc? Wybierz najpierw jedną lokalizację.</p>}
       {results.some((item) => item.action === "claim") && (
         <p>Sprawdź, co warto poprawić. Sam podgląd niczego nie publikuje.</p>
       )}

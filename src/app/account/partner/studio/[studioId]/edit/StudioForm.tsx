@@ -308,6 +308,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
   useEffect(() => {
     if (!isCreateRoute || !setupKey || !ownerId) return;
     setStudioId(null);
+    setEnrichment(null);
     setPublishedSlug(null);
     setIsLoading(false);
     setLoadError(null);
@@ -370,6 +371,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
     if (!draftToken || !isCreateRoute || readyKey !== contextKey || studioId) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
+    let opened = false;
     async function load() {
       try {
         const { data } = await axiosInstance.get<{
@@ -381,6 +383,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
           source_slug_locked?: boolean;
         }>(`/studio-setup/drafts/${draftToken}`);
         if (!active) return;
+        opened = true;
         sourceIdentity.current = data.identity;
         setIdentity((chosen) => chosen || data.identity);
         setDraftCity(data.profile.city || "");
@@ -416,7 +419,9 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
       } catch (error) {
         if (!active) return;
         const status = isAxiosError(error) ? error.response?.status : undefined;
-        setEnrichment(status === 404 || status === 410 ? "expired" : "failed");
+        setEnrichment(
+          status === 404 || status === 410 ? "expired" : opened ? "failed" : "unavailable",
+        );
       }
     }
     void load();
@@ -907,6 +912,23 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
     );
   }
 
+  if (draftToken && (enrichment === "expired" || enrichment === "unavailable")) {
+    const searchHref =
+      "/account/partner/studio/create" + (params.get("from") === "offer" ? "?from=offer" : "");
+    return (
+      <main className="mx-auto max-w-[600px] space-y-4 px-4 py-8">
+        <p role="alert">Nie udało się otworzyć szkicu.</p>
+        {enrichment === "unavailable" ? (
+          <Button onClick={() => window.location.reload()}>Spróbuj ponownie</Button>
+        ) : (
+          <Link className="underline" href={searchHref}>
+            Wróć do wyszukiwania studia
+          </Link>
+        )}
+      </main>
+    );
+  }
+
   if (loadError) {
     return (
       <main className="min-h-screen bg-muted px-4 py-8">
@@ -969,9 +991,12 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                 </div>
               )}
               <div className="my-4 space-y-3">
-                {!studioId && capabilities && !capabilities.businessMode && params.get("from") !== "offer" && (
-                  <p className="text-sm text-muted-foreground">{modeNotice}</p>
-                )}
+                {!studioId &&
+                  capabilities &&
+                  !capabilities.businessMode &&
+                  params.get("from") !== "offer" && (
+                    <p className="text-sm text-muted-foreground">{modeNotice}</p>
+                  )}
                 {isCreateRoute && !importJob && (
                   <p className="text-sm text-gray-700">
                     Czy zgadza się adres? Czy wiadomo, kto prowadzi? Czy nowa osoba wie, jak się
@@ -991,14 +1016,6 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                 )}
                 {enrichment === "failed" && (
                   <p role="status">Nie udało się uzupełnić danych. Możesz zrobić to ręcznie.</p>
-                )}
-                {enrichment === "expired" && (
-                  <p role="alert">
-                    Nie udało się otworzyć szkicu.{" "}
-                    <Link className="underline" href="/account/partner/studio/create">
-                      Wróć do wyszukiwania studia
-                    </Link>
-                  </p>
                 )}
                 {duplicateResult && (
                   <section className="rounded border p-3" aria-label="Czy to Twoje studio?">

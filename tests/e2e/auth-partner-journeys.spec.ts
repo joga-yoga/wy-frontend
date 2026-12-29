@@ -250,8 +250,11 @@ test("expired studio draft returns to studio search", async ({ page, context }) 
   );
   await page.goto(destination);
   await expect(page.getByText("Nie udało się otworzyć szkicu.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Zapisz", exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: "Wróć do wyszukiwania studia" }).click();
-  await expect(page.getByRole("heading", { name: "Znajdź swoje studio" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Czy Twoje studio jest już w katalogu?" }),
+  ).toBeVisible();
 });
 
 for (const path of [
