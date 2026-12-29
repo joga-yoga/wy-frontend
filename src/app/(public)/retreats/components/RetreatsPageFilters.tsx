@@ -12,7 +12,7 @@ import { useEventsFilter } from "@/context/EventsFilterContext";
 import useIsMobile from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
 
-import { destinations, selectedDestination, setDestination } from "./destinations";
+import { destinations, mapDestinations, selectedDestination, setDestination } from "./destinations";
 
 export const RetreatsPageFilters = () => {
   const {
@@ -237,7 +237,7 @@ export const RetreatsPageFilters = () => {
             aria-label="Kierunki wyjazdów"
             className="flex min-w-0 items-center gap-0.5 overflow-x-auto xl:gap-4"
           >
-            {filterItems.map(({ value, label, Icon }) => (
+            {mapDestinations(filterItems).map(({ value, label, Icon }) => (
               <button
                 key={value}
                 type="button"

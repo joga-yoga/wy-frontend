@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   destinationLabel,
   destinations,
+  mapDestinations,
   selectedDestination,
   setDestination,
 } from "@/app/(public)/retreats/components/destinations";
@@ -84,6 +85,35 @@ for (const [code, name, label, Icon] of [
   assert.equal(query.toString(), "sortBy=price");
 }
 
+const extended = destinations({
+  ...data,
+  countries: [
+    ...data.countries,
+    { country_code: "TZ", name: "Tanzania" },
+    { country_code: "tz", name: "Tanzania" },
+    { country_code: "GR", name: "Greece" },
+    { country_code: "FR", name: "France" },
+    { country_code: "SE", name: "Sweden" },
+  ],
+});
+assert.deepEqual(
+  mapDestinations(extended).map(({ label }) => label),
+  ["Polska", "Indie", "Włochy", "Bali", "Grecja", "Francja"],
+);
+const extendedChips = renderToStaticMarkup(
+  <CountriesSection
+    destinations={extended}
+    selectedDestination="TZ"
+    onDestinationSelect={() => {}}
+  />,
+);
+assert.equal(extendedChips.match(/<svg/g)?.length, 6);
+assert.equal(extendedChips.match(/<img/g)?.length, 2);
+assert.match(extendedChips, /aria-pressed="true"[^>]*>[^]*?TZ\.svg[^]*?>Tanzania<\//);
+assert.match(extendedChips, /SE\.svg/);
+assert.match(extendedChips, />Szwecja</);
+assert.doesNotMatch(extendedChips, /lucide-map-pin/);
+
 const params = new URLSearchParams(
   "country=Indie&sortBy=price&sortOrder=asc&price_max=3000&skip=10",
 );
@@ -103,6 +133,11 @@ assert.equal(
   buildFilterUrl(filters, 950, 8290, params),
   "/wyjazdy?sortBy=price&sortOrder=asc&state_province=Bali&price_max=3000",
 );
+assert.equal(
+  buildFilterUrl({ ...filters, selectedDestination: "TZ" }, 950, 8290, params),
+  "/wyjazdy?sortBy=price&sortOrder=asc&country=TZ&price_max=3000",
+);
+assert.equal(selectedDestination(new URLSearchParams("country=TZ")), "TZ");
 setDestination(params, "Italy");
 assert.equal(params.get("country"), "Italy");
 assert.ok(!params.has("state_province"));
