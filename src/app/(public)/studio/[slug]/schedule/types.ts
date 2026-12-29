@@ -4,6 +4,7 @@ export type { ClassColor };
 
 export interface PublicOccurrence {
   organizer_kind?: "studio" | "solo";
+  is_bookable?: boolean;
   address?: string | null;
   venue_name?: string | null;
   price?: number | null;

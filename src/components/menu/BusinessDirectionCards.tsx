@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { MenuIconTile } from "@/components/menu/MenuRow";
@@ -38,6 +39,12 @@ export function BusinessDirectionCards({ fromOffer = false }: { fromOffer?: bool
 
   return (
     <>
+      <Link
+        href="/account/partner/menu?invitations=1"
+        className="block px-1 pb-2 text-sm text-zinc-700 underline underline-offset-4"
+      >
+        Masz zaproszenie od studia? Otwórz je, żeby dołączyć do zespołu
+      </Link>
       <div className="grid grid-cols-2 items-stretch gap-4">
         {directions.map((direction) => (
           <button
