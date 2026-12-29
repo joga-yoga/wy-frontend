@@ -106,6 +106,7 @@ export function staticSitemap(): MetadataRoute.Sitemap {
     "/instruktor/dodaj",
     "/studio/dodaj",
     "/system-dla-studiow-jogi",
+    "/jak-dzialaja-zapisy",
     "/cennik",
     "/studia",
     ...["/wydarzenia", "/wyjazdy"].flatMap((section) => [

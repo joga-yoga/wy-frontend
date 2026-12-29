@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -62,6 +63,12 @@ export function ScheduleTabs() {
             {content.heading}
           </h2>
           <p className="section-lead mt-2.5">{content.description}</p>
+          <Link
+            href="/jak-dzialaja-zapisy"
+            className="mt-2 inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+          >
+            Wypróbuj zapisy bez zakładania konta
+          </Link>
         </div>
         <div className="mt-5 flex justify-center md:mt-0">
           <Image
