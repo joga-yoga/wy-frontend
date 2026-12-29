@@ -160,3 +160,29 @@ test("legacy catalogue and partner URLs redirect to the matching page", async ({
     expect(response.headers().location, source).toBe(destination);
   }
 });
+
+test("workshop format follows the quick filter when reopening the dialog", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/wydarzenia");
+  await page.getByRole("button", { name: "Tylko niezbędne" }).click();
+  const quick = page.getByRole("button", { name: "Pokaż wydarzenia online" });
+  const open = page.getByRole("button", { name: "Filtruj wydarzenia" });
+  const modal = page.getByRole("dialog", { name: "Filtr", exact: true });
+  await quick.click();
+  await expect(quick).toHaveAttribute("aria-pressed", "true");
+  await open.click();
+  await expect(modal.getByRole("button", { name: "Online", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await modal.getByRole("button", { name: "Pokaż wyniki" }).click();
+  await expect(modal).toBeHidden();
+  await expect(quick).toHaveAttribute("aria-pressed", "true");
+  await quick.click();
+  await expect(quick).toHaveAttribute("aria-pressed", "false");
+  await open.click();
+  await expect(modal.getByRole("button", { name: "Wszystkie", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
