@@ -13,11 +13,7 @@ interface PeriodSectionProps {
   onDateSelect: (from: string | null, to: string | null) => void;
 }
 
-export const PeriodSection = ({
-  startDateFrom,
-  startDateTo,
-  onDateSelect,
-}: PeriodSectionProps) => {
+export const PeriodSection = ({ startDateFrom, startDateTo, onDateSelect }: PeriodSectionProps) => {
   // The URL, preset buttons and calendar all select the same date range.
   const selected = PeriodSets.find(
     (periodSet) => startDateFrom === periodSet.start_date && startDateTo === periodSet.end_date,
