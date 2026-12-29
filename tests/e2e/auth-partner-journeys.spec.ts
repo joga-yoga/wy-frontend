@@ -123,7 +123,7 @@ async function signup(page: Page) {
   await page.getByLabel("Adres e-mail", { exact: true }).fill(email);
   await page.getByRole("button", { name: "Dalej", exact: true }).click();
   await page.locator("#signup-password").fill("fixture-password");
-  await page.getByRole("button", { name: "Zarejestruj się", exact: true }).click();
+  await page.getByRole("button", { name: "Utwórz konto", exact: true }).click();
 }
 
 test("fresh direct business registration continues in another browser without role switching", async ({
@@ -132,10 +132,17 @@ test("fresh direct business registration continues in another browser without ro
   browser,
 }) => {
   const first = await fixture(context);
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(destination);
   await expect(page).toHaveURL(/account\/login\?next=/);
+  await expect(
+    page.getByRole("heading", { name: "Zaloguj się, żeby wrócić do danych studia" }),
+  ).toBeVisible();
   expect(new URL(page.url()).searchParams.get("next")).toBe(destination);
   await signup(page);
+  await expect(
+    page.getByRole("heading", { name: "Sprawdź pocztę i potwierdź adres e-mail" }),
+  ).toBeVisible();
   await expect.poll(() => first.registeredNext).toBe(destination);
   expect(first.creates).toBe(0);
   const fresh = await browser.newContext();
@@ -194,9 +201,10 @@ for (const entry of [
     const state = await fixture(context, { invites: true });
     await session(page);
     await page.goto(entry);
-    await expect(page).toHaveURL(/account\/partner\/offer/);
+    await expect(page).toHaveURL(/account\/partner\/menu\?invitations=1/);
+    await expect(page.getByRole("dialog", { name: "Powiadomienia" })).toBeVisible();
     expect(state.creates).toBe(1);
-    expect(state.inviteReads).toBe(entry.includes("next=") ? 0 : 1);
+    expect(state.inviteReads).toBe(1);
   });
 }
 for (const options of [
@@ -224,13 +232,26 @@ test("legacy signup carries email-only context through verification and OAuth", 
   const state = await fixture(context, { invites: true });
   await page.goto("/account/login?email=owner%40example.com");
   await page.locator("#signup-password").fill("fixture-password");
-  await page.getByRole("button", { name: "Zarejestruj się", exact: true }).click();
+  await page.getByRole("button", { name: "Utwórz konto", exact: true }).click();
   await expect.poll(() => state.registeredNext).toBe("/account/login?email=owner%40example.com");
   await page.goto(
     `/account/auth/callback?token=${token}&next=${encodeURIComponent(state.registeredNext!)}`,
   );
-  await expect(page).toHaveURL(/account\/partner\/offer/);
-  expect(state.creates).toBe(1);
+  await expect(page).toHaveURL(/account\/partner\/menu\?invitations=1/);
+  await expect(page.getByRole("dialog", { name: "Powiadomienia" })).toBeVisible();
+  await expect.poll(() => state.creates).toBe(1);
+});
+
+test("expired studio draft returns to studio search", async ({ page, context }) => {
+  await fixture(context, { partner: true });
+  await session(page);
+  await context.route("**/studio-setup/drafts/public-token", (route) =>
+    route.fulfill({ status: 410, json: {} }),
+  );
+  await page.goto(destination);
+  await expect(page.getByText("Nie udało się otworzyć szkicu.", { exact: false })).toBeVisible();
+  await page.getByRole("link", { name: "Wróć do wyszukiwania studia" }).click();
+  await expect(page.getByRole("heading", { name: "Znajdź swoje studio" })).toBeVisible();
 });
 
 for (const path of [

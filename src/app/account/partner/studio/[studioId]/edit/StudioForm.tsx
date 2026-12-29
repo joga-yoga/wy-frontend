@@ -1,6 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
+import { isAxiosError } from "axios";
 import {
   Copy,
   CreditCard,
@@ -26,6 +27,7 @@ import { SocialLinksField } from "@/components/common/SocialLinksField";
 import { WyImage } from "@/components/custom/WyImage";
 import { DashboardFooter } from "@/components/layout/DashboardFooter";
 import { PhoneVerificationDialog } from "@/components/partner/PhoneVerificationDialog";
+import { modeNotice } from "@/components/partner/useBusinessModeConfirmation";
 import type { StudioCandidate, StudioIdentity } from "@/components/studio-cta/StudioDiscovery";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,10 +46,12 @@ import { useToast } from "@/hooks/use-toast";
 import { amenityIcon } from "@/lib/amenityIcons";
 import { axiosInstance } from "@/lib/axiosInstance";
 import { getCurrencySymbol } from "@/lib/currency";
+import { trackEvent } from "@/lib/mixpanelClient";
 import { sportCardImage } from "@/lib/sportCardImages";
 import {
   readSetup,
   removeSetup,
+  restoreStudioOffer,
   type SetupSession,
   untouchedDraftValues,
   writeSetup,
@@ -167,6 +171,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
   const touchedFields = useRef(new Set<keyof StudioFormValues>());
   const sourceIdentity = useRef<StudioIdentity | undefined>(undefined);
   const operationKey = useRef("");
+  const openedProfile = useRef<string | null>(null);
   const [readyKey, setReadyKey] = useState<string | null>(null);
   const restoredDirty = useRef<(keyof StudioFormValues)[]>([]);
   const [identity, setIdentity] = useState<StudioIdentity | undefined>();
@@ -183,7 +188,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
   const [selectingMatch, setSelectingMatch] = useState(false);
   const [pricingNotesSupported, setPricingNotesSupported] = useState(false);
   const { toast } = useToast();
-  const { refetch: refetchCapabilities } = usePartnerCapabilities();
+  const { capabilities, refetch: refetchCapabilities } = usePartnerCapabilities();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -269,6 +274,18 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
 
   const values = watch();
   const watchedImageIds = values.image_ids ?? [];
+
+  const profileMode = !isCreateRoute ? "edit" : draftToken ? "catalogue" : "manual";
+  const recordOpen = useCallback(() => {
+    const key = JSON.stringify([contextKey, draftToken]);
+    if (openedProfile.current === key) return;
+    openedProfile.current = key;
+    trackEvent("studio_profile_opened", { mode: profileMode });
+  }, [contextKey, draftToken, profileMode]);
+
+  useEffect(() => {
+    if (readyKey === contextKey && !draftToken) recordOpen();
+  }, [readyKey, contextKey, draftToken, recordOpen]);
 
   // Load catalogues
   useEffect(() => {
@@ -371,6 +388,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
         setPublicSource(data.source_public && data.source_slug ? { slug: data.source_slug } : null);
         const incoming = draftFormValues(data.profile);
         if ((data.source_public || data.source_slug_locked) && data.source_slug) {
+          delete incoming.slug;
           setPublishedSlug(data.source_slug);
           setValue("slug", data.source_slug, { shouldDirty: false });
         }
@@ -392,9 +410,13 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
             shouldDirty: false,
           });
         }
+        restoreStudioOffer(data.identity);
+        recordOpen();
         if (data.enrichment_state === "pending") timer = setTimeout(() => void load(), 2500);
-      } catch {
-        if (active) setEnrichment("failed");
+      } catch (error) {
+        if (!active) return;
+        const status = isAxiosError(error) ? error.response?.status : undefined;
+        setEnrichment(status === 404 || status === 410 ? "expired" : "failed");
       }
     }
     void load();
@@ -404,6 +426,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
     };
   }, [
     draftToken,
+    recordOpen,
     isCreateRoute,
     getFieldState,
     getValues,
@@ -638,6 +661,7 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
         });
         return;
       }
+      trackEvent("studio_profile_saved", { mode: profileMode });
       removeSetup(setupKey, ownerId);
       touchedFields.current.clear();
       restoredDirty.current = [];
@@ -945,10 +969,19 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                 </div>
               )}
               <div className="my-4 space-y-3">
+                {!studioId && capabilities && !capabilities.businessMode && params.get("from") !== "offer" && (
+                  <p className="text-sm text-muted-foreground">{modeNotice}</p>
+                )}
+                {isCreateRoute && !importJob && (
+                  <p className="text-sm text-gray-700">
+                    Czy zgadza się adres? Czy wiadomo, kto prowadzi? Czy nowa osoba wie, jak się
+                    zapisać?
+                  </p>
+                )}
                 {importJob && (
                   <Link
                     className="text-sm underline"
-                    href={`/account/partner/studio/import/fitssey${importJob ? `/${encodeURIComponent(importJob)}` : ""}?${new URLSearchParams({ ...(studioId ? { studioId, setup: setupKey } : { setup: setupKey, ...(draftToken ? { draft: draftToken } : {}) }), ...(importBranch ? { importBranch } : {}) }).toString()}`}
+                    href={`/account/partner/studio/import/fitssey${importJob ? `/${encodeURIComponent(importJob)}` : ""}?${new URLSearchParams({ ...(studioId ? { studioId, setup: setupKey } : { setup: setupKey, ...(draftToken ? { draft: draftToken } : {}) }), ...(importBranch ? { importBranch } : {}), ...(params.get("from") === "offer" ? { from: "offer" } : {}) }).toString()}`}
                   >
                     Wróć do importu
                   </Link>
@@ -958,6 +991,14 @@ export function StudioForm({ routeId, initialName = "" }: StudioFormProps) {
                 )}
                 {enrichment === "failed" && (
                   <p role="status">Nie udało się uzupełnić danych. Możesz zrobić to ręcznie.</p>
+                )}
+                {enrichment === "expired" && (
+                  <p role="alert">
+                    Nie udało się otworzyć szkicu.{" "}
+                    <Link className="underline" href="/account/partner/studio/create">
+                      Wróć do wyszukiwania studia
+                    </Link>
+                  </p>
                 )}
                 {duplicateResult && (
                   <section className="rounded border p-3" aria-label="Czy to Twoje studio?">

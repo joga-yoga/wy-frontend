@@ -69,7 +69,7 @@ test("solo entry edits self directly, reuses it and confirms direction before se
   const cookies = page.getByRole("button", { name: "Tylko niezbędne" });
   if (await cookies.isVisible()) await cookies.click();
   await page.getByRole("button", { name: /^Solo Instruktor/ }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Potwierdź i kontynuuj" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Wybieram Solo" }).click();
   await expect(
     page.getByRole("heading", { name: "Uzupełnij swój profil instruktora" }),
   ).toBeVisible();
@@ -88,7 +88,7 @@ test("solo entry edits self directly, reuses it and confirms direction before se
   await page.getByRole("button", { name: "Wróć do oferty" }).click();
   expect((await capabilities(context, identity)).self_instructor_id).toBeNull();
   await page.getByRole("button", { name: /^Solo Instruktor/ }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Potwierdź i kontynuuj" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Wybieram Solo" }).click();
   await expect(name).toHaveValue(identity.name);
   await name.fill("Alicja Instruktorka Testowa");
   await page
@@ -120,7 +120,7 @@ test("solo entry edits self directly, reuses it and confirms direction before se
   // Re-entering with an existing self profile goes straight to business settings.
   await page.goto("/account/partner/offer");
   await page.getByRole("button", { name: /^Solo Instruktor/ }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Potwierdź i kontynuuj" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Wybieram Solo" }).click();
   await expect(page.getByRole("button", { name: "Zapisz ustawienia" })).toBeVisible();
   // Old solo profile URLs also reuse the same identity instead of creating a duplicate.
   await page.goto("/account/partner/instructors/create?returnTo=solo");

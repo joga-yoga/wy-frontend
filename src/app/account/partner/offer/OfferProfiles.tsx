@@ -161,9 +161,6 @@ export function OfferProfiles() {
         <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
           Zarządzanie
         </h2>
-        <p className="px-1 text-sm text-gray-500">
-          Jedno konto, jeden sposób zarządzania. Do drugiego trybu możesz założyć osobne konto
-        </p>
         <BusinessDirectionCards fromOffer />
       </section>
     );

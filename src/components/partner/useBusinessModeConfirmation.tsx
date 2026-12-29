@@ -14,14 +14,17 @@ import {
 
 export type BusinessMode = "studio" | "solo";
 
+export const modeNotice =
+  "Po zapisaniu tego wyboru drugi tryb prowadzenia zajęć wymaga osobnego konta z innym adresem e-mail.";
+
 const copy = {
   studio: {
     title: "Zarządzanie studiem",
-    body: "Wybierasz zarządzanie studiem. Po zapisaniu to konto pozostanie w tym trybie. Aby prowadzić również własny grafik jako samodzielny instruktor, załóż osobne konto z innym adresem e-mail.",
+    label: "Wybieram Studio",
   },
   solo: {
     title: "Własny grafik zajęć",
-    body: "Wybierasz prowadzenie własnych zajęć. Po zapisaniu to konto pozostanie w tym trybie. Aby zarządzać również studiem, załóż osobne konto z innym adresem e-mail.",
+    label: "Wybieram Solo",
   },
 };
 
@@ -71,14 +74,17 @@ export function useBusinessModeConfirmation() {
       >
         <DialogHeader>
           <DialogTitle className="pr-6">{mode && copy[mode].title}</DialogTitle>
-          <DialogDescription>{mode && copy[mode].body}</DialogDescription>
+          <DialogDescription>
+            Studio — zarządzam szkołą i jej grafikiem. Solo — prowadzę własne zapisy jako
+            nauczyciel. {modeNotice}
+          </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => finish(false)}>
             Wróć
           </Button>
           <Button type="button" variant="green" onClick={() => finish(true)}>
-            Potwierdź i kontynuuj
+            {mode && copy[mode].label}
           </Button>
         </DialogFooter>
       </DialogContent>

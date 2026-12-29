@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AddStudioLink } from "@/components/directory/AddStudioLink";
 import { buttonVariants } from "@/components/ui/button";
 import {
   cityMatchPath,
@@ -46,6 +47,7 @@ export function StudioSearchPage({
         <h1 className="text-h-middle text-gray-900">Wyniki dla „{q}”</h1>
         <DirectorySearch key={q} initialQuery={q} />
       </header>
+      <AddStudioLink />
       {!results && <p role="alert">Nie udało się wczytać wyników. Spróbuj ponownie za chwilę.</p>}
       {results && !groups.some(({ items }) => items.length) && (
         <p>Nie znaleziono pasujących miast ani studiów.</p>

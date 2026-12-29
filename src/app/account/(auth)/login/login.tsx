@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { authContinuation, resolveAuthDestination } from "@/lib/auth/destination";
+import { authContinuation, loginContext, resolveAuthDestination } from "@/lib/auth/destination";
 import { hasCurrentInvitation } from "@/lib/auth/invitations";
 import { axiosInstance } from "@/lib/axiosInstance";
 import { getRecordedMode } from "@/lib/partnerMode";
@@ -47,6 +47,7 @@ export function LoginPage() {
   const hasAutoRedirected = useRef(false);
   const hasAutoSubmittedEmail = useRef(false);
   const next = authContinuation(searchParams);
+  const context = loginContext(next);
   const emailParam = searchParams.get("email") || "";
   const authQuery = next ? `?next=${encodeURIComponent(next)}` : "";
   const googleAuthHref = `${process.env.NEXT_PUBLIC_API_ENDPOINT}/auth/google/login${authQuery}`;
@@ -191,7 +192,10 @@ export function LoginPage() {
       </div>
       {step === "email" && (
         <form onSubmit={handleEmailSubmit(onSubmitEmail)} className="space-y-4 max-w-md w-full">
-          <h1 className="text-2xl font-bold text-center pb-2">Zaloguj się lub zarejestruj</h1>
+          <h1 className="text-2xl font-bold text-center">
+            {context?.title ?? "Zaloguj się lub zarejestruj"}
+          </h1>
+          {context && <p className="text-center text-gray-600">{context.hint}</p>}
           <div className="space-y-2">
             <Label htmlFor="auth-email">Adres e-mail</Label>
             <Input
@@ -242,9 +246,12 @@ export function LoginPage() {
               <IoArrowBack className="w-4 h-4" />
               {/* Wstecz */}
             </Button>
-            <h1 className="text-2xl font-bold text-center">Witamy ponownie</h1>
+            <h1 className="text-2xl font-bold text-center">Zaloguj się</h1>
             <div aria-hidden="true" className="h-10 w-10" />
           </div>
+          {context && (
+            <p className="text-center text-gray-600">{emailParam ? context.hint : context.title}</p>
+          )}
           <div className="space-y-2">
             <Label htmlFor="login-password">Hasło</Label>
             <div className="relative">
@@ -304,7 +311,10 @@ export function LoginPage() {
           onSubmit={handlePasswordSubmit(onSubmitPasswordSignup)}
           className="space-y-4 max-w-md w-full"
         >
-          <h1 className="text-2xl font-bold text-center">Zarejestruj się</h1>
+          <h1 className="text-2xl font-bold text-center">Utwórz konto</h1>
+          {context && (
+            <p className="text-center text-gray-600">{emailParam ? context.hint : context.title}</p>
+          )}
           <div className="space-y-2">
             <Label htmlFor="signup-email">Adres e-mail</Label>
             <Input
@@ -346,7 +356,7 @@ export function LoginPage() {
             </div>
           </div>
           <Button type="submit" className="w-full">
-            Zarejestruj się
+            Utwórz konto
           </Button>
           <div className="flex flex-col items-start">
             <p className="text-center text-md font-medium underline mt-2">
@@ -413,12 +423,8 @@ export function LoginPage() {
             </div>
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold">Sprawdź swoją skrzynkę</h1>
-            <p className="text-gray-600">
-              Wysłaliśmy link weryfikacyjny na adres{" "}
-              <span className="font-semibold">{emailValue}</span>. Kliknij w niego, aby aktywować
-              konto.
-            </p>
+            <h1 className="text-2xl font-bold">Sprawdź pocztę i potwierdź adres e-mail</h1>
+            <p className="text-gray-600">{emailValue}</p>
           </div>
           <Button variant="outline" className="w-full" onClick={() => setStep("login")}>
             Powrót do logowania

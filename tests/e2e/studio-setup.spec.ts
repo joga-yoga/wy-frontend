@@ -478,7 +478,7 @@ test("directory owner opens the selected public branch in the existing editor", 
           ...savedStudio,
           name: "Studio Brzoza",
           address: "Leśna 1",
-          slug: "brzoza-north",
+          slug: "outdated-snapshot",
         },
         identity: { kind: "directory", id: "branch-north" },
         enrichment_state: "failed",
@@ -487,7 +487,24 @@ test("directory owner opens the selected public branch in the existing editor", 
       },
     }),
   );
-  await page.goto("/studia/przejmij/branch-north");
+  await page.route("**/studio-setup/search**", (route) =>
+    route.fulfill({
+      json: [
+        {
+          kind: "directory",
+          action: "claim",
+          id: "branch-north",
+          name: "Studio Brzoza",
+          city: "Gdańsk",
+          address: "Leśna 1",
+        },
+      ],
+    }),
+  );
+  await page.goto("/studio/dodaj?from=offer");
+  await page.getByRole("textbox", { name: "Nazwa studia" }).fill("Leśna 1");
+  await page.getByRole("link", { name: "To moje studio" }).click();
+  await expect(page).toHaveURL(/\/studia\/przejmij\/branch-north\?from=offer$/);
   const button = page.getByRole("button", { name: "Sprawdź i uzupełnij profil" });
   await expect(button).toBeEnabled();
   const cookies = page.getByRole("button", { name: "Tylko niezbędne" });
@@ -498,6 +515,11 @@ test("directory owner opens the selected public branch in the existing editor", 
     "Studio Brzoza",
   );
   await expect(page.locator("#slug")).toHaveValue("brzoza-north");
+  await expect(page).toHaveURL(/draft=brzoza-draft&from=offer$/);
+  await expect(page.getByRole("link", { name: "Zobacz profil" })).toHaveAttribute(
+    "href",
+    "/studio/brzoza-north",
+  );
   await expect(page.getByRole("button", { name: "Zapisz", exact: true })).toBeVisible();
   expect(requests).toEqual([{ kind: "directory", id: "branch-north" }]);
 });
