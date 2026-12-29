@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { PeriodSet } from "../types";
 import { FilterInitialData } from "./useFilterInitialData";
 
 export interface FiltersState {
@@ -10,7 +9,6 @@ export interface FiltersState {
   priceMin: number | null;
   priceMax: number | null;
   selectedLanguageCode: string | null;
-  selectedPeriodSet: PeriodSet | null;
 }
 
 export interface FiltersSetters {
@@ -20,13 +18,11 @@ export interface FiltersSetters {
   setPriceMin: (value: number | null) => void;
   setPriceMax: (value: number | null) => void;
   setSelectedLanguageCode: (value: string | null) => void;
-  setSelectedPeriodSet: (value: PeriodSet | null) => void;
 }
 
 export interface FiltersActions {
   clearAll: () => void;
   resetPriceToServer: () => void;
-  resetPeriodToDefault: () => void;
 }
 
 export const useFiltersState = (
@@ -44,9 +40,6 @@ export const useFiltersState = (
   const [priceMax, setPriceMax] = useState<number | null>(urlFilters?.priceMax || null);
   const [selectedLanguageCode, setSelectedLanguageCode] = useState<string | null>(
     urlFilters?.selectedLanguageCode || null,
-  );
-  const [selectedPeriodSet, setSelectedPeriodSet] = useState<PeriodSet | null>(
-    urlFilters?.selectedPeriodSet || null,
   );
 
   const [serverPriceMin, setServerPriceMin] = useState<number | null>(null);
@@ -100,12 +93,6 @@ export const useFiltersState = (
     setPriceMax(serverPriceMax);
   }, [serverPriceMin, serverPriceMax]);
 
-  const resetPeriodToDefault = useCallback(() => {
-    setStartDateFrom(null);
-    setStartDateTo(null);
-    setSelectedPeriodSet(null);
-  }, []);
-
   const clearAll = useCallback(() => {
     setSelectedDestination(null);
     setStartDateFrom(null);
@@ -113,7 +100,6 @@ export const useFiltersState = (
     setPriceMin(serverPriceMin);
     setPriceMax(serverPriceMax);
     setSelectedLanguageCode(null);
-    setSelectedPeriodSet(null);
   }, [serverPriceMin, serverPriceMax]);
 
   return {
@@ -124,7 +110,6 @@ export const useFiltersState = (
       priceMin,
       priceMax,
       selectedLanguageCode,
-      selectedPeriodSet,
     } as FiltersState,
     setters: {
       setSelectedDestination,
@@ -133,12 +118,10 @@ export const useFiltersState = (
       setPriceMin,
       setPriceMax,
       setSelectedLanguageCode,
-      setSelectedPeriodSet,
     } as FiltersSetters,
     actions: {
       clearAll,
       resetPriceToServer,
-      resetPeriodToDefault,
     } as FiltersActions,
     serverData: {
       serverPriceMin,

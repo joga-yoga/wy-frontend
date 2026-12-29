@@ -1,3 +1,5 @@
+import { parseISO } from "date-fns";
+
 import { Price } from "@/app/(public)/retreats/components/filters-modal/types";
 import { CURRENCY_SYMBOLS } from "@/lib/currency";
 
@@ -30,7 +32,7 @@ export function formatDateRange(startDate: string, endDate: string): string {
   ];
 
   const formatSingleDate = (dateStr: string): string => {
-    const date = new Date(dateStr);
+    const date = parseISO(dateStr);
     const day = date.getDate();
     const month = monthNames[date.getMonth()];
     const year = date.getFullYear();

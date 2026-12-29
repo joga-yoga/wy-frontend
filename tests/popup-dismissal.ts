@@ -18,6 +18,9 @@ export async function expectIntactDismissal(
     )
     .toBe(false);
   const frames = await popup.evaluateHandle((element) => {
+    const overlay = element
+      .closest('[data-slot="dialog-portal"]')
+      ?.querySelector('[data-slot="dialog-overlay"]');
     function snapshot() {
       const { top, height } = element.getBoundingClientRect();
       return {
@@ -26,6 +29,7 @@ export async function expectIntactDismissal(
         top,
         center: top + height / 2,
         opacity: Number(getComputedStyle(element).opacity),
+        overlayOpacity: overlay?.isConnected ? Number(getComputedStyle(overlay).opacity) : 0,
         inputs: [
           ...element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea"),
         ].map((input) => input.value),
@@ -65,9 +69,15 @@ export async function expectIntactDismissal(
   }
   if (motion === "fade-in-place") {
     expect(report.closing.some((frame) => frame.opacity < report.before.opacity)).toBe(true);
-    for (const { center } of report.closing) {
-      expect(Math.abs(center - report.before.center)).toBeLessThan(1);
+    expect(report.before.overlayOpacity).toBe(1);
+    let previous = report.before;
+    for (const frame of report.closing) {
+      expect(Math.abs(frame.center - report.before.center)).toBeLessThan(1);
+      expect(frame.opacity).toBeLessThanOrEqual(previous.opacity);
+      expect(frame.overlayOpacity).toBeLessThanOrEqual(previous.overlayOpacity);
+      previous = frame;
     }
+    expect(previous.overlayOpacity).toBeLessThan(1);
   }
   if (motion === "slide-down") {
     expect(report.closing.some((frame) => frame.top > report.before.top)).toBe(true);

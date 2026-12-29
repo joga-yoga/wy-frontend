@@ -10,7 +10,6 @@ import CountriesSection from "@/app/(public)/retreats/components/filters-modal/s
 import LanguagesSection from "@/app/(public)/retreats/components/filters-modal/sections/LaguageSection";
 import PeriodSection from "@/app/(public)/retreats/components/filters-modal/sections/PeriodSection";
 import PriceSection from "@/app/(public)/retreats/components/filters-modal/sections/PriceSection";
-import { PeriodSet } from "@/app/(public)/retreats/components/filters-modal/types";
 import { buildFilterUrl } from "@/app/(public)/retreats/components/filters-modal/utils/validation";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,7 +53,6 @@ export const FiltersModal = ({
       priceMin: searchParams.get("price_min") ? Number(searchParams.get("price_min")) : null,
       priceMax: searchParams.get("price_max") ? Number(searchParams.get("price_max")) : null,
       selectedLanguageCode: searchParams.get("language"),
-      selectedPeriodSet: null,
     };
   }, [searchParams, isOpen]);
 
@@ -104,18 +102,6 @@ export const FiltersModal = ({
     setters.setSelectedLanguageCode(newValue);
   };
 
-  const handlePeriodSelect = (periodSet?: PeriodSet) => {
-    validation.resetPricesIfInvalid(setters.setPriceMin, setters.setPriceMax);
-
-    if (!periodSet || filters.selectedPeriodSet?.name === periodSet.name) {
-      actions.resetPeriodToDefault();
-    } else {
-      setters.setSelectedPeriodSet(periodSet);
-      setters.setStartDateFrom(periodSet.start_date);
-      setters.setStartDateTo(periodSet.end_date);
-    }
-  };
-
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
@@ -149,8 +135,6 @@ export const FiltersModal = ({
             startDateFrom={filters.startDateFrom}
             startDateTo={filters.startDateTo}
             onDateSelect={handleDateSelect}
-            selectedPeriodSet={filters.selectedPeriodSet}
-            onPeriodSelect={handlePeriodSelect}
           />
           <hr />
           <PriceSection

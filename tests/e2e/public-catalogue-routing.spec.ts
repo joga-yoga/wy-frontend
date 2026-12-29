@@ -104,6 +104,30 @@ test("the homepage links to both catalogues and the mobile tabs connect them", a
   await expect(page.getByRole("heading", { name: "Pokaż swoją jogę" })).toBeVisible();
 });
 
+for (const [path, trigger] of [
+  ["/wydarzenia", "Filtruj wydarzenia"],
+  ["/wyjazdy", "Filtry wyjazdów"],
+]) {
+  test(`closing filters on ${path} fades the dialog and backdrop without flashing`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.route("**/public/filters", (route) =>
+      route.fulfill({ json: { price_min: 50, price_max: 500 } }),
+    );
+    await page.goto(path);
+    await page.getByRole("button", { name: "Tylko niezbędne" }).click();
+    await page.getByRole("button", { name: trigger }).click();
+    const popup = page.getByRole("dialog", { name: "Filtr", exact: true });
+    await expectIntactDismissal(
+      popup,
+      () => popup.locator('[data-slot="dialog-close"]').click(),
+      "fade-in-place",
+    );
+    await expect(page.locator('[data-slot="dialog-overlay"]')).not.toBeAttached();
+  });
+}
+
 test("workshop sorting, search and filter reset stay on the catalogue", async ({ page }) => {
   await page.goto("/wydarzenia");
   await page.getByRole("button", { name: "Tylko niezbędne" }).click();

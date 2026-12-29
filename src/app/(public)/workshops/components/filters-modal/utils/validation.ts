@@ -8,7 +8,6 @@ export const isDefaultFilterState = (
   const hasNonPriceFilters =
     filters.selectedCityName !== null ||
     filters.selectedLanguageCode !== null ||
-    filters.selectedPeriodSet !== null ||
     filters.startDateFrom !== null ||
     filters.startDateTo !== null ||
     (filters.selectedTags && filters.selectedTags.length > 0) ||

@@ -2,6 +2,7 @@
 
 import "react-day-picker/style.css";
 
+import { parseISO } from "date-fns";
 import { pl } from "date-fns/locale";
 import React, { useState } from "react";
 import { DateRange, DayPicker, getDefaultClassNames } from "react-day-picker";
@@ -21,8 +22,8 @@ export default function Calendar({ startDateFrom, startDateTo, onDateSelect }: C
     if (!startDateFrom && !startDateTo) return undefined;
 
     return {
-      from: startDateFrom ? new Date(startDateFrom) : undefined,
-      to: startDateTo ? new Date(startDateTo) : undefined,
+      from: startDateFrom ? parseISO(startDateFrom) : undefined,
+      to: startDateTo ? parseISO(startDateTo) : undefined,
     };
   }, [startDateFrom, startDateTo]);
 
@@ -47,11 +48,11 @@ export default function Calendar({ startDateFrom, startDateTo, onDateSelect }: C
   // Update calendar months when external dates are selected
   React.useEffect(() => {
     if (startDateFrom) {
-      const fromDate = new Date(startDateFrom);
+      const fromDate = parseISO(startDateFrom);
       setFirstCalendarMonth(new Date(fromDate.getFullYear(), fromDate.getMonth(), 1));
 
       if (startDateTo) {
-        const toDate = new Date(startDateTo);
+        const toDate = parseISO(startDateTo);
         // If end date is in different month, show it in second calendar
         if (
           fromDate.getMonth() !== toDate.getMonth() ||
