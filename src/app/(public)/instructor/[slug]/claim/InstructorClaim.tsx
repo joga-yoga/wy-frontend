@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { ContactForm } from "@/components/page-contents/(info)/ContactPageContent";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { clearAuthStorage } from "@/lib/auth/logoutChain";
@@ -149,15 +150,12 @@ export function InstructorClaim({ slug }: { slug: string }) {
           </p>
         )}
         {view?.state === "claimed" && <p>Ten profil jest już powiązany z kontem.</p>}
-        {view?.state === "manual" && !error && <p>Pomożemy Ci potwierdzić, że to Twój profil.</p>}
         {view?.state === "owner" && view.instructor_id ? (
           <Button className="w-full" variant="green" size="cta" asChild>
             <Link href={editor(view.instructor_id)}>Edytuj profil</Link>
           </Button>
         ) : view?.state === "manual" ? (
-          <Button className="w-full" variant="green" size="cta" asChild>
-            <Link href={`/contact?instructor=${encodeURIComponent(slug)}`}>Napisz do nas</Link>
-          </Button>
+          <ContactForm key={slug} instructor={slug} initialEmail={user?.email} />
         ) : (
           (view || error) &&
           (!confirm || view?.state !== "available" || error) && (
