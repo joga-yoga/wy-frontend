@@ -36,7 +36,7 @@ export const faqItems = [
     ],
   },
   {
-    question: "Kto pomoże mi uruchomić system, gdy utknę na migracji lub konfiguracji?",
+    question: "Jak rozliczane są zapisy?",
     answer: [
       "Od 101 zapisu opłata wynosi 0,25 zł za każdą kolejną rejestrację. W planie Flex nie ma miesięcznego abonamentu, więc płatność pojawia się tylko wtedy, gdy liczba zapisów przekroczy bezpłatny limit 100.",
       "Faktura zostanie wystawiona dopiero po przekroczeniu 100 zł łącznych naliczonych opłat.",

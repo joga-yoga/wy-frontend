@@ -1,9 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import type { CancellationFinance } from "../../src/app/account/bookings/CancellationSettlement";
+import type { MyInquiryItem } from "../../src/app/account/types";
 
 async function setup(page: Page) {
   const state = {
+    inquiries: [] as MyInquiryItem[],
     useOwnedSession: false,
     isPast: false,
     summary: {
@@ -107,9 +109,9 @@ async function setup(page: Page) {
             duration_minutes: 75,
           },
         ],
-        inquiries: [],
+        inquiries: state.inquiries,
         upcoming_count: 1,
-        inquiry_count: 0,
+        inquiry_count: state.inquiries.length,
       };
     return route.fulfill({ json });
   });
@@ -124,6 +126,28 @@ async function open(page: Page, query = "") {
 }
 
 const fact = (page: Page, label: string) => page.getByText(label, { exact: true }).locator("..");
+
+test("answering a question never confirms a place", async ({ page }) => {
+  const { inquiries } = await setup(page);
+  inquiries.push({
+    id: "question",
+    kind: "question",
+    event_type: "retreat",
+    event_title: "Joga nad morzem",
+    created_at: "2026-01-01T10:00:00Z",
+    status: "open",
+    is_past: false,
+  });
+  await page.goto("/account/bookings");
+  await expect(page.getByText("Zapytanie wysłane")).toBeVisible();
+  inquiries[0].status = "handled";
+  await page.reload();
+  await expect(page.getByText("Odpowiedziano", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Potwierdzone|Rezerwacja potwierdzona/i)).toHaveCount(0);
+  inquiries[0].status = "open";
+  await page.reload();
+  await expect(page.getByText("Zapytanie wysłane")).toBeVisible();
+});
 
 test("organizer cancellation remains in the account and reads the owned settlement", async ({
   page,

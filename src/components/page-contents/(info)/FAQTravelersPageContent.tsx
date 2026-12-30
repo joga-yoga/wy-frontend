@@ -5,17 +5,17 @@ export const FAQTravelersPageContent = ({ project }: { project: "retreats" | "wo
     {
       question: "1. Jak działa joga.yoga?",
       answer:
-        "Wyjazdy.yoga to prosta i przejrzysta platforma, która łączy osoby szukające wyjazdów jogowych z ich organizatorami. Nie sprzedajemy biletów ani nie pobieramy żadnych opłat – pokazujemy Ci wydarzenia, a następnie przekazujemy bezpośredni kontakt do organizatora. Dzięki temu możesz od razu zapytać o szczegóły i zarezerwować miejsce bez pośredników.",
+        "Na joga.yoga możesz porównać terminy, programy i ceny wyjazdów. Szczegóły udziału ustalasz z organizatorem.",
     },
     {
-      question: "2. Czy muszę zakładać konto albo podawać dane osobowe?",
+      question: "2. Czy muszę mieć konto?",
       answer:
-        "Nie. Nie zbieramy żadnych danych użytkowników – nie prosimy o imię, nazwisko, maila czy numer telefonu. Przeglądasz ofertę anonimowo, a gdy coś Cię zainteresuje, kontaktujesz się bezpośrednio z organizatorem.",
+        "Wyjazdy możesz przeglądać bez konta. Zaloguj się, jeśli chcesz wysłać pytanie przez formularz na joga.yoga.",
     },
     {
-      question: "3. Czy platforma przechowuje moje dane albo wykorzystuje je marketingowo?",
+      question: "3. Jakie dane otrzyma organizator?",
       answer:
-        "Nie. Nie gromadzimy i nie sprzedajemy danych. Nasza filozofia jest prosta: chcemy być miejscem inspiracji i przejrzystych informacji, a nie bazą marketingową. Twoja prywatność jest w pełni bezpieczna.",
+        "Razem z pytaniem przekazujemy organizatorowi adres e-mail z Twojego konta, żeby mógł Ci odpowiedzieć.",
     },
     {
       question: "4. Dlaczego publikacja i korzystanie z platformy jest darmowe?",
@@ -25,7 +25,7 @@ export const FAQTravelersPageContent = ({ project }: { project: "retreats" | "wo
     {
       question: "5. Kto odpowiada za rezerwacje i płatności?",
       answer:
-        "Całość ustalasz bezpośrednio z organizatorem wyjazdu. To on przyjmuje zgłoszenia, pobiera opłaty i ustala zasady anulacji. Wyjazdy.yoga nie bierze udziału w transakcjach i nie odpowiada za rozliczenia – jesteśmy neutralnym łącznikiem.",
+        "Miejsce potwierdza organizator. Z nim ustalasz też sposób płatności i zasady rezygnacji. Samo wysłanie pytania nie oznacza rezerwacji.",
     },
     {
       question: "6. Jak mogę znaleźć odpowiedni wyjazd?",
@@ -45,7 +45,7 @@ export const FAQTravelersPageContent = ({ project }: { project: "retreats" | "wo
     {
       question: "9. Jak wygląda kontakt z organizatorem?",
       answer:
-        "Na stronie każdego wydarzenia znajdziesz dane kontaktowe: e-mail, telefon lub link do formularza rezerwacyjnego. Wystarczy, że wybierzesz dogodny sposób i skontaktujesz się bezpośrednio.",
+        "Wybierz „Zapytaj o miejsce” na stronie wyjazdu. Jeśli nie widzisz tej opcji, sprawdź, czy w opisie lub na profilu organizatora znajdziesz dane kontaktowe.",
     },
     {
       question: "10. Czy mogę mieć pewność, że oferta jest prawdziwa?",
@@ -120,12 +120,11 @@ export const FAQTravelersPageContent = ({ project }: { project: "retreats" | "wo
     {
       question: "24. Co wyróżnia joga.yoga od innych stron?",
       answer:
-        "<ul class='list-disc list-inside pl-4'><li>brak ukrytych opłat,</li><li>brak zbierania danych,</li><li>wszystkie opisy w języku polskim,</li><li>prostota i przejrzystość,</li><li>dbałość o kulturę i autentyczność jogi.</li></ul>",
+        "<ul class='list-disc list-inside pl-4'><li>brak ukrytych opłat,</li><li>przeglądanie wyjazdów bez konta,</li><li>wszystkie opisy w języku polskim,</li><li>prostota i przejrzystość,</li><li>dbałość o kulturę i autentyczność jogi.</li></ul>",
     },
     {
       question: "25. Jak mogę być na bieżąco z nowymi wyjazdami?",
-      answer:
-        "Po prostu odwiedzaj stronę regularnie. Nie wysyłamy newsletterów, bo nie zbieramy Twojego maila. Możesz też dodać stronę do zakładek albo obserwować nas w mediach społecznościowych.",
+      answer: "Dodaj listę wyjazdów do zakładek lub obserwuj nas w mediach społecznościowych.",
     },
   ];
 

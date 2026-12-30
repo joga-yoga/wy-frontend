@@ -14,7 +14,7 @@ import {
   SectionDivider,
   SourceUrlForm,
 } from "@/components/event-cta/EventCtaShared";
-import { InstagramIcon, MeditationPoseIcon } from "@/components/event-cta/WorkshopCtaIcons";
+import { InstagramIcon } from "@/components/event-cta/WorkshopCtaIcons";
 import {
   AccountProcessIcon,
   ArrowDownIcon,
@@ -36,23 +36,23 @@ const AUTH_IMPORT_WORKSHOP_HREF = `/account/login?next=${encodeURIComponent(CREA
 
 const processSteps: CtaProcessStep[] = [
   {
-    title: "Stwórz sowje konto",
-    description: "Profil pozwala zarządzać wydarzeniami, zapisami i danymi kontaktowymi",
+    title: "Załóż konto",
+    description: "Na swoim koncie możesz edytować wydarzenia.",
     icon: AccountProcessIcon,
   },
   {
-    title: "Tworzenie strony wydarzenia",
-    description: "Generowanie strony na podstawie linku lub wprowadzonych danych",
+    title: "Przygotuj szkic",
+    description: "Wklej link do opisu warsztatu lub kursu.",
     icon: SparklesProcessIcon,
   },
   {
-    title: "Edycja szczegółów",
-    description: "Zmiana szczegółów informacji, dodawanie zdjęć, sprawdzanie ceny",
+    title: "Uzupełnij szczegóły",
+    description: "Dodaj zdjęcia, sprawdź termin i cenę.",
     icon: EditProcessIcon,
   },
   {
-    title: "Publikacja",
-    description: "Uczestnicy mogą już go zobaczyć i się zapisać",
+    title: "Opublikuj stronę",
+    description: "Twoje wydarzenie jest już widoczne na joga.yoga.",
     icon: PublishProcessIcon,
   },
 ];
@@ -61,42 +61,30 @@ const pageProperties: CtaPageProperty[] = [
   {
     title: "Opis praktyki i temat spotkania",
     icon: ShortDescriptionIcon,
-    className: "order-1",
   },
   {
     title: "Cena, termin i czas trwania",
     icon: PriceDateIcon,
-    className: "order-2 md:order-2",
   },
   {
     title: "Miejsce lub format online",
     icon: LocationIcon,
-    className: "order-3 md:order-3",
-  },
-  {
-    title: "Opis praktyki i temat spotkania",
-    icon: MeditationPoseIcon,
-    className: "order-4 md:order-4",
   },
   {
     title: "Profil prowadzącego / nauczyciela",
     icon: InstructorIcon,
-    className: "order-5 md:order-5",
   },
   {
     title: "Galeria zdjęć i opisy miejsca",
     icon: GalleryIcon,
-    className: "order-6 md:order-6",
   },
   {
     title: "Informacje praktyczne",
     icon: PracticalInfoIcon,
-    className: "order-7 md:order-7",
   },
   {
     title: "Kontakt i zapisy",
     icon: ContactIcon,
-    className: "order-8 md:order-8",
   },
 ];
 
@@ -226,10 +214,10 @@ function InstagramProofCard() {
       </div>
       <div className="min-w-0">
         <p className="text-[15px] font-medium leading-[18px] text-[#27272A]">
-          Instagram zaprasza. Strona wydarzenia porządkuje decyzję
+          Zaproś na Instagramie
         </p>
         <p className="mt-1 text-[15px] leading-[18px] text-[#71717A]">
-          Post może zapowiedzieć spotkanie, a strona przechowuje szczegóły, terminy i zapisy.
+          W relacji dodaj link do strony z programem i terminami.
         </p>
       </div>
     </div>
@@ -271,17 +259,17 @@ function BenefitsSection() {
             />
           </div>
           <BenefitCopy
-            title="Rezerwacje od razu"
-            description="Uczestnik widzi szczegóły wydarzenia i od razu może się zapisać"
+            title="Dla kogo są zajęcia?"
+            description="Napisz, czy można dołączyć bez wcześniejszej praktyki."
           />
           <BenefitCopy
             title="Mniej pytań przed zapisami"
-            description="Najważniejsze informacje są dostępne w jednym miejscu: dla kogo jest wydarzenie, co zabrać, ile kosztuje i kto prowadzi"
+            description="Podpowiedz, co zabrać i jak trafić na miejsce."
           />
           <InstagramProofCard />
           <BenefitCopy
-            title="Publiczny link do promocji"
-            description="Jedna strona do wysłania, udostępnienia i zapisów"
+            title="Jeden link do wydarzenia"
+            description="Udostępnij go na stronie studia lub wyślij grupie."
           />
         </div>
       </div>
@@ -301,8 +289,8 @@ function PropertiesSection() {
       <PagePropertiesGrid
         properties={pageProperties}
         className="mt-6 grid gap-y-2 md:grid-cols-3 md:gap-x-20 md:gap-y-4"
-        itemClassName="gap-4 md:h-6 md:order-none"
-        textClassName="text-[15px] font-medium leading-[24px] text-[#52525B] md:whitespace-nowrap md:text-[20px] md:leading-[30px]"
+        itemClassName="gap-4"
+        textClassName="text-[15px] font-medium leading-[24px] text-[#52525B] md:text-[20px] md:leading-[30px]"
       />
     </section>
   );
