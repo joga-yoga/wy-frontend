@@ -14,14 +14,12 @@ import { InstructorProfileContent } from "./InstructorProfileContent";
 
 interface InstructorPageContentProps {
   data: InstructorDetails;
-  claimContact: string;
   schedulePreview?: InstructorPublicSchedulePreviewResponse | null;
   studios?: StudioCardData[];
 }
 
 export function InstructorPageContent({
   data,
-  claimContact,
   schedulePreview,
   studios = [],
 }: InstructorPageContentProps) {
@@ -47,7 +45,7 @@ export function InstructorPageContent({
                 closeLabel="Zamknij"
                 className="max-h-[90dvh] overflow-y-auto rounded-2xl sm:max-w-sm"
               >
-                <InstructorClaim key={slug} slug={slug} contact={claimContact} inDialog />
+                <InstructorClaim key={slug} slug={slug} inDialog />
               </DialogContent>
             </Dialog>
           </footer>

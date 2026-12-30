@@ -8,7 +8,6 @@ import { getLiveInstructor } from "@/lib/api/getInstructor";
 import { getInstructorSchedulePreview } from "@/lib/api/getInstructorSchedulePreview";
 import { getInstructorStudios } from "@/lib/api/getInstructorStudios";
 import { getOgImageUrl } from "@/lib/imageHelpers";
-import { instructorClaimContact } from "@/lib/instructorClaim";
 import { buildInstructorJsonLd, buildPageMetadata } from "@/lib/seo";
 
 interface InstructorPageProps {
@@ -94,12 +93,7 @@ export default async function InstructorPage({ params }: InstructorPageProps) {
           })}
         />
       )}
-      <InstructorPageContent
-        data={data}
-        claimContact={instructorClaimContact(data.instructor.slug ?? slug)}
-        schedulePreview={schedulePreview}
-        studios={studios}
-      />
+      <InstructorPageContent data={data} schedulePreview={schedulePreview} studios={studios} />
     </>
   );
 }

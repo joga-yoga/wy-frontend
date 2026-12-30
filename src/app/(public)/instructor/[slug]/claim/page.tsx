@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
 import { InstructorClaim } from "@/components/page-contents/instructor/components/InstructorClaim";
-import { instructorClaimContact, instructorClaimSlug } from "@/lib/instructorClaim";
+import { instructorClaimSlug } from "@/lib/instructorClaim";
 
 export const metadata: Metadata = {
   title: "Dostęp do profilu nauczyciela | joga.yoga",
@@ -32,12 +32,7 @@ export default async function InstructorClaimPage({
       >
         Wróć do profilu
       </Link>
-      <InstructorClaim
-        key={`${slug}:${ticket ?? ""}`}
-        slug={slug}
-        ticket={ticket}
-        contact={instructorClaimContact(slug)}
-      />
+      <InstructorClaim key={`${slug}:${ticket ?? ""}`} slug={slug} ticket={ticket} />
     </main>
   );
 }
