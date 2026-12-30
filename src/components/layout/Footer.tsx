@@ -173,7 +173,9 @@ const FooterBottom = ({ onOpenCookieSettings }: { onOpenCookieSettings: () => vo
   );
 };
 
-export const Footer: React.FC = () => {
+// The prerendered homepage and the browser can see different pathnames.
+// Let the page select its link tree before hydration.
+export const Footer: React.FC<{ isHome?: boolean }> = ({ isHome = false }) => {
   const params = useParams();
   const pathname = usePathname();
   const isInstructorDraftTechnicalPage =
@@ -196,7 +198,6 @@ export const Footer: React.FC = () => {
         ? "retreats"
         : "workshops";
   const sectionPrefix = project === "retreats" ? "/wyjazdy" : "/wydarzenia";
-  const isHome = pathname === "/";
   const sections = buildFooterSections(sectionPrefix, project, isHome);
 
   const handleOpenCookieSettings = () => {

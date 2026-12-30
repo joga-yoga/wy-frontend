@@ -25,7 +25,7 @@ export default function HomePage() {
       <PartnersPageContent />
       <CookieConsentManager />
       <Suspense fallback={null}>
-        <Footer />
+        <Footer isHome />
       </Suspense>
     </>
   );
