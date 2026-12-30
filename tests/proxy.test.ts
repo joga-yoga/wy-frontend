@@ -141,7 +141,11 @@ async function run() {
         proxy(new NextRequest("https://joga.yoga" + url + n), {} as NextFetchEvent);
       globalThis.fetch = async () => Response.json({}, { status: 500 });
       assert.equal((await pageResponse("2")).status, 503);
-      globalThis.fetch = async () => Response.json({ total: 21 });
+      globalThis.fetch = async (input) => {
+        const path = section === "wyjazdy" ? "/retreats/public" : "/public/events/catalogue";
+        assert.equal(new URL(String(input)).pathname, path);
+        return Response.json({ total: 21 });
+      };
       const next = await pageResponse("2");
       assert.equal(next.status, 200);
       assert.equal(next.headers.get("link"), "<https://joga.yoga" + url + '2>; rel="canonical"');

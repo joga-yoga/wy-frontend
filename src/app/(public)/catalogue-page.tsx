@@ -2,8 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
-import { getRetreats } from "@/lib/api/retreats";
-import { getWorkshops } from "@/lib/api/workshops";
 import {
   catalogueOffset,
   cataloguePath,
@@ -15,18 +13,22 @@ import { buildPageMetadata } from "@/lib/seo";
 type CatalogueParams = Promise<{ number: string }>;
 
 const catalogues = {
-  wyjazdy: { project: "retreats", label: "Wyjazdy z jogą", load: getRetreats },
-  wydarzenia: { project: "workshops", label: "Warsztaty i kursy jogi", load: getWorkshops },
+  wyjazdy: { project: "retreats", label: "Wyjazdy z jogą" },
+  wydarzenia: { project: "workshops", label: "Warsztaty i kursy jogi" },
 } as const;
 
-export async function cataloguePage(section: OfferCatalogue, params: CatalogueParams) {
+export async function cataloguePage<T>(
+  section: OfferCatalogue,
+  params: CatalogueParams,
+  load: (params: URLSearchParams) => Promise<{ items: T[]; total: number }>,
+) {
   // Cards format dates relative to the current year. Render at request time
   // so Next includes the card links in HTML instead of a client-only fallback.
   await connection();
   const { number } = await params;
   const offset = catalogueOffset(number);
   if (offset === null) notFound();
-  const { project, label, load } = catalogues[section];
+  const { project, label } = catalogues[section];
   const { items, total } = await load(
     new URLSearchParams({ skip: String(offset), limit: String(EVENTS_PER_PAGE) }),
   );
