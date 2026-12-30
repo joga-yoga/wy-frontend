@@ -30,6 +30,19 @@ import { publicReturnHref } from "@/lib/publicReturn";
 import { PassTicketCard } from "./passes/PassTicketCard";
 import type { MyBookingsResponse, MyPassWalletOut } from "./types";
 
+function bookingsSubtitle(summary: MyBookingsResponse) {
+  const { upcoming_count: upcoming, inquiry_count: inquiries, bookings } = summary;
+  const counts = [];
+  if (upcoming > 0) {
+    counts.push(`${upcoming} ${plural(upcoming, "rezerwacja", "rezerwacje", "rezerwacji")}`);
+  }
+  if (inquiries > 0) {
+    counts.push(`${inquiries} ${plural(inquiries, "zapytanie", "zapytania", "zapytań")}`);
+  }
+  if (counts.length) return counts.join(" · ");
+  return bookings?.length ? "Brak nadchodzących rezerwacji" : "Brak rezerwacji";
+}
+
 /**
  * B2C profile hub (spec-b2b §7) — no tab bar in B2C (would conflict with public
  * pages' own bottom bars); this is the one screen reached from the header avatar.
@@ -97,15 +110,6 @@ export default function AccountHubPage() {
 
   const identity = personLabel(user?.name, user?.email ?? "");
 
-  const bookingsSubtitle = summary
-    ? [
-        summary.upcoming_count > 0 ? `${summary.upcoming_count} nadchodzące` : null,
-        summary.inquiry_count > 0 ? `${summary.inquiry_count} zapytanie` : null,
-      ]
-        .filter(Boolean)
-        .join(" · ") || "Brak rezerwacji"
-    : "";
-
   return (
     <div className="min-h-[100dvh] bg-background pb-28">
       <SetLastMode mode="b2c" />
@@ -155,7 +159,7 @@ export default function AccountHubPage() {
           </MenuIconTile>
           <div className="min-w-0 flex-1">
             <p className="text-base font-semibold text-gray-900">Twoje rezerwacje</p>
-            <p className="text-sm text-gray-500">{bookingsSubtitle}</p>
+            <p className="text-sm text-gray-500">{summary && bookingsSubtitle(summary)}</p>
           </div>
           <ChevronRight size={16} className="shrink-0 text-gray-400" />
         </Link>

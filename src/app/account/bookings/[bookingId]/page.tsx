@@ -1,5 +1,6 @@
 "use client";
 
+import { isAxiosError } from "axios";
 import { AlertTriangle, ChevronLeft } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
@@ -27,6 +28,7 @@ import { isSubstitutionVisible } from "@/lib/scheduleSubstitution";
 import { cn } from "@/lib/utils";
 import { isAtOrPastWarsawWallClock } from "@/lib/warsawWallClock";
 
+import { BookingLoadError } from "../BookingLoadError";
 import { type CancellationFinance, CancellationSettlement } from "../CancellationSettlement";
 
 /**
@@ -129,7 +131,7 @@ function ReservationDetailContent() {
   const [detail, setDetail] = useState<OccurrenceDetail | null>(null);
   const [summary, setSummary] = useState<BookingSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState<"missing" | "failed" | null>(null);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
 
@@ -142,8 +144,9 @@ function ReservationDetailContent() {
   }, [loading, user, router, params.bookingId]);
 
   const load = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
     try {
-      setNotFound(false);
       const { data: booking } = await axiosInstance.get<BookingSummary>(
         `/bookings/${params.bookingId}`,
       );
@@ -162,8 +165,8 @@ function ReservationDetailContent() {
         .get<OccurrenceDetail>(`/public/occurrences/${booking.occurrence_id}/detail`)
         .then(({ data }) => setDetail(data))
         .catch(() => setDetail(null));
-    } catch {
-      setNotFound(true);
+    } catch (error) {
+      setLoadError(isAxiosError(error) && error.response?.status === 404 ? "missing" : "failed");
     } finally {
       setIsLoading(false);
     }
@@ -259,7 +262,9 @@ function ReservationDetailContent() {
       </header>
 
       <div className="mx-auto max-w-md">
-        {notFound || (!detail && !summary) ? (
+        {loadError === "failed" ? (
+          <BookingLoadError message="Nie udało się wczytać rezerwacji." onRetry={load} />
+        ) : loadError === "missing" || (!detail && !summary) ? (
           <p className="px-4 py-16 text-center text-sm text-gray-400">
             Nie znaleźliśmy tej rezerwacji.
           </p>
