@@ -75,7 +75,7 @@ export function ReservationBox({
               }
               className="text-m-sunscript-font md:text-sub-descript-18 text-gray-500 underline cursor-pointer"
             >
-              Zasady anulacji
+              Zasady rezygnacji
             </button>
           )}
         </div>

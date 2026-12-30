@@ -168,12 +168,12 @@ export const EventMainContent: React.FC<EventMainContentProps> = ({
               <div className="h-8 w-8 flex items-center justify-center border-2 border-yellow-500 rounded-full text-gray-500 text-subheader">
                 {getCurrencySymbol(event.currency)}
               </div>
-              Cena obejmuje
+              Szczegóły oferty
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
               {event.price_includes && event.price_includes.length > 0 && (
                 <div>
-                  <h3 className="text-m-header md:text-subheader text-gray-800">Wliczone w cenę</h3>
+                  <h3 className="text-m-header md:text-subheader text-gray-800">W cenie</h3>
                   <ul className="list-disc pl-5 text-m-sunscript-font md:text-sub-descript-18 text-gray-500 space-y-1 mt-2">
                     {event.price_includes.map((item, index) => (
                       <li key={index}>{item}</li>
@@ -185,7 +185,7 @@ export const EventMainContent: React.FC<EventMainContentProps> = ({
                 {event.price_excludes && event.price_excludes.length > 0 && (
                   <div>
                     <h3 className="text-m-header md:text-subheader text-gray-800">
-                      Nie wliczone w cenę
+                      We własnym zakresie
                     </h3>
 
                     <ul className="list-disc pl-5 text-m-sunscript-font md:text-sub-descript-18 text-gray-500 space-y-1 mt-2">
@@ -198,7 +198,7 @@ export const EventMainContent: React.FC<EventMainContentProps> = ({
                 {event.paid_attractions && event.paid_attractions.length > 0 && (
                   <div>
                     <h3 className="text-m-header md:text-subheader text-gray-800">
-                      Dodatkowe atrakcje za dopłatą
+                      Opcjonalnie za dopłatą
                     </h3>
                     <ul className="list-disc pl-5 text-m-sunscript-font md:text-sub-descript-18 text-gray-500 space-y-1 mt-2">
                       {event.paid_attractions.map((item, index) => (

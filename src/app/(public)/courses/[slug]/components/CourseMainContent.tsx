@@ -495,7 +495,7 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
         <>
           <hr className="mt-6" />
           <div className="pt-6">
-            <h2 className="text-xl font-semibold mb-3">Polityka rezygnacji</h2>
+            <h2 className="text-xl font-semibold mb-3">Zasady rezygnacji</h2>
             <div className="text-gray-600 leading-relaxed">
               {formatMultiLineText(event.cancellation_policy!)}
             </div>

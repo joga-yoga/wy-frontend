@@ -90,7 +90,7 @@ export const EventSidebar: React.FC<EventSidebarProps> = ({
                     <CustomSkillLevelIcon className="h-8 w-8 text-slate-600" />
                   </div>
                   <div>
-                    <p className="text-m-header md:text-subheader">Poziom Yogi</p>
+                    <p className="text-m-header md:text-subheader">Poziom zaawansowania</p>
                     <p className="text-m-descript md:text-sub-descript-18 text-gray-500">
                       {event.skill_level
                         .map((level) => skillLevelTranslations[level] || level)

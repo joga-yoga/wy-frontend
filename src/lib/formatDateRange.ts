@@ -119,37 +119,14 @@ export function formatDateRange(startDateStr?: string | null, endDateStr?: strin
     endDate = actualEndDate;
   }
 
-  const currentYear = currentOfferYear();
-
-  if (isSameDay(startDate, endDate)) {
-    // If the dates are the same, just format that single date
-    return formatSingleDate(startDate);
-  } else if (isSameMonth(startDate, endDate) && isSameYear(startDate, endDate)) {
-    // Dates in the same month and year: "5–6 kwi"
-    if (startDate.getFullYear() === currentYear) {
-      // 'd' (day) and 'd MMM' (day abbreviated month)
-      return `${format(startDate, "d")}-${format(endDate, "d MMM")}`;
-    } else {
-      // 'd' (day) and 'd MMM yyyy' (day abbreviated month year)
-      // Example output: "5–6 kwi 2023"
-      return `${format(startDate, "d")}-${format(endDate, "d MMM yyyy")}`;
-    }
-  } else if (isSameYear(startDate, endDate)) {
-    // Dates in different months but the same year: "31 lip – 1 sie"
-    if (startDate.getFullYear() === currentYear) {
-      // 'MMM d' (abbreviated month day) for both
-      // Example output: "31 lip – 1 sie"
-      return `${format(startDate, "MMM d")} - ${format(endDate, "MMM d")}`;
-    } else {
-      // 'MMM d yyyy' (abbreviated month day year) for both
-      // Example output: "31 lip 2023 – 1 sie 2023"
-      return `${format(startDate, "MMM d yyyy")} - ${format(endDate, "MMM d yyyy")}`;
-    }
-  } else {
-    // Dates in different years: "31 lip 2023 – 1 sie 2024"
-    // 'MMM d yyyy' (abbreviated month day year) for both
-    return `${format(startDate, "MMM d yyyy")} - ${format(endDate, "MMM d yyyy")}`;
+  if (isSameDay(startDate, endDate)) return formatSingleDate(startDate);
+  if (isSameMonth(startDate, endDate)) {
+    return `${format(startDate, "d")}–${formatSingleDate(endDate)}`;
   }
+  if (isSameYear(startDate, endDate)) {
+    return `${format(startDate, "d MMM")} – ${formatSingleDate(endDate)}`;
+  }
+  return `${format(startDate, "d MMM yyyy")} – ${format(endDate, "d MMM yyyy")}`;
 }
 
 export function formatTimeAgo(dateStr: string | Date): string {
