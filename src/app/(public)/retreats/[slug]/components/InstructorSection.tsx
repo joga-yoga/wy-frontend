@@ -15,7 +15,7 @@ export const InstructorSection: React.FC<InstructorSectionProps> = ({ event }) =
   }
 
   return (
-    <div className="space-y-5 md:space-y-8">
+    <div className="flex flex-col gap-5 md:gap-8">
       <h2 className="text-listing-description md:text-h-middle text-gray-800">Instruktor</h2>
       {event.instructors.map((instructor) => {
         const card = (
