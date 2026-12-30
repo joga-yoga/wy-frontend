@@ -1,8 +1,8 @@
 "use client";
 
-import FilterItem from "@/app/(public)/retreats/components/filters-modal/components/FilterItem";
+import { SelectionChip } from "@/components/ui/selection-chip";
 
-import { WorkshopsFilterInitialData } from "../hooks/useFilterInitialData";
+import type { WorkshopsFilterInitialData } from "../hooks/useFilterInitialData";
 
 interface CitiesSectionProps {
   initialData: WorkshopsFilterInitialData | null | undefined;
@@ -19,13 +19,25 @@ const CitiesSection = ({ initialData, selectedCityName, onSelect }: CitiesSectio
     <div className="mx-7 my-11">
       <p className="text-sub-descript-18 md:text-descr-under-big-head">Miasto</p>
       <div className="flex flex-wrap gap-x-[12px] gap-y-4 mt-5">
-        {cities.map((city) => (
-          <FilterItem
-            key={city.name}
-            title={city.name}
-            isSelected={selectedCityName === city.name}
-            onClick={() => onSelect(city.name)}
-          />
+        {cities.map(({ name, Icon }) => (
+          <SelectionChip
+            key={name}
+            selected={selectedCityName === name}
+            onClick={() => onSelect(name)}
+            icon={
+              Icon && (
+                // The toolbar SVGs include a caption below y=62. Crop it out beside the label.
+                <Icon
+                  viewBox="0 -14 75 75"
+                  overflow="hidden"
+                  className="-translate-y-0.5 stroke-current stroke-[1.5px]"
+                  strokeLinejoin="round"
+                />
+              )
+            }
+          >
+            {name}
+          </SelectionChip>
         ))}
       </div>
     </div>
