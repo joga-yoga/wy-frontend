@@ -26,7 +26,7 @@ assert.equal(render([]), "");
 const single = render([retreat]);
 assert.match(single, /href="\/wyjazdy\/siedlisko-ciszy"/);
 assert.match(single, /Kamieńczyk/);
-assert.match(single, /14-16 maj 2031/);
+assert.match(single, /14–16 maj 2031/);
 assert.doesNotMatch(single, /00:00|Bezpłatne|zł|Wydarzenia|Kursy/);
 
 const multiple = render([

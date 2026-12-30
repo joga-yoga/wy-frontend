@@ -77,7 +77,10 @@ const retreat = renderToStaticMarkup(
 assert.equal(retreat.match(/200.00 zł/g)?.length, 1);
 assert.equal(retreat.match(/studio-a/g)?.length, 1);
 assert.match(retreat, /1 maj/);
-assert.doesNotMatch(retreat, /Wyślij zapytanie|Zapytaj o miejsce|>Kontakt<|Zasady anulacji|<form/);
+assert.doesNotMatch(
+  retreat,
+  /Wyślij zapytanie|Zapytaj o miejsce|>Kontakt<|Zasady rezygnacji|<form/,
+);
 const workshop = renderToStaticMarkup(
   <EventSidebar
     event={{

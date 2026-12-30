@@ -19,6 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 import { loginRedirectHref, submitInquiry } from "@/lib/inquiries";
 
 import type { EventDetail } from "../types";
+import { OfferOrganizers } from "./OfferOrganizers";
 
 const titles = {
   courses: "Zapytaj o kurs",
@@ -125,6 +126,7 @@ export function ReservationModal({ event, isOpen, onOpenChange, project }: Reser
                 {available ? titles[project] : "Kontakt z organizatorem"}
               </DialogTitle>
               <DialogDescription className="break-words">{event.title}</DialogDescription>
+              <OfferOrganizers organizers={event.organizers} newTab />
             </DialogHeader>
             <div className="flex items-start gap-3 rounded-2xl bg-zinc-50 p-3.5 text-sm leading-5 text-zinc-700">
               <Info aria-hidden className="mt-0.5 size-4 shrink-0" />

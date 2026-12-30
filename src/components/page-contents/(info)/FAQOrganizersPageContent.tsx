@@ -93,12 +93,12 @@ export const FAQOrganizersPageContent = ({ project }: { project: "retreats" | "w
         "Wymień opcjonalne usługi (masaże, konsultacje ajurwedyjskie, wycieczki). Podaj przybliżone ceny lub zakres („od… do…”), jeśli możesz.",
     },
     {
-      question: "19) Zasady anulowania rezerwacji – po co?",
+      question: "19) Jak opisać zasady rezygnacji?",
       answer:
-        "Jasna polityka rezygnacji obniża lęk przed przedpłatą i wyraźnie podnosi skłonność do zapisu. Podaj czarno na białym: do kiedy pełny zwrot, kiedy częściowy, kiedy zamiana na inny termin, czy jest możliwość przekazania miejsca innej osobie.",
+        "Napisz, do kiedy zwracasz całą kwotę, a kiedy tylko część. Wyjaśnij, czy można zmienić termin lub przekazać miejsce innej osobie.",
     },
     {
-      question: "20) Przykładowy szablon Cancellation Policy",
+      question: "20) Przykładowe zasady rezygnacji",
       answer:
         "<ul class='list-disc list-inside pl-4'><li>do 30 dni przed przyjazdem: 95% zwrotu</li><li>29–14 dni: 50% zwrotu lub przeniesienie na inny termin</li><li>&lt;14 dni: brak zwrotu, możliwa odsprzedaż miejsca / przekazanie znajomemu</li></ul><p class='mt-2'>Dopasuj do realiów Twojego miejsca – ważne, żeby było krótko i czytelnie.</p>",
     },
@@ -130,7 +130,7 @@ export const FAQOrganizersPageContent = ({ project }: { project: "retreats" | "w
     {
       question: "26) Co najczęściej opóźnia publikację?",
       answer:
-        "Brak zdjęć, niejasna cena/zakres świadczeń, brak zasad anulacji, obietnice „cudów” lub treści sprzeczne z prawem/etyką.",
+        "Brak zdjęć, niejasna cena/zakres świadczeń, brak zasad rezygnacji, obietnice „cudów” lub treści sprzeczne z prawem/etyką.",
     },
     {
       question: "27) Czy mogę edytować ofertę po publikacji?",
@@ -165,7 +165,7 @@ export const FAQOrganizersPageContent = ({ project }: { project: "retreats" | "w
     {
       question: "33) Jak zwiększyć konwersję z karty wydarzenia?",
       answer:
-        "Kompletne pola, wyraźne zdjęcie główne, klarowna cena i polityka rezygnacji, konkretna sekcja „Warto wiedzieć”, aktywny link do formularza, plus 1-2 „atrakcje premium” (np. bania/ognisko).",
+        "Kompletne pola, wyraźne zdjęcie główne, jasno podana cena i zasady rezygnacji, konkretna sekcja „Warto wiedzieć”, aktywny link do formularza, plus 1-2 „atrakcje premium” (np. bania/ognisko).",
     },
     {
       question: "34) Jak promować wydarzenie po publikacji?",

@@ -2,6 +2,7 @@ import { PublicLink } from "@/components/navigation/PublicLink";
 import { buttonVariants } from "@/components/ui/button";
 
 import type { EventDetail } from "../types";
+import { OfferOrganizers } from "./OfferOrganizers";
 
 const catalogues = {
   retreats: { href: "/wyjazdy", label: "Zobacz aktualne wyjazdy" },
@@ -30,21 +31,7 @@ export function OfferAvailability({
 
   return (
     <section aria-label="Organizator i dostępność" className="space-y-1 text-sm text-gray-500">
-      {organizers?.map(({ name, slug }, i) => (
-        <p key={slug ?? i}>
-          Organizator:{" "}
-          {slug ? (
-            <PublicLink
-              href={`/studio/${encodeURIComponent(slug)}`}
-              className="font-medium text-gray-800 underline underline-offset-2 hover:text-primary"
-            >
-              {name}
-            </PublicLink>
-          ) : (
-            <span className="font-medium text-gray-800">{name}</span>
-          )}
-        </p>
-      ))}
+      <OfferOrganizers organizers={organizers} />
       {status && <p className="font-medium text-gray-900">{status}</p>}
       {catalogue && (
         <PublicLink

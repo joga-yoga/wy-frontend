@@ -35,7 +35,7 @@ export const FAQTravelersPageContent = ({ project }: { project: "retreats" | "wo
     {
       question: "7. Na co zwracać uwagę w opisie wydarzenia?",
       answer:
-        "Zwróć uwagę na:<ul class='list-disc list-inside pl-4 mt-2'><li>program dnia – czy pasuje do Twoich oczekiwań,</li><li>poziom zaawansowania – czy jest dla początkujących, czy raczej zaawansowanych,</li><li>cena i co obejmuje – nocleg, wyżywienie, zajęcia, dodatkowe atrakcje,</li><li>politykę anulacji – dobrze, jeśli organizator jasno opisuje zasady zwrotów.</li></ul>",
+        "Zwróć uwagę na:<ul class='list-disc list-inside pl-4 mt-2'><li>program dnia – czy pasuje do Twoich oczekiwań,</li><li>poziom zaawansowania – czy jest dla początkujących, czy raczej zaawansowanych,</li><li>cena i co obejmuje – nocleg, wyżywienie, zajęcia, dodatkowe atrakcje,</li><li>zasady rezygnacji – sprawdź, kiedy możesz otrzymać zwrot.</li></ul>",
     },
     {
       question: "8. Czy wszystkie wydarzenia są w Polsce?",
@@ -73,9 +73,9 @@ export const FAQTravelersPageContent = ({ project }: { project: "retreats" | "wo
         "Przeczytaj dokładnie opis wydarzenia. Sprawdź, co jest w cenie, a co trzeba zabrać ze sobą (mata, wygodne ubranie, buty na trekking, jeśli przewidziane są wycieczki). W razie wątpliwości pytaj organizatora – on zna najlepiej szczegóły.",
     },
     {
-      question: "15. Co z anulacją wyjazdu?",
+      question: "15. Jakie są zasady rezygnacji z wyjazdu?",
       answer:
-        "Zasady rezygnacji ustala organizator. Dlatego warto zwrócić uwagę na „Cancellation Policy” w opisie. Jeśli nie ma jej w ofercie – zapytaj organizatora przed rezerwacją.",
+        "Ustala je organizator. Przed rezerwacją sprawdź w sekcji „Zasady rezygnacji”, do kiedy możesz zrezygnować i na jaki zwrot możesz liczyć.",
     },
     {
       question: "16. Czy muszę znać angielski na wyjazdach zagranicznych?",
@@ -105,7 +105,7 @@ export const FAQTravelersPageContent = ({ project }: { project: "retreats" | "wo
     {
       question: "21. Jakie są najczęstsze błędy uczestników?",
       answer:
-        "<ul class='list-disc list-inside pl-4'><li>rezerwacja bez sprawdzenia, co obejmuje cena,</li><li>brak zapoznania się z polityką anulacji,</li><li>spakowanie się „na oko”, bez przeczytania listy rzeczy,</li><li>niepotwierdzenie szczegółów z organizatorem.</li></ul><p class='mt-2'>Warto o tym pamiętać, by uniknąć rozczarowań.</p>",
+        "<ul class='list-disc list-inside pl-4'><li>rezerwacja bez sprawdzenia, co obejmuje cena,</li><li>pominięcie zasad rezygnacji,</li><li>spakowanie się „na oko”, bez przeczytania listy rzeczy,</li><li>niepotwierdzenie szczegółów z organizatorem.</li></ul><p class='mt-2'>Warto o tym pamiętać, by uniknąć rozczarowań.</p>",
     },
     {
       question: "22. Czy joga.yoga organizuje wydarzenia?",

@@ -210,6 +210,10 @@ const server = createServer(async (req, res) => {
       id: "7385ebf5-9932-4e8d-ae2b-6e9a1ca0144a",
       slug: "spiral-question",
       title: "Hatha joga dla początkujących",
+      organizers: [
+        { name: "Studio Światło", slug: "popup-fixture" },
+        { name: "Drugi organizator", slug: null },
+      ],
       is_public: true,
       can_inquire: true,
       can_contact_organizer: true,

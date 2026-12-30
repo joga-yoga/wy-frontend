@@ -31,7 +31,7 @@ assert.deepEqual(upcoming.courses, [
     kind: "course",
     href: "/kursy/joga-od-podstaw",
     title: "Joga od podstaw",
-    dateLabel: "sty 14 2031 - lut 25 2031",
+    dateLabel: "14 sty – 25 lut 2031",
     timeLabel: null,
     excerpt: "Bielsko-Biała",
     priceLabel: "385 zł",
