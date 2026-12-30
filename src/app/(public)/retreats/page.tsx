@@ -39,6 +39,7 @@ const RetreatResults = async (props: PageProps) => {
     }
   });
 
+  const query = params.toString();
   const data = await getRetreats(params).catch((err) => {
     console.error("Failed to fetch retreats on server:", err);
     return null;
@@ -46,7 +47,7 @@ const RetreatResults = async (props: PageProps) => {
   if (!data) {
     return <p className="text-center text-red-600 py-10">Nie udało się wczytać wyjazdów.</p>;
   }
-  return <RetreatsList initialEvents={data.items} initialTotal={data.total} />;
+  return <RetreatsList query={query} initialEvents={data.items} initialTotal={data.total} />;
 };
 
 const RetreatsPage = (props: PageProps) => {

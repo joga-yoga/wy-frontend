@@ -1,13 +1,13 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
 
 import { DetailPageLink } from "@/components/navigation/DetailPageLink";
-import { Button } from "@/components/ui/button";
+import { OfferLoadMore } from "@/components/navigation/OfferLoadMore";
 import { Separator } from "@/components/ui/separator";
 import { useEventsFilter } from "@/context/EventsFilterContext";
 import { axiosInstance } from "@/lib/axiosInstance";
+import { EVENTS_PER_PAGE, nextCatalogueLink } from "@/lib/offerPagination";
 import { prepareSearchParams } from "@/lib/prepareSearchParams";
 
 import { Event } from "../types";
@@ -16,19 +16,24 @@ import EventCard from "./EventCard";
 interface RetreatsListProps {
   initialEvents: Event[];
   initialTotal: number;
+  offset?: number;
+  query?: string;
 }
 
-const EVENTS_PER_PAGE = 10;
-
-const RetreatsList: React.FC<RetreatsListProps> = ({ initialEvents, initialTotal }) => {
-  const searchParams = useSearchParams();
+const RetreatsList: React.FC<RetreatsListProps> = ({
+  initialEvents,
+  initialTotal,
+  offset = 0,
+  query = "",
+}) => {
+  const searchParams = new URLSearchParams(query);
   const { debouncedSearchTerm, isBookmarksActive, bookmarkedEventIds } = useEventsFilter();
 
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const [loading, setLoading] = useState<boolean>(false);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [skip, setSkip] = useState<number>(initialEvents.length);
+  const [skip, setSkip] = useState<number>(offset + initialEvents.length);
   const [totalEvents, setTotalEvents] = useState<number>(initialTotal);
 
   // Sync with server data when URL params change (reflected in initialEvents)
@@ -37,10 +42,10 @@ const RetreatsList: React.FC<RetreatsListProps> = ({ initialEvents, initialTotal
     if (!isBookmarksActive) {
       setEvents(initialEvents);
       setTotalEvents(initialTotal);
-      setSkip(initialEvents.length);
+      setSkip(offset + initialEvents.length);
       setError(null);
     }
-  }, [initialEvents, initialTotal, isBookmarksActive]);
+  }, [initialEvents, initialTotal, isBookmarksActive, offset]);
 
   const getBookmarkedEvents = useCallback(async () => {
     if (bookmarkedEventIds.length === 0) return [];
@@ -89,7 +94,7 @@ const RetreatsList: React.FC<RetreatsListProps> = ({ initialEvents, initialTotal
     setIsLoadingMore(true);
     setError(null);
     try {
-      const params = new URLSearchParams(searchParams.toString());
+      const params = new URLSearchParams(query);
 
       // Override/ensure these params are correct for pagination
       params.set("limit", EVENTS_PER_PAGE.toString());
@@ -154,14 +159,11 @@ const RetreatsList: React.FC<RetreatsListProps> = ({ initialEvents, initialTotal
       </div>
       {events.length > 0 && skip < totalEvents && !isBookmarksActive && (
         <div className="text-center mt-8">
-          <Button
-            variant="default"
-            size="lg"
-            onClick={handleLoadMore}
-            disabled={loading || isLoadingMore}
-          >
-            {isLoadingMore ? "Ładowanie..." : "Pokaż więcej"}
-          </Button>
+          <OfferLoadMore
+            href={nextCatalogueLink("wyjazdy", skip, searchParams)}
+            busy={loading || isLoadingMore}
+            onLoad={handleLoadMore}
+          />
         </div>
       )}
     </>

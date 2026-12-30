@@ -33,6 +33,7 @@ export function buildPageMetadata({
   path,
   image,
   noIndex = false,
+  canonicalInHeader = false,
 }: {
   project: SeoProject;
   title: string;
@@ -40,6 +41,7 @@ export function buildPageMetadata({
   path: string;
   image?: string;
   noIndex?: boolean;
+  canonicalInHeader?: boolean;
 }): Metadata {
   const canonical = absoluteUrl(project, path);
   const images = [image || PROJECT_SEO.defaultImage];
@@ -48,7 +50,7 @@ export function buildPageMetadata({
     title,
     description,
     alternates: {
-      canonical,
+      ...(!canonicalInHeader && { canonical }),
       languages: {
         pl: canonical,
       },
@@ -83,6 +85,18 @@ function compactRecord<T extends Record<string, unknown>>(record: T) {
   );
 }
 
+// Google's event experience needs an in-person component and a real venue.
+// Suppressing this script has no effect on a listing's visibility or indexing.
+export function shouldRenderOfferEvent(event: EventDetail) {
+  return Boolean(
+    event.phase !== "completed" &&
+      !(event.is_online && !event.is_onsite) &&
+      event.location &&
+      event.start_date &&
+      event.title?.trim(),
+  );
+}
+
 export function buildEventJsonLd({
   project,
   path,
@@ -94,25 +108,39 @@ export function buildEventJsonLd({
   event: EventDetail;
   imageUrl?: string;
 }) {
+  const isListing = /^\/(wyjazdy|wydarzenia|kursy)\//.test(path);
+  const performers = isListing
+    ? event.instructors
+        ?.filter(({ name }) => name?.trim())
+        .map(({ name, slug }) =>
+          compactRecord({
+            "@type": "Person",
+            name: name.trim(),
+            url: slug ? absoluteUrl(project, "/instruktor/" + encodeURIComponent(slug)) : undefined,
+          }),
+        )
+    : undefined;
   const calendarDates = path.startsWith("/kursy/") || path.startsWith("/wyjazdy/");
   const country = event.location?.country_code || event.location?.country;
   const { firstVenue } = offerFacts(event);
-  const location = event.location
-    ? compactRecord({
-        "@type": "Place",
-        name: event.location.title || event.location.city || event.location.country,
-        address: compactRecord({
-          "@type": "PostalAddress",
-          streetAddress: [event.location.address_line1, event.location.address_line2]
-            .filter(Boolean)
-            .join(", "),
-          addressLocality: event.location.city,
-          addressRegion: event.location.state_province,
-          postalCode: event.location.postal_code,
-          addressCountry: event.location.country,
-        }),
-      })
-    : undefined;
+  const onlineOnly = isListing && event.is_online && !event.is_onsite;
+  const location =
+    !onlineOnly && event.location
+      ? compactRecord({
+          "@type": "Place",
+          name: event.location.title || event.location.city || event.location.country,
+          address: compactRecord({
+            "@type": "PostalAddress",
+            streetAddress: [event.location.address_line1, event.location.address_line2]
+              .filter(Boolean)
+              .join(", "),
+            addressLocality: event.location.city,
+            addressRegion: event.location.state_province,
+            postalCode: event.location.postal_code,
+            addressCountry: event.location.country,
+          }),
+        })
+      : undefined;
 
   return compactRecord({
     "@context": "https://schema.org",
@@ -129,6 +157,7 @@ export function buildEventJsonLd({
         ? "https://schema.org/MixedEventAttendanceMode"
         : "https://schema.org/OnlineEventAttendanceMode"
       : "https://schema.org/OfflineEventAttendanceMode",
+    performer: performers?.length ? performers : undefined,
     organizer: event.organizers?.map(({ name, slug }) =>
       compactRecord({
         "@type": "Organization",
@@ -156,7 +185,10 @@ export function buildEventJsonLd({
             location,
           ]
         : location,
+    // A public listing can only receive inquiries. Keep the existing class contract
+    // separate until listings actually have a checkout for a particular event.
     offers:
+      !isListing &&
       event.price != null &&
       event.can_inquire !== false &&
       event.phase !== "completed" &&

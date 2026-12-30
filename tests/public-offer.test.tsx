@@ -8,7 +8,8 @@ import { EventSidebar } from "@/app/(public)/retreats/[slug]/components/EventSid
 import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/OfferAvailability";
 import type { EventDetail } from "@/app/(public)/retreats/[slug]/types";
 import { formatTime } from "@/components/page-contents/instructor/components/helpers";
-import { buildEventJsonLd } from "@/lib/seo";
+import { catalogueOffset, cataloguePath, nextCatalogueLink } from "@/lib/offerPagination";
+import { buildEventJsonLd, buildPageMetadata, shouldRenderOfferEvent } from "@/lib/seo";
 
 assert.equal(formatTime("2031-02-12"), null);
 assert.equal(formatTime("2031-02-12T00:00:00Z"), null);
@@ -28,6 +29,19 @@ const event = {
   location: { city: "Zakopane" },
   occurrences: [{ id: "1", start_time: "2099-05-01T10:00:00Z", end_time: "2099-05-01T23:59:59Z" }],
 } as EventDetail;
+assert.equal(shouldRenderOfferEvent(event), true);
+assert.equal(shouldRenderOfferEvent({ ...event, phase: "cancelled" }), true);
+assert.equal(shouldRenderOfferEvent({ ...event, is_online: false, price: 0 }), true);
+for (const missing of [
+  { phase: "completed" as const },
+  { is_online: true, is_onsite: false },
+  { title: " " },
+  { location: null },
+  { start_date: "" },
+]) {
+  assert.equal(shouldRenderOfferEvent({ ...event, ...missing }), false);
+}
+
 const ld = buildEventJsonLd({ project: "workshops", path: "/kursy/edition", event });
 assert.match(String(ld.eventAttendanceMode), /MixedEventAttendanceMode/);
 assert.doesNotMatch(JSON.stringify(ld), /InStock|Offer/);
@@ -129,7 +143,6 @@ assert.doesNotMatch(
   renderToStaticMarkup(<CourseSidebar event={{ ...event, phase: "completed" }} />),
   /Zobacz aktualne/,
 );
-console.log("public-offer.test.tsx: ok");
 
 for (const path of ["/kursy/test", "/wyjazdy/test"]) {
   const dates = buildEventJsonLd({
@@ -140,3 +153,102 @@ for (const path of ["/kursy/test", "/wyjazdy/test"]) {
   assert.equal(dates.startDate, "2031-02-12");
   assert.equal(dates.endDate, "2031-02-14");
 }
+
+const instructor = {
+  id: "1",
+  name: "Anna",
+  slug: "anna",
+  image_id: null,
+  short_bio: null,
+  description: null,
+};
+for (const path of ["/wyjazdy/edition", "/wydarzenia/edition", "/kursy/edition"]) {
+  const project = path.startsWith("/wyjazdy/") ? "retreats" : "workshops";
+  const meta = buildPageMetadata({
+    project,
+    path,
+    title: event.title,
+    description: "description",
+    canonicalInHeader: true,
+  });
+  assert.equal(meta.alternates?.canonical, undefined);
+  assert.equal(meta.alternates?.languages?.pl, "https://joga.yoga" + path);
+  assert.equal(meta.openGraph?.url, "https://joga.yoga" + path);
+  for (const can_inquire of [true, false, undefined]) {
+    const data = buildEventJsonLd({
+      project,
+      path,
+      event: {
+        ...event,
+        can_inquire,
+        instructors: [
+          instructor,
+          { ...instructor, id: "2", name: "Barbara", slug: null },
+          { ...instructor, id: "3", name: "  " },
+        ],
+      },
+    });
+    assert.equal("offers" in data, false);
+    assert.equal(data.url, meta.openGraph?.url);
+    assert.deepEqual(data.performer, [
+      { "@type": "Person", name: "Anna", url: "https://joga.yoga/instruktor/anna" },
+      { "@type": "Person", name: "Barbara" },
+    ]);
+    assert.deepEqual(data.organizer, [
+      { "@type": "Organization", name: "Studio A", url: "https://joga.yoga/studio/studio-a" },
+    ]);
+  }
+  const online = buildEventJsonLd({
+    project,
+    path,
+    event: { ...event, is_onsite: false, instructors: [], can_inquire: true, price: 0 },
+  });
+  assert.equal("performer" in online, false);
+  assert.equal("location" in online, false);
+  assert.equal("offers" in online, false);
+  assert.equal(online.eventAttendanceMode, "https://schema.org/OnlineEventAttendanceMode");
+  const cancelled = buildEventJsonLd({
+    project,
+    path,
+    event: { ...event, phase: "cancelled", can_inquire: true },
+  });
+  assert.equal(cancelled.eventStatus, "https://schema.org/EventCancelled");
+  assert.equal(cancelled.startDate, event.start_date);
+  assert.equal("offers" in cancelled, false);
+}
+const ordinary = {
+  project: "workshops",
+  path: "/zajecia/class",
+  title: "Class",
+  description: "Yoga",
+} as const;
+assert.equal(buildPageMetadata(ordinary).alternates?.canonical, "https://joga.yoga/zajecia/class");
+const regular = buildEventJsonLd({
+  ...ordinary,
+  event: { ...event, can_inquire: true, instructors: [instructor] },
+});
+assert.ok(regular.offers);
+assert.equal("performer" in regular, false);
+for (const section of ["wyjazdy", "wydarzenia"] as const) {
+  assert.equal(cataloguePath(section, 1), "/" + section);
+  assert.equal(nextCatalogueLink(section, 10, new URLSearchParams()), "/" + section + "/strona/2");
+  assert.equal(
+    nextCatalogueLink(section, 20, new URLSearchParams("utm_source=ad")),
+    "/" + section + "/strona/3",
+  );
+  for (const query of [
+    "search=yoga",
+    "sortBy=price",
+    "country=Indie",
+    "cities=Gdansk",
+    "skip=10",
+    "limit=5",
+  ]) {
+    assert.equal(nextCatalogueLink(section, 10, new URLSearchParams(query)), null);
+  }
+}
+assert.equal(catalogueOffset("2"), 10);
+assert.equal(catalogueOffset("5"), 40);
+for (const part of ["-1", "1", "0", "02", "2.1", "1e4", "NaN", "2147483648"])
+  assert.equal(catalogueOffset(part), null);
+console.log("public-offer.test.tsx: ok");

@@ -23,6 +23,8 @@ import {
   STUDIA_PATH,
   studioProfilePath,
 } from "@/lib/directorySearch";
+import { catalogueOffset, continuationNumbers } from "@/lib/offerPagination";
+import { offerPath, type OfferSection } from "@/lib/offerPath";
 import { PROJECT_SEO } from "@/lib/seo";
 import { getStyleCopy } from "@/lib/yogaStyleCopy";
 
@@ -176,6 +178,25 @@ function canonicalLink(path: string) {
   return "<" + PROJECT_SEO.baseUrl + path + '>; rel="canonical"';
 }
 
+// The layout starts streaming before a page-level notFound can set HTTP 404.
+// Bound the new continuation routes only. Regular catalogue loads skip the proxy.
+function cataloguePages(collection: "retreats" | "workshops") {
+  return cachedDirectoryList(async () => {
+    const endpoint = process.env.NEXT_PUBLIC_API_ENDPOINT;
+    if (!endpoint) return null;
+    const response = await fetch(endpoint + "/" + collection + "/public?limit=1", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
+    const { total } = await response.json();
+    return Number.isSafeInteger(total) && total >= 0 ? continuationNumbers(total) : null;
+  });
+}
+
+const retreatPages = cataloguePages("retreats");
+const workshopPages = cataloguePages("workshops");
+
 async function studiosIndexResponse(request: NextRequest) {
   const target = request.nextUrl.clone();
   const params = target.searchParams;
@@ -225,6 +246,17 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     const target = blogArticleAliasTarget(blogPathname) ?? blogPathname;
     return redirectToCanonicalBlog(request, target);
   }
+  const continuation = /^\/(wyjazdy|wydarzenia)\/strona\/([^/]+)$/.exec(pathname);
+  if (continuation) {
+    const [, section, page] = continuation;
+    const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
+    if (catalogueOffset(page) === null) return new NextResponse(null, { status: 404, headers });
+    const pages = section === "wyjazdy" ? retreatPages : workshopPages;
+    const available = await pages((task) => event.waitUntil(task));
+    if (!available) return new NextResponse(null, { status: 503, headers });
+    if (!available.has(page)) return new NextResponse(null, { status: 404, headers });
+    return NextResponse.next({ headers: { Link: canonicalLink(pathname) } });
+  }
   // The public layout streams a fallback before the page can call notFound().
   const offer = /^\/(wyjazdy|wydarzenia|kursy|courses)\/([^/]+)\/?$/.exec(pathname);
   if (offer && !["dodaj", "faq"].includes(offer[2])) {
@@ -250,7 +282,13 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     if (!data.is_public) return new NextResponse(null, { status: 404, headers });
     const next = NextResponse.next();
     next.headers.set("Cache-Control", "private, no-store");
-    if (data.no_index) next.headers.set("X-Robots-Tag", "noindex");
+    if (data.no_index) {
+      next.headers.set("X-Robots-Tag", "noindex");
+    } else {
+      const path = offerPath(offer[1] as OfferSection, data);
+      if (!path) return new NextResponse(null, { status: 503, headers });
+      next.headers.append("Link", canonicalLink(path));
+    }
     return next;
   }
   const rubric = blogRubricForPath(pathname);
@@ -339,6 +377,8 @@ export const config = {
   matcher: [
     "/blog/:path*",
     "/studio/:slug",
+    "/wyjazdy/strona/:page",
+    "/wydarzenia/strona/:page",
     "/wyjazdy/:slug",
     "/wydarzenia/:slug",
     "/kursy/:slug",
