@@ -1,48 +1,20 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Calendar, DollarSign, MapPin, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Calendar, DollarSign, Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { BookmarkButton } from "@/components/custom/BookmarkButton";
-import BialystokIcon from "@/components/icons/cities/BialystokIcon";
-import BydgoszczIcon from "@/components/icons/cities/BydgoszczIcon";
-import GdanskIcon from "@/components/icons/cities/GdanskIcon";
-import KatowiceIcon from "@/components/icons/cities/KatowiceIcon";
-import KrakowIcon from "@/components/icons/cities/KrakowIcon";
-import LodzIcon from "@/components/icons/cities/LodzIcon";
-import LublinIcon from "@/components/icons/cities/LublinIcon";
-import PoznanIcon from "@/components/icons/cities/PoznanIcon";
-import SzczecinIcon from "@/components/icons/cities/SzczecinIcon";
-import WarszawaIcon from "@/components/icons/cities/WarszawaIcon";
-import WroclawIcon from "@/components/icons/cities/WroclawIcon";
 import CustomFilterOnlineIcon from "@/components/icons/CustomFilterOnlineIcon";
 import CustomFilterTagsIcon from "@/components/icons/CustomFilterTagsIcon";
 import { Input } from "@/components/ui/input";
-import { Tooltip, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { TooltipContent } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useEventsFilter } from "@/context/EventsFilterContext";
 import useIsMobile from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
 
 import { FiltersModal } from "./filters-modal";
 import { useFilterInitialData } from "./filters-modal/hooks/useFilterInitialData";
-
-const CitiesIcons = {
-  Krakow: KrakowIcon,
-  Kraków: KrakowIcon,
-  Gdańsk: GdanskIcon,
-  Łódź: LodzIcon,
-  Białystok: BialystokIcon,
-  Bydgoszcz: BydgoszczIcon,
-  Lublin: LublinIcon,
-  Warszawa: WarszawaIcon,
-  Szczecin: SzczecinIcon,
-  Katowice: KatowiceIcon,
-  Poznań: PoznanIcon,
-  Wroclaw: WroclawIcon,
-  Wrocław: WroclawIcon,
-};
 
 const Filters = () => {
   const {
@@ -58,9 +30,7 @@ const Filters = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
   const isMobile = useIsMobile();
-  const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
-  const cityDropdownRef = useRef<HTMLDivElement>(null);
 
   // Sort state derived directly from URL — no context, no stale-state risk across navigation
   const sortByParam = searchParams.get("sortBy");
@@ -82,8 +52,7 @@ const Filters = () => {
     router.push(`/wydarzenia?${params.toString()}`);
   };
 
-  // Load filter initial data to get available cities from server
-  const { data: filterInitialData, loading: filterDataLoading } = useFilterInitialData(true);
+  const filterInitialData = useFilterInitialData();
 
   // Initialize search from URL on mount
 
@@ -164,8 +133,6 @@ const Filters = () => {
     router.push(`/wydarzenia?${params.toString()}`);
   };
 
-  const cities = filterDataLoading ? [] : filterInitialData?.cities || [];
-
   const selectedCityFromUrl = searchParams.get("cities");
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -206,24 +173,6 @@ const Filters = () => {
       }
     };
   }, [isSearchActive, setIsSearchActiveAndReset, isMobile]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (cityDropdownRef.current && !cityDropdownRef.current.contains(event.target as Node)) {
-        setIsCityDropdownOpen(false);
-      }
-    };
-
-    if (isCityDropdownOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isCityDropdownOpen]);
 
   return (
     <>
@@ -275,20 +224,18 @@ const Filters = () => {
               )}
             </div>
           </button>
-          <div className="relative" ref={cityDropdownRef}>
-            <button
-              aria-label="Filtruj wydarzenia"
-              onClick={() => setIsFiltersModalOpen(true)}
-              className={cn(
-                "flex items-center justify-center rounded-full",
-                "h-12 w-12",
-                "hover:bg-gray-100 duration-200",
-                hasActiveFiltersFromUrl() && "border-2 border-brand-green hover:border-brand-green",
-              )}
-            >
-              <CustomFilterTagsIcon className="w-[40px] h-[40px] stroke-1" />
-            </button>
-          </div>
+          <button
+            aria-label="Filtruj wydarzenia"
+            onClick={() => setIsFiltersModalOpen(true)}
+            className={cn(
+              "flex items-center justify-center rounded-full",
+              "h-12 w-12",
+              "hover:bg-gray-100 duration-200",
+              hasActiveFiltersFromUrl() && "border-2 border-brand-green hover:border-brand-green",
+            )}
+          >
+            <CustomFilterTagsIcon className="w-[40px] h-[40px] stroke-1" />
+          </button>
           <button
             aria-label="Szukaj wydarzeń"
             onClick={() => setIsSearchActiveAndReset(!isSearchActive)}
@@ -325,47 +272,36 @@ const Filters = () => {
       >
         <div
           className={cn(
-            "flex container mx-auto justify-between gap-10 py-5 md:px-8",
+            "flex container mx-auto justify-between gap-2 py-5 md:px-8",
             isSearchActive && "hidden",
           )}
         >
-          <div className="w-full relative">
-            <div className="flex items-center gap-4">
-              <TooltipProvider>
-                {cities
-                  .filter((city) => Object.keys(CitiesIcons).includes(city.name))
-                  .map((item, index) => (
-                    <Tooltip key={index} delayDuration={0}>
-                      <TooltipTrigger asChild>
-                        <button
-                          key={index}
-                          aria-label={item.name}
-                          className={cn(
-                            "text-gray-800 group h-[calc(80px)] w-[calc(80px)] flex items-center justify-center rounded-0 border-transparent relative hover:bg-gray-100 duration-200 border-2",
-                            selectedCityFromUrl === item.name
-                              ? "border-brand-green hover:border-brand-green"
-                              : "",
-                          )}
-                          onClick={() => handleCityClick(item.name)}
-                        >
-                          {(() => {
-                            const Icon = (CitiesIcons as any)[item.name as any] || MapPin;
-                            return (
-                              <Icon className="h-[calc(80px-12px)] w-[calc(80px-4px)] stroke-[1.75px]" />
-                            );
-                          })()}
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom">
-                        <p>{item.name}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  ))}
-              </TooltipProvider>
-            </div>
+          <div
+            role="group"
+            aria-label="Miasta wydarzeń"
+            className="flex min-w-0 items-center gap-0.5 overflow-x-auto xl:gap-1 2xl:gap-4"
+          >
+            {filterInitialData?.cities.map(({ name, Icon }) =>
+              Icon ? (
+                <Tooltip key={name}>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={name}
+                      aria-pressed={selectedCityFromUrl === name}
+                      className="flex aspect-square w-20 min-w-16 items-center justify-center border-2 border-transparent text-gray-800 transition-colors focus-visible:outline-offset-[-4px] aria-[pressed=false]:hover:bg-gray-100 aria-pressed:border-brand-green"
+                      onClick={() => handleCityClick(name)}
+                    >
+                      <Icon aria-hidden="true" className="h-[68px] w-full stroke-[1.75px]" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">{name}</TooltipContent>
+                </Tooltip>
+              ) : null,
+            )}
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-1 lg:gap-4">
             <button
               aria-label="Filtruj wydarzenia"
               onClick={() => setIsFiltersModalOpen(true)}
@@ -475,6 +411,7 @@ const Filters = () => {
       </div>
 
       <FiltersModal
+        initialData={filterInitialData}
         isOpen={isFiltersModalOpen}
         title="Filtr"
         onOpenChange={setIsFiltersModalOpen}

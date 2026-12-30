@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-import { useFilterInitialData } from "./hooks/useFilterInitialData";
+import type { WorkshopsFilterInitialData } from "./hooks/useFilterInitialData";
 import { useFiltersState } from "./hooks/useFiltersState";
 import CitiesSection from "./sections/CitiesSection";
 import OnlineSection from "./sections/OnlineSection";
@@ -24,15 +24,15 @@ import TagsSection from "./sections/TagsSection";
 import { buildFilterUrl } from "./utils/validation";
 
 interface FiltersModalProps {
+  initialData: WorkshopsFilterInitialData | null;
   title: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export const FiltersModal = ({ isOpen, title, onOpenChange }: FiltersModalProps) => {
+export const FiltersModal = ({ initialData, isOpen, title, onOpenChange }: FiltersModalProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: initialData } = useFilterInitialData(isOpen);
 
   const initialFiltersFromUrl = useMemo(() => {
     if (!isOpen) return null;
