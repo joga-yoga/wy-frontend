@@ -41,6 +41,7 @@ const WorkshopsPage = async (props: PageProps) => {
     }
   });
 
+  const query = params.toString();
   // Pre-load all courses (no pagination needed — small dataset)
   const courseParams = new URLSearchParams(params.toString());
   courseParams.set("limit", "100");
@@ -96,6 +97,7 @@ const WorkshopsPage = async (props: PageProps) => {
         ) : (
           <Suspense fallback={<p className="text-center py-10">Ładowanie wydarzeń...</p>}>
             <CombinedEventsList
+              query={query}
               initialWorkshops={events}
               initialCourses={courses}
               initialTotal={totalEvents}

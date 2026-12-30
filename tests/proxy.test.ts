@@ -84,6 +84,36 @@ async function run() {
   const original = globalThis.fetch;
   try {
     for (const root of ["kursy", "wydarzenia", "wyjazdy"]) {
+      let lookups = 0;
+      globalThis.fetch = async () => {
+        lookups++;
+        return Response.json({ is_public: true, no_index: false, slug: "łódź-joga" });
+      };
+      const card = await proxy(
+        new NextRequest("https://joga.yoga/" + root + "/old-id?utm_source=newsletter"),
+        {} as NextFetchEvent,
+      );
+      assert.equal(lookups, 1);
+      assert.equal(
+        card.headers.get("link"),
+        "<https://joga.yoga/" + root + '/%C5%82%C3%B3d%C5%BA-joga>; rel="canonical"',
+      );
+      assert.equal(card.headers.has("x-robots-tag"), false);
+      for (const [body, status] of [
+        [{ is_public: false, slug: "secret" }, 404],
+        [{ is_public: true, slug: "../bad" }, 503],
+        [{ is_public: true, slug: "test?utm_source=bad" }, 503],
+        [{ is_public: true, slug: "test", no_index: true }, 200],
+      ] as const) {
+        globalThis.fetch = async () => Response.json(body);
+        const response = await proxy(
+          new NextRequest("https://joga.yoga/" + root + "/example"),
+          {} as NextFetchEvent,
+        );
+        assert.equal(response.status, status);
+        assert.equal(response.headers.has("link"), false);
+        assert.equal(response.headers.get("x-robots-tag"), "noindex");
+      }
       const path = "/" + root + "/edition";
       assert.equal(matches(path), true);
       for (const [status, expected] of [
@@ -100,9 +130,36 @@ async function run() {
           {} as NextFetchEvent,
         );
         assert.equal(response.status, expected);
+        assert.equal(response.headers.has("link"), false);
         assert.equal(response.headers.get("x-robots-tag"), "noindex");
       }
     }
+    for (const section of ["wyjazdy", "wydarzenia"]) {
+      const url = "/" + section + "/strona/";
+      assert.equal(matches(url + "2"), true);
+      const pageResponse = (n: string) =>
+        proxy(new NextRequest("https://joga.yoga" + url + n), {} as NextFetchEvent);
+      globalThis.fetch = async () => Response.json({}, { status: 500 });
+      assert.equal((await pageResponse("2")).status, 503);
+      globalThis.fetch = async () => Response.json({ total: 21 });
+      const next = await pageResponse("2");
+      assert.equal(next.status, 200);
+      assert.equal(next.headers.get("link"), "<https://joga.yoga" + url + '2>; rel="canonical"');
+      assert.equal((await pageResponse("3")).status, 200);
+      for (const value of ["1", "02", "4", "text", "-1"]) {
+        const invalid = await pageResponse(value);
+        assert.equal(invalid.status, 404);
+        assert.equal(invalid.headers.has("link"), false);
+        assert.equal(invalid.headers.get("x-robots-tag"), "noindex");
+      }
+    }
+    const oldCourse = await proxy(
+      new NextRequest("https://joga.yoga/courses/edition?ref=ad"),
+      {} as NextFetchEvent,
+    );
+    assert.equal(oldCourse.status, 308);
+    assert.equal(oldCourse.headers.get("location"), "https://joga.yoga/kursy/edition?ref=ad");
+    assert.equal(oldCourse.headers.has("link"), false);
   } finally {
     globalThis.fetch = original;
   }

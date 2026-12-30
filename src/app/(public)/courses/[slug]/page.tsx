@@ -9,7 +9,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { isEventDetailNotFoundError } from "@/lib/api/eventDetailFetch";
 import { getCourse } from "@/lib/api/getCourse";
 import { getOgImageUrl } from "@/lib/imageHelpers";
-import { buildEventJsonLd, buildPageMetadata } from "@/lib/seo";
+import { offerPath } from "@/lib/offerPath";
+import { buildEventJsonLd, buildPageMetadata, shouldRenderOfferEvent } from "@/lib/seo";
 
 import { CourseMainContent } from "./components/CourseMainContent";
 import { CourseSidebar } from "./components/CourseSidebar";
@@ -36,6 +37,8 @@ export async function generateMetadata(
     throw error;
   });
 
+  const path = offerPath("kursy", event);
+  if (!path) notFound();
   const title = `${event.title} | joga.yoga`;
   const description = event.description || "Zobacz szczegóły kursu na joga.yoga";
   const imageId = event.image_ids && event.image_ids.length > 0 ? event.image_ids[0] : null;
@@ -46,9 +49,10 @@ export async function generateMetadata(
       project: "workshops",
       title,
       description,
-      path: `/kursy/${event.slug || slug}`,
+      path,
       image: imageUrl || undefined,
       noIndex: event.no_index,
+      canonicalInHeader: true,
     }),
   };
 }
@@ -70,13 +74,15 @@ const CourseDetailPage = async ({ params }: CourseDetailPageProps) => {
 
   const imageUrl = getOgImageUrl(event.image_ids?.[0] ?? null);
 
+  const path = offerPath("kursy", event);
+  if (!path) notFound();
   return (
     <div className="bg-white">
-      {event.phase !== "completed" && (
+      {shouldRenderOfferEvent(event) && (
         <JsonLd
           data={buildEventJsonLd({
             project: "workshops",
-            path: `/kursy/${event.slug || slug}`,
+            path,
             event,
             imageUrl: imageUrl || undefined,
           })}

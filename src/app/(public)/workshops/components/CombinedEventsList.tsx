@@ -1,15 +1,15 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
 
 import { CourseCard, type CourseCardEvent } from "@/app/(public)/courses/CourseCard";
 import { Event } from "@/app/(public)/retreats/types";
 import { DetailPageLink } from "@/components/navigation/DetailPageLink";
-import { Button } from "@/components/ui/button";
+import { OfferLoadMore } from "@/components/navigation/OfferLoadMore";
 import { Separator } from "@/components/ui/separator";
 import { useEventsFilter } from "@/context/EventsFilterContext";
 import { axiosInstance } from "@/lib/axiosInstance";
+import { EVENTS_PER_PAGE, nextCatalogueLink } from "@/lib/offerPagination";
 import { prepareSearchParams } from "@/lib/prepareSearchParams";
 
 import { WorkshopCard } from "../WorkshopCard";
@@ -22,9 +22,9 @@ interface CombinedEventsListProps {
   initialWorkshops: Event[];
   initialCourses: CourseCardEvent[];
   initialTotal: number;
+  offset?: number;
+  query?: string;
 }
-
-const EVENTS_PER_PAGE = 10;
 
 function mergeAndSort(
   workshops: Event[],
@@ -54,8 +54,10 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
   initialWorkshops,
   initialCourses,
   initialTotal,
+  offset = 0,
+  query = "",
 }) => {
-  const searchParams = useSearchParams();
+  const searchParams = new URLSearchParams(query);
   const { debouncedSearchTerm, isBookmarksActive, bookmarkedEventIds } = useEventsFilter();
 
   const [workshopEvents, setWorkshopEvents] = useState<Event[]>(initialWorkshops);
@@ -65,7 +67,7 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
   const [loading, setLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [skip, setSkip] = useState(initialWorkshops.length);
+  const [skip, setSkip] = useState(offset + initialWorkshops.length);
   const [totalWorkshops, setTotalWorkshops] = useState(initialTotal);
 
   // Sync workshops when server re-renders with new filter params (but not in bookmark mode)
@@ -73,10 +75,10 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
     if (!isBookmarksActive) {
       setWorkshopEvents(initialWorkshops);
       setTotalWorkshops(initialTotal);
-      setSkip(initialWorkshops.length);
+      setSkip(offset + initialWorkshops.length);
       setError(null);
     }
-  }, [initialWorkshops, initialTotal, isBookmarksActive]);
+  }, [initialWorkshops, initialTotal, isBookmarksActive, offset]);
 
   useEffect(() => {
     if (!isBookmarksActive || bookmarkedEventIds.length === 0) {
@@ -114,7 +116,7 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
     setIsLoadingMore(true);
     setError(null);
     try {
-      const params = new URLSearchParams(searchParams.toString());
+      const params = new URLSearchParams(query);
       params.set("limit", EVENTS_PER_PAGE.toString());
       params.set("skip", skip.toString());
       const prepared = prepareSearchParams(params);
@@ -187,14 +189,11 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
       </div>
       {skip < totalWorkshops && !isBookmarksActive && (
         <div className="text-center mt-8">
-          <Button
-            variant="default"
-            size="lg"
-            onClick={handleLoadMore}
-            disabled={loading || isLoadingMore}
-          >
-            {isLoadingMore ? "Ładowanie..." : "Pokaż więcej"}
-          </Button>
+          <OfferLoadMore
+            href={nextCatalogueLink("wydarzenia", skip, searchParams)}
+            busy={loading || isLoadingMore}
+            onLoad={handleLoadMore}
+          />
         </div>
       )}
     </>
