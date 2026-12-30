@@ -11,7 +11,7 @@ async function expectRegistration(container: Locator, slug: string) {
   expect(url.searchParams.get("next")).toBe(
     `/account/partner/instructors/claim/${encodeURIComponent(slug)}`,
   );
-  await expect(container.getByText(/potwierdź numer telefonu/i)).toBeVisible();
+  await expect(container.getByText(/Numer telefonu potwierdzisz przy zapisie/i)).toBeVisible();
   await expect(container.locator('a[href^="mailto:"], a[href*="wa.me"]')).toHaveCount(0);
 }
 
@@ -96,35 +96,90 @@ test("the email link returns to the same profile after login without sending a s
   expect(requests).toEqual([]);
 });
 
-test("the verified number on an existing account needs no new SMS or form", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("access_token", "e30.e30.fixture"));
-  await page.route("**/me", (route) =>
-    route.fulfill({
-      json: {
-        id: "teacher",
-        email: "anna@example.com",
-        partner: { id: "partner", user_id: "teacher", phone_verified: true },
-      },
-    }),
+for (const verified of [false, true]) {
+  test(
+    verified
+      ? "save directly with a verified partner number"
+      : "edit first, then verify at save without losing the draft",
+    async ({ page }) => {
+      if (!verified) await page.setViewportSize({ width: 320, height: 740 });
+      await page.addInitScript(() => localStorage.setItem("access_token", "e30.e30.fixture"));
+      const partner = { id: "partner", user_id: "teacher", phone_verified: verified };
+      await page.route("**/me", (r) =>
+        r.fulfill({ json: { id: "teacher", email: "other@example.com", partner } }),
+      );
+      await page.route("**/partner/me", (r) => r.fulfill({ json: partner }));
+      await page.route("**/partner/capabilities", (r) =>
+        r.fulfill({
+          json: {
+            managed_studios: [],
+            teaching_studios: [],
+            has_instructor_profile: false,
+            landing_tab: "rezerwacje",
+          },
+        }),
+      );
+      await page.route(api, (r) => r.fulfill({ json: { state: "manual", name: "Anna Kowalska" } }));
+      const saves: unknown[] = [];
+      let sent = 0;
+      await page.route(api + "/save", (r) => {
+        saves.push(r.request().postDataJSON());
+        return partner.phone_verified
+          ? r.fulfill({ json: { state: "owner", instructor_id: "teacher", name: "Anna Kowalska" } })
+          : r.fulfill({ status: 403, json: { detail: { code: "phone_verification_required" } } });
+      });
+      await page.route("**/partner/send-verification-code", (r) => {
+        sent++;
+        return r.fulfill({ json: {} });
+      });
+      await page.route("**/partner", (r) => {
+        partner.phone_verified = r.request().postDataJSON().verification_code === "123456";
+        return r.fulfill({ json: partner });
+      });
+      await page.route("**/instructors/teacher", (r) =>
+        r.fulfill({
+          json: {
+            id: "teacher",
+            name: "Anna Kowalska",
+            is_claimed: true,
+            is_published: true,
+            yoga_styles: [],
+            social_links: [],
+          },
+        }),
+      );
+      await page.goto(path);
+      await page.getByRole("button", { name: "Tylko niezbędne" }).click();
+      await page.getByRole("button", { name: "Zarządzaj profilem" }).click();
+      await page.getByRole("dialog").getByRole("link", { name: "Edytuj profil" }).click();
+      await expect(page.getByLabel("Imię i nazwisko *")).toHaveValue("Anna Kowalska");
+      const description = page.getByLabel("Pełny opis");
+      const draft = "Prowadzę zajęcia jogi w Gdańsku.";
+      await description.fill(draft);
+      const phone = page.getByLabel("Numer telefonu *");
+      await expect(phone).toHaveCount(0);
+      expect(saves).toEqual([]);
+      const save = page.getByRole("button", { name: "Zapisz i przejmij profil" });
+      await expect(save).toBeInViewport({ ratio: 1 });
+      await save.click();
+      if (!verified) {
+        await expect(phone).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(description).toHaveValue(draft);
+        await save.click();
+        await phone.fill("501234567");
+        await page.getByRole("button", { name: "Wyślij kod SMS" }).click();
+        await page.getByLabel("Kod weryfikacyjny *").fill("123456");
+        await page.getByRole("button", { name: "Potwierdź kod" }).click();
+      }
+      await expect(page).toHaveURL(/instructors\/teacher\/edit/);
+      expect(sent).toBe(verified ? 0 : 1);
+      expect(saves).toEqual(
+        Array(verified ? 1 : 3).fill({
+          instructor_id: "venues-fixture",
+          changes: { description: draft },
+        }),
+      );
+    },
   );
-  const requests: string[] = [];
-  await page.route(api + "**", async (route) => {
-    const req = route.request();
-    requests.push(req.method() + " " + new URL(req.url()).pathname);
-    expect(req.postData()).toBeFalsy();
-    await route.fulfill({
-      json: { name: "Anna Kowalska", state: req.method() === "GET" ? "manual" : "pending" },
-    });
-  });
-  await page.goto(path);
-  await page.getByRole("button", { name: "Tylko niezbędne" }).click();
-  await page.getByRole("button", { name: "Zarządzaj profilem" }).click();
-  const dialog = page.getByRole("dialog", { name: "Anna Kowalska" });
-  await expect(dialog.locator("input,textarea")).toHaveCount(0);
-  await dialog.getByRole("button", { name: "Uzyskaj dostęp do profilu" }).click();
-  await expect(dialog.getByText(/Sprawdzimy, czy to Twój profil/)).toBeVisible();
-  expect(requests).toEqual([
-    "GET /public/instructors/venues-fixture/claim",
-    "POST /public/instructors/venues-fixture/claim/phone",
-  ]);
-});
+}

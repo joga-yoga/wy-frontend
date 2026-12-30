@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { PhoneVerificationForm } from "@/components/partner/PhoneVerificationForm";
 import { Button } from "@/components/ui/button";
 import { DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/context/AuthContext";
@@ -14,7 +13,7 @@ import { axiosInstance } from "@/lib/axiosInstance";
 import { resetMixpanelUser } from "@/lib/mixpanelClient";
 
 type ClaimView = {
-  state: "available" | "sent" | "manual" | "pending" | "claimed" | "owner";
+  state: "available" | "sent" | "manual" | "claimed" | "owner";
   name: string;
   masked_email?: string;
   instructor_id?: string;
@@ -26,20 +25,19 @@ function editor(id: string) {
 
 interface InstructorClaimProps {
   slug: string;
-  byPhone?: boolean;
   inDialog?: boolean;
   ticket?: string;
 }
 
-export function InstructorClaim({ slug, byPhone, inDialog, ticket }: InstructorClaimProps) {
-  const { user, loading, setUser } = useAuth();
+export function InstructorClaim({ slug, inDialog, ticket }: InstructorClaimProps) {
+  const { user, loading } = useAuth();
   const router = useRouter();
   const profile = `/instruktor/${encodeURIComponent(slug)}`;
   const api = `/public/instructors/${encodeURIComponent(slug)}/claim`;
   const next = `${profile}/przejmij?code=${encodeURIComponent(ticket ?? "")}`;
   const login = `/account/login?next=${encodeURIComponent(next)}`;
-  const phonePath = `/account/partner/instructors/claim/${encodeURIComponent(slug)}`;
-  const registration = user ? phonePath : `/account/login?next=${encodeURIComponent(phonePath)}`;
+  const claimPath = `/account/partner/instructors/claim/${encodeURIComponent(slug)}`;
+  const registration = user ? claimPath : `/account/login?next=${encodeURIComponent(claimPath)}`;
   const [view, setView] = useState<ClaimView>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -70,23 +68,18 @@ export function InstructorClaim({ slug, byPhone, inDialog, ticket }: InstructorC
   }, [api, loading, login, router, ticket, userId]);
 
   const confirm = Boolean(ticket && !expired);
-  const canClaim = view?.state === "available" || view?.state === "manual";
-  const offerPhone =
-    !byPhone &&
-    (view?.state === "manual" ||
-      view?.state === "sent" ||
-      (view?.state === "available" && !confirm));
-  const alternativeClass = "font-semibold text-brand-green-700 underline underline-offset-4";
+  const offerRegistration =
+    view?.state === "manual" || view?.state === "sent" || (view?.state === "available" && !confirm);
   const Title = inDialog ? DialogTitle : "h1";
 
-  async function submit(method: "request" | "confirm" | "phone") {
+  async function submit() {
     if (busy) return;
     setBusy(true);
     setError("");
     try {
       const { data } = await axiosInstance.post<ClaimView>(
-        `${api}/${method}`,
-        method === "confirm" ? { ticket } : undefined,
+        api + (confirm ? "/confirm" : "/request"),
+        confirm ? { ticket } : undefined,
       );
       if (data.state === "owner" && data.instructor_id) {
         // Reload the account too: this can be the person's first partner profile.
@@ -96,9 +89,7 @@ export function InstructorClaim({ slug, byPhone, inDialog, ticket }: InstructorC
       setView(data);
     } catch (e) {
       const status = isAxiosError(e) ? e.response?.status : undefined;
-      if (status === 403 && method === "phone") {
-        setError("Potwierdź numer telefonu na swoim koncie.");
-      } else if (status === 403) {
+      if (status === 403) {
         setError("Użyj konta z adresem e-mail, na który przyszedł link.");
       } else if (status === 410 || status === 422) {
         setExpired(true);
@@ -132,7 +123,7 @@ export function InstructorClaim({ slug, byPhone, inDialog, ticket }: InstructorC
       <div className="space-y-4 text-zinc-700" aria-live="polite">
         {!view && !error && <p>Otwieramy profil…</p>}
         {error && <p role="alert">{error}</p>}
-        {!byPhone && view?.state === "available" && (
+        {view?.state === "available" && (
           <>
             {confirm ? (
               <p>
@@ -147,13 +138,7 @@ export function InstructorClaim({ slug, byPhone, inDialog, ticket }: InstructorC
                 </strong>
               </p>
             )}
-            <Button
-              className="w-full"
-              variant="green"
-              size="cta"
-              disabled={busy}
-              onClick={() => submit(confirm ? "confirm" : "request")}
-            >
+            <Button className="w-full" variant="green" size="cta" disabled={busy} onClick={submit}>
               {busy ? "Chwileczkę…" : confirm ? "Potwierdź i edytuj profil" : "Wyślij link"}
             </Button>
             {confirm && (
@@ -183,57 +168,21 @@ export function InstructorClaim({ slug, byPhone, inDialog, ticket }: InstructorC
             <Link href={editor(view.instructor_id)}>Edytuj profil</Link>
           </Button>
         )}
-        {view?.state === "pending" && <p>Sprawdzimy, czy to Twój profil. Odpowiemy e-mailem.</p>}
-        {offerPhone && (
+        {offerRegistration && (
           <p className="text-center text-base leading-snug text-zinc-600">
             {view?.state !== "manual" && (
-              <>
-                Nie masz dostępu do tej skrzynki?
-                <br />
-              </>
+              <span className="block">Nie masz dostępu do tej skrzynki?</span>
             )}
-            {user?.partner?.phone_verified ? (
-              <button
-                type="button"
-                className={alternativeClass}
-                disabled={busy}
-                onClick={() => submit("phone")}
-              >
-                Uzyskaj dostęp do profilu
-              </button>
-            ) : (
-              <Link href={registration} prefetch={false} className={alternativeClass}>
-                {user ? "Potwierdź numer telefonu" : "Załóż konto"}
-              </Link>
-            )}
-            {!user && " i potwierdź numer telefonu, aby uzyskać dostęp do profilu."}
+            <Link
+              href={registration}
+              prefetch={false}
+              className="font-semibold text-brand-green-700 underline underline-offset-4"
+            >
+              {user ? "Edytuj profil" : "Załóż konto"}
+            </Link>
+            {!user && ", aby edytować profil. Numer telefonu potwierdzisz przy zapisie."}
           </p>
         )}
-        {byPhone &&
-          canClaim &&
-          user &&
-          (user.partner?.phone_verified ? (
-            <Button
-              className="w-full"
-              variant="green"
-              size="cta"
-              disabled={busy}
-              onClick={() => submit("phone")}
-            >
-              {busy ? "Chwileczkę…" : "Potwierdź swój profil"}
-            </Button>
-          ) : (
-            <>
-              <p>Potwierdź numer telefonu kodem z SMS-a, aby uzyskać dostęp do profilu.</p>
-              <PhoneVerificationForm
-                onVerified={(partner) => {
-                  if (partner.user_id !== user.id || !partner.phone_verified) return;
-                  setUser({ ...user, partner });
-                  void submit("phone");
-                }}
-              />
-            </>
-          ))}
       </div>
     </>
   );
