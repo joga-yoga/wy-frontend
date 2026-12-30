@@ -19,7 +19,7 @@ export function InstructorHero({ hero }: InstructorHeroProps) {
     >
       <div
         data-testid="instructor-hero-card"
-        className="grid w-full grid-cols-[130px_minmax(0,1fr)] gap-x-4 rounded-[22px] bg-white p-3 shadow-[0_18px_42px_rgba(0,0,0,0.08)] md:h-[260px] md:grid-cols-[196px_minmax(0,1fr)] md:gap-x-10 md:rounded-[30px] md:p-8"
+        className="grid w-full grid-cols-[130px_minmax(0,1fr)] gap-x-4 rounded-[22px] bg-white p-3 shadow-[0_18px_42px_rgba(0,0,0,0.08)] md:min-h-[260px] md:grid-cols-[196px_minmax(0,1fr)] md:gap-x-10 md:rounded-[30px] md:p-8"
       >
         <div className="flex items-center justify-center">
           <div
@@ -57,7 +57,7 @@ export function InstructorHero({ hero }: InstructorHeroProps) {
           {hero.shortBio && (
             <p
               data-testid="instructor-hero-short-bio"
-              className="mt-2 line-clamp-6 text-[12px] font-medium leading-[18px] text-[#717171] md:mt-5 md:max-w-[560px] md:text-[28px] md:leading-[34px]"
+              className="mt-2 line-clamp-6 text-[12px] font-medium leading-[18px] text-[#717171] md:mt-5 md:max-w-[560px] md:text-descr-under-big-head md:leading-[30px]"
             >
               {hero.shortBio}
             </p>
