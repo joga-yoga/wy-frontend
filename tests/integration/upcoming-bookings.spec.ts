@@ -80,6 +80,7 @@ test("upcoming classes use stable timestamp order, preserve other sections and o
   const upcoming = page.locator("section").filter({ hasText: "Nadchodzące zajęcia" });
   const past = page.locator("section").filter({ hasText: "Minione" });
   const trips = page.locator("section").filter({ hasText: "Wyjazdy i wydarzenia" });
+  const questions = page.locator("section").filter({ hasText: "Zapytania" });
   const expected = [
     "Najbliższe",
     "Remis A",
@@ -100,12 +101,15 @@ test("upcoming classes use stable timestamp order, preserve other sections and o
       "Minione B",
       "Minione A",
     ]);
-    await expect(trips.locator("p.truncate.font-semibold")).toHaveText([
+    await expect(trips.getByRole("button").locator("p.font-semibold")).toHaveText([
       "Wyjazd B",
       "Wyjazd A",
+    ]);
+    await expect(questions.getByText(/^Zapytanie [AB]$/)).toHaveText([
       "Zapytanie B",
       "Zapytanie A",
     ]);
+    await expect(questions.locator("button, a")).toHaveCount(0);
     await expect(page.getByText("Odwołane", { exact: true })).toHaveCount(0);
     await page.screenshot({ path: info.outputPath(`bookings-${width}.png`) });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -120,6 +124,8 @@ test("upcoming classes use stable timestamp order, preserve other sections and o
   inquiries = [];
   await page.goto("/account/bookings");
   await expect(upcoming.getByRole("button")).toHaveCount(1);
+  await expect(questions).toHaveCount(0);
+  await expect(trips).toHaveCount(0);
   bookings = [];
   await page.reload();
   await expect(page.getByText("Brak rezerwacji.", { exact: true })).toBeVisible();

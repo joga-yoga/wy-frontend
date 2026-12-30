@@ -5,6 +5,7 @@ import type { MyInquiryItem } from "../../src/app/account/types";
 
 async function setup(page: Page) {
   const state = {
+    failures: new Map<string, number>(),
     inquiries: [] as MyInquiryItem[],
     useOwnedSession: false,
     isPast: false,
@@ -86,6 +87,11 @@ async function setup(page: Page) {
     if (!["8000", "8010", "18478"].includes(url.port)) return route.continue();
     expect(route.request().method()).toBe("GET");
     state.reads.push(url.pathname);
+    const status = state.failures.get(url.pathname);
+    if (status) {
+      state.failures.delete(url.pathname);
+      return route.fulfill({ status, json: {} });
+    }
     let json: unknown = [];
     if (url.pathname === "/me") json = { id: "viewer", email: "viewer@example.com" };
     else if (url.pathname === "/bookings/original")
@@ -127,6 +133,56 @@ async function open(page: Page, query = "") {
 
 const fact = (page: Page, label: string) => page.getByText(label, { exact: true }).locator("..");
 
+test("failed booking reads can be retried, a missing booking stays distinct", async ({ page }) => {
+  const state = await setup(page);
+  const retry = page.getByRole("button", { name: "Spróbuj ponownie" });
+  const alert = page.getByRole("alert").filter({ hasText: "Nie udało się" });
+  state.failures.set("/users/me/bookings", 503);
+  await page.goto("/account/bookings");
+  await expect(alert).toHaveText("Nie udało się wczytać listy.");
+  await expect(page.getByText("Brak rezerwacji.")).toHaveCount(0);
+  const cookies = page.getByRole("button", { name: "Tylko niezbędne" });
+  if (await cookies.isVisible()) await cookies.click();
+  await retry.click();
+  state.failures.set("/bookings/original", 503);
+  await page.getByRole("button").filter({ hasText: "Restorative Yoga" }).click();
+  await expect(alert).toHaveText("Nie udało się wczytać rezerwacji.");
+  state.useOwnedSession = true;
+  await retry.click();
+  await expect(page.getByText("Rezerwacja potwierdzona")).toBeVisible();
+  expect(state.reads.filter((path) => path === "/users/me/bookings")).toHaveLength(2);
+  expect(state.reads.filter((path) => path === "/bookings/original")).toHaveLength(2);
+  state.failures.set("/bookings/original", 404);
+  await page.reload();
+  await expect(page.getByText("Nie znaleźliśmy tej rezerwacji.")).toBeVisible();
+  await expect(retry).toHaveCount(0);
+});
+
+test("profile counts distinguish bookings, questions and history", async ({ page }) => {
+  await setup(page);
+  for (const [upcoming, questions, text] of [
+    [1, 2, "1 rezerwacja · 2 zapytania"],
+    [5, 12, "5 rezerwacji · 12 zapytań"],
+    [0, 1, "1 zapytanie"],
+    [0, 0, "Brak nadchodzących rezerwacji"],
+  ] as const) {
+    await page.route(
+      "**/users/me/bookings",
+      (route) =>
+        route.fulfill({
+          json: {
+            bookings: [{ is_past: true }],
+            upcoming_count: upcoming,
+            inquiry_count: questions,
+          },
+        }),
+      { times: 1 },
+    );
+    await page.goto("/account");
+    await expect(page.getByRole("link", { name: /Twoje rezerwacje/ })).toContainText(text);
+  }
+});
+
 test("answering a question never confirms a place", async ({ page }) => {
   const { inquiries } = await setup(page);
   inquiries.push({
@@ -139,13 +195,19 @@ test("answering a question never confirms a place", async ({ page }) => {
     is_past: false,
   });
   await page.goto("/account/bookings");
+  await expect(page.getByRole("heading", { name: "Zapytania" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Wyjazdy i wydarzenia" })).toHaveCount(0);
   await expect(page.getByText("Zapytanie wysłane")).toBeVisible();
   inquiries[0].status = "handled";
   await page.reload();
   await expect(page.getByText("Odpowiedziano", { exact: true })).toBeVisible();
   await expect(page.getByText(/Potwierdzone|Rezerwacja potwierdzona/i)).toHaveCount(0);
   inquiries[0].status = "open";
+  inquiries[0].event_title = null;
+  inquiries[0].event_type = null;
   await page.reload();
+  await expect(page.getByText("Zapytanie", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 sty 2026")).toBeVisible();
   await expect(page.getByText("Zapytanie wysłane")).toBeVisible();
 });
 
