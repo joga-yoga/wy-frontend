@@ -23,6 +23,7 @@ import {
   STUDIA_PATH,
   studioProfilePath,
 } from "@/lib/directorySearch";
+import { EVENT_CATALOGUE_PATH } from "@/lib/eventCatalogue";
 import { catalogueOffset, continuationNumbers } from "@/lib/offerPagination";
 import { offerPath, type OfferSection } from "@/lib/offerPath";
 import { PROJECT_SEO } from "@/lib/seo";
@@ -180,11 +181,11 @@ function canonicalLink(path: string) {
 
 // The layout starts streaming before a page-level notFound can set HTTP 404.
 // Bound the new continuation routes only. Regular catalogue loads skip the proxy.
-function cataloguePages(collection: "retreats" | "workshops") {
+function cataloguePages(path: string) {
   return cachedDirectoryList(async () => {
     const endpoint = process.env.NEXT_PUBLIC_API_ENDPOINT;
     if (!endpoint) return null;
-    const response = await fetch(endpoint + "/" + collection + "/public?limit=1", {
+    const response = await fetch(endpoint + path + "?limit=1", {
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
@@ -194,8 +195,8 @@ function cataloguePages(collection: "retreats" | "workshops") {
   });
 }
 
-const retreatPages = cataloguePages("retreats");
-const workshopPages = cataloguePages("workshops");
+const retreatPages = cataloguePages("/retreats/public");
+const eventPages = cataloguePages(EVENT_CATALOGUE_PATH);
 
 async function studiosIndexResponse(request: NextRequest) {
   const target = request.nextUrl.clone();
@@ -251,7 +252,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     const [, section, page] = continuation;
     const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
     if (catalogueOffset(page) === null) return new NextResponse(null, { status: 404, headers });
-    const pages = section === "wyjazdy" ? retreatPages : workshopPages;
+    const pages = section === "wyjazdy" ? retreatPages : eventPages;
     const available = await pages((task) => event.waitUntil(task));
     if (!available) return new NextResponse(null, { status: 503, headers });
     if (!available.has(page)) return new NextResponse(null, { status: 404, headers });
