@@ -1024,6 +1024,14 @@ test("course question survives sign-in and sends once only after confirmation", 
   const message = dialog.getByRole("textbox", { name: "Wiadomość do organizatora" });
   await expect(dialog.getByRole("textbox")).toHaveCount(1);
   await message.fill(question);
+  const profile = dialog.getByRole("link", { name: /Studio Światło/ });
+  await expect(profile).toHaveAttribute("href", "/studio/popup-fixture");
+  await expect(dialog.getByText("Drugi organizator", { exact: true })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /Drugi organizator/ })).toHaveCount(0);
+  const [studio] = await Promise.all([page.waitForEvent("popup"), profile.click()]);
+  await expect(studio).toHaveURL(/\/studio\/popup-fixture$/);
+  await studio.close();
+  await expect(message).toHaveValue(question);
   await dialog.getByRole("button", { name: "Zaloguj się, aby wysłać" }).click();
   await expect(page).toHaveURL(/account\/login\?next=/);
   expect(new URL(page.url()).searchParams.get("next")).toBe("/kursy/spiral-question");
