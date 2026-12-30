@@ -9,21 +9,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { axiosInstance } from "@/lib/axiosInstance";
-import { PROJECT_SEO } from "@/lib/seo";
 
 interface ContactPageContentProps {
   eventId?: string;
-  instructor?: string;
 }
 
-export const ContactPageContent: React.FC<ContactPageContentProps> = ({ eventId, instructor }) => {
+export const ContactPageContent: React.FC<ContactPageContentProps> = ({ eventId }) => {
   const isTakeoverFlow = Boolean(eventId);
 
-  const pageTitle = instructor
-    ? "Dostęp do profilu"
-    : isTakeoverFlow
-      ? `Przejęcie i edycja wyjazdu lub wydarzenia`
-      : "Kontakt";
+  const pageTitle = isTakeoverFlow ? "Przejęcie i edycja wyjazdu lub wydarzenia" : "Kontakt";
   const pageDescription = isTakeoverFlow
     ? `Wyjazd lub Wydarzenie zostało opublikowany na naszej platformie i chcesz przejąć nad nim kontrolę? Wypełnij formularz. Po weryfikacji skontaktujemy się z Tobą i pomożemy przypisać do Twojego konta.`
     : `Twoja wiadomość zostanie przesłana przez bezpieczne połączenie (SSL) i trafi bezpośrednio do zespołu joga.yoga. Zostaw w wiadomości preferowany sposób kontaktu - e-mail, telefon (WhatsApp) lub social media itd.`;
@@ -35,27 +29,17 @@ export const ContactPageContent: React.FC<ContactPageContentProps> = ({ eventId,
           <CardTitle className="text-3xl font-bold">{pageTitle}</CardTitle>
         </CardHeader>
         <CardContent>
-          {!instructor && (
-            <p className="text-left text-gray-600 dark:text-gray-400 mb-6">{pageDescription}</p>
-          )}
-          <ContactForm eventId={eventId} instructor={instructor} />
+          <p className="text-left text-gray-600 dark:text-gray-400 mb-6">{pageDescription}</p>
+          <ContactForm eventId={eventId} />
         </CardContent>
       </Card>
     </div>
   );
 };
 
-export function ContactForm({
-  eventId,
-  instructor,
-  initialEmail,
-}: ContactPageContentProps & { initialEmail?: string }) {
-  const [message, setMessage] = useState(
-    instructor
-      ? `Chcę zarządzać swoim profilem na joga.yoga. Proszę o pomoc w potwierdzeniu dostępu.\n${PROJECT_SEO.baseUrl}/instruktor/${instructor}`
-      : "",
-  );
-  const [email, setEmail] = useState(initialEmail ?? "");
+function ContactForm({ eventId }: ContactPageContentProps) {
+  const [message, setMessage] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<"sent" | "error" | null>(null);
@@ -73,9 +57,7 @@ export function ContactForm({
       const formattedMessage = [
         eventId
           ? `Typ zgłoszenia: Przejęcie i edycja wyjazdu lub wydarzenia`
-          : instructor
-            ? "Typ zgłoszenia: Dostęp do profilu nauczyciela"
-            : "Typ zgłoszenia: Kontakt",
+          : "Typ zgłoszenia: Kontakt",
         eventId ? `ID: ${eventId}` : null,
         "",
         "Wiadomość:",
@@ -113,17 +95,8 @@ export function ContactForm({
     }
   };
 
-  if (instructor && submitResult === "sent") {
-    return <p role="status">Dziękujemy za zgłoszenie. Odpowiemy e-mailem.</p>;
-  }
-
   return (
     <>
-      {instructor && (
-        <p className="mb-4">
-          Podaj adres e-mail. Napiszemy Ci, jak potwierdzić, że to Twój profil.
-        </p>
-      )}
       <div ref={hostRef} hidden aria-hidden="true" inert />
       <form
         onSubmit={handleSubmit}
@@ -147,19 +120,17 @@ export function ContactForm({
           required
           readOnly={submitting}
         />
-        {!instructor && (
-          <Input
-            type="tel"
-            name="phone"
-            aria-label="Telefon (opcjonalnie)"
-            autoComplete="tel"
-            maxLength={300}
-            placeholder="Telefon (opcjonalnie)"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            readOnly={submitting}
-          />
-        )}
+        <Input
+          type="tel"
+          name="phone"
+          aria-label="Telefon (opcjonalnie)"
+          autoComplete="tel"
+          maxLength={300}
+          placeholder="Telefon (opcjonalnie)"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          readOnly={submitting}
+        />
         <Textarea
           name="message"
           aria-label="Wiadomość"
@@ -180,12 +151,10 @@ export function ContactForm({
         )}
         <Button
           type="submit"
-          variant={instructor ? "green" : "default"}
-          size={instructor ? "cta" : "default"}
           className="w-full"
           disabled={submitting || !email.trim() || !message.trim()}
         >
-          {instructor ? "Wyślij prośbę" : "Wyślij wiadomość"}
+          Wyślij wiadomość
         </Button>
       </form>
     </>

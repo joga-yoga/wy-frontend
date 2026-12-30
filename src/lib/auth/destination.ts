@@ -34,6 +34,12 @@ export function loginContext(next: string | undefined) {
       hint: "Użyj adresu e-mail, na który przyszedł link.",
     };
   }
+  if (pathname.startsWith("/account/partner/instructors/claim/")) {
+    return {
+      title: "Dostęp do profilu nauczyciela",
+      hint: "Załóż konto lub zaloguj się, aby edytować swój profil.",
+    };
+  }
   if (pathname.startsWith("/account/partner/studio/import/fitssey")) {
     return {
       title: "Wróć do przenoszenia grafiku",

@@ -2,11 +2,11 @@
 
 import { isAxiosError } from "axios";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { ContactForm } from "@/components/page-contents/(info)/ContactPageContent";
 import { Button } from "@/components/ui/button";
+import { DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/context/AuthContext";
 import { clearAuthStorage } from "@/lib/auth/logoutChain";
 import { axiosInstance } from "@/lib/axiosInstance";
@@ -23,22 +23,30 @@ function editor(id: string) {
   return `/account/partner/instructors/${encodeURIComponent(id)}/edit`;
 }
 
-export function InstructorClaim({ slug }: { slug: string }) {
+interface InstructorClaimProps {
+  slug: string;
+  inDialog?: boolean;
+  ticket?: string;
+}
+
+export function InstructorClaim({ slug, inDialog, ticket }: InstructorClaimProps) {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const ticket = useSearchParams().get("code");
   const profile = `/instruktor/${encodeURIComponent(slug)}`;
   const api = `/public/instructors/${encodeURIComponent(slug)}/claim`;
   const next = `${profile}/przejmij?code=${encodeURIComponent(ticket ?? "")}`;
   const login = `/account/login?next=${encodeURIComponent(next)}`;
+  const claimPath = `/account/partner/instructors/claim/${encodeURIComponent(slug)}`;
+  const registration = user ? claimPath : `/account/login?next=${encodeURIComponent(claimPath)}`;
   const [view, setView] = useState<ClaimView>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [expired, setExpired] = useState(false);
+  const userId = user?.id;
 
   useEffect(() => {
     if (loading) return;
-    if (ticket && !user) {
+    if (ticket && !userId) {
       router.replace(login);
       return;
     }
@@ -57,9 +65,12 @@ export function InstructorClaim({ slug }: { slug: string }) {
         );
       });
     return () => controller.abort();
-  }, [api, loading, login, router, ticket, user]);
+  }, [api, loading, login, router, ticket, userId]);
 
   const confirm = Boolean(ticket && !expired);
+  const offerRegistration =
+    view?.state === "manual" || view?.state === "sent" || (view?.state === "available" && !confirm);
+  const Title = inDialog ? DialogTitle : "h1";
 
   async function submit() {
     if (busy) return;
@@ -84,7 +95,7 @@ export function InstructorClaim({ slug }: { slug: string }) {
         setExpired(true);
         setError("Ten link już nie działa. Poproś o nowy.");
       } else if (status === 409 || status === 404) {
-        setView((current) => current && { ...current, state: "manual" });
+        setView(undefined);
         setError(
           isAxiosError(e) && e.response?.data?.detail === "existing_profile"
             ? "To konto jest już powiązane z innym profilem nauczyciela."
@@ -105,14 +116,11 @@ export function InstructorClaim({ slug }: { slug: string }) {
   }
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-10 md:py-16">
-      <Link href={profile} className="text-sm text-zinc-600 underline underline-offset-4">
-        Wróć do profilu
-      </Link>
-      <h1 className="mt-5 break-words text-2xl font-semibold">
+    <>
+      <Title className="break-words pr-6 text-2xl font-semibold leading-tight">
         {view?.name ?? "Dostęp do profilu"}
-      </h1>
-      <div className="mt-4 space-y-4 text-zinc-700" aria-live="polite">
+      </Title>
+      <div className="space-y-4 text-zinc-700" aria-live="polite">
         {!view && !error && <p>Otwieramy profil…</p>}
         {error && <p role="alert">{error}</p>}
         {view?.state === "available" && (
@@ -124,8 +132,10 @@ export function InstructorClaim({ slug }: { slug: string }) {
               </p>
             ) : (
               <p>
-                Wyślemy link na adres <strong>{view.masked_email}</strong>. Po potwierdzeniu możesz
-                edytować swój profil.
+                Wyślemy link potwierdzający na adres
+                <strong className="mt-1 block break-all text-lg text-zinc-900">
+                  {view.masked_email}
+                </strong>
               </p>
             )}
             <Button className="w-full" variant="green" size="cta" disabled={busy} onClick={submit}>
@@ -145,33 +155,35 @@ export function InstructorClaim({ slug }: { slug: string }) {
         )}
         {view?.state === "sent" && (
           <p>
-            Sprawdź pocztę pod adresem <strong>{view.masked_email}</strong>. Link jest ważny przez
-            godzinę.
+            Sprawdź pocztę pod adresem
+            <strong className="my-1 block break-all text-lg text-zinc-900">
+              {view.masked_email}
+            </strong>
+            Link jest ważny przez godzinę.
           </p>
         )}
         {view?.state === "claimed" && <p>Ten profil jest już powiązany z kontem.</p>}
-        {view?.state === "owner" && view.instructor_id ? (
+        {view?.state === "owner" && view.instructor_id && (
           <Button className="w-full" variant="green" size="cta" asChild>
             <Link href={editor(view.instructor_id)}>Edytuj profil</Link>
           </Button>
-        ) : view?.state === "manual" ? (
-          <ContactForm key={slug} instructor={slug} initialEmail={user?.email} />
-        ) : (
-          (view || error) &&
-          (!confirm || view?.state !== "available" || error) && (
-            <p className="text-sm">
-              {(view?.state === "sent" || (view?.state === "available" && !confirm)) &&
-                "Nie masz dostępu do tej skrzynki? "}
-              <Link
-                className="font-semibold underline underline-offset-4"
-                href={`/contact?instructor=${encodeURIComponent(slug)}`}
-              >
-                Napisz do nas
-              </Link>
-            </p>
-          )
+        )}
+        {offerRegistration && (
+          <p className="text-center text-base leading-snug text-zinc-600">
+            {view?.state !== "manual" && (
+              <span className="block">Nie masz dostępu do tej skrzynki?</span>
+            )}
+            <Link
+              href={registration}
+              prefetch={false}
+              className="font-semibold text-brand-green-700 underline underline-offset-4"
+            >
+              {user ? "Edytuj profil" : "Załóż konto"}
+            </Link>
+            {!user && ", aby edytować profil. Numer telefonu potwierdzisz przy zapisie."}
+          </p>
         )}
       </div>
-    </main>
+    </>
   );
 }

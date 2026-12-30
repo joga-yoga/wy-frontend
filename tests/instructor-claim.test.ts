@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { instructorClaimSlug } from "../src/lib/instructorClaim";
 
-test("profile handover and the support form share a single Polish slug", () => {
+test("profile handover and registration share a single Polish slug", () => {
   const name = "anna-łąka-łódź";
   assert.equal(instructorClaimSlug(encodeURIComponent(name)), name);
   assert.equal(instructorClaimSlug(name), name);

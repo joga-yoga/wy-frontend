@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { isAxiosError } from "axios";
 import { ExternalLink, Save } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,6 +12,7 @@ import { z } from "zod";
 import { PinnedFooter } from "@/components/b2b/PinnedFooter";
 import { SingleImageUpload } from "@/components/common/SingleImageUpload";
 import { SocialLinksField, type SocialLinkValue } from "@/components/common/SocialLinksField";
+import { PhoneVerificationDialog } from "@/components/partner/PhoneVerificationDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,6 +45,7 @@ import type {
   CertificateItem,
   CityItem,
   InstructorProfile,
+  InstructorPublic,
   InstructorYogaStyleIn,
 } from "@/types/instructor";
 
@@ -106,6 +109,41 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
+function profileValues(data: InstructorPublic, instructorEmail?: string | null): FormValues {
+  return {
+    name: data.name,
+    email: instructorEmail ?? "",
+    description: data.description ?? "",
+    short_bio: data.short_bio ?? "",
+    image_id: data.image_id ?? "",
+    is_listed: data.is_listed !== false,
+    photo_ids: data.photo_ids ?? [],
+    // ⚠ `??`, never `||` or a `.length` check. `null` means this profile has never
+    // been asked (it predates the backend default, or came from a stub path); `[]`
+    // means the instructor cleared every language. Collapsing the two would re-add
+    // Polski to someone who removed it, on a form they only opened (WY-69).
+    languages: data.languages ?? ["pl"],
+    cities: (data.cities ?? []) as CityItem[],
+    certificates: (data.certificates ?? []) as CertificateItem[],
+    yoga_styles: data.yoga_styles.map((ys) => ({
+      yoga_style_id: ys.yoga_style_id ?? null,
+      custom_name: ys.custom_name ?? null,
+      custom_icon_id: ys.custom_icon_id ?? null,
+      description: ys.description ?? null,
+    })) as InstructorYogaStyleIn[],
+    social_links: (data.social_links ?? [])
+      .slice()
+      .sort((a, b) => a.position - b.position)
+      .map((link) => ({
+        key: link.id,
+        url: link.url,
+        platform: link.platform as SocialLinkValue["platform"],
+        handle: link.handle,
+        label: link.label,
+      })),
+  };
+}
+
 /**
  * The instructor profile editor — every field the profile has.
  *
@@ -119,12 +157,15 @@ type FormValues = z.infer<typeof schema>;
  */
 export function InstructorFullProfileForm({
   instructorId,
+  claimProfile,
   statusBanner,
   extraActions,
   onSaved,
   createSelfName,
 }: {
   instructorId?: string;
+  /** A public listing pending the first save. Does not grant editor access. */
+  claimProfile?: InstructorPublic & { slug: string };
   /** Self-profile creation uses account identity; nothing is created until explicit save. */
   createSelfName?: string;
   /** R5's amber "profile is yours until they claim it" banner, when the roster supplies it. */
@@ -138,17 +179,19 @@ export function InstructorFullProfileForm({
   const { toast } = useToast();
   const { studio } = useCurrentStudio();
   const { capabilities } = usePartnerCapabilities();
+  const [verifyPhone, setVerifyPhone] = useState(false);
   const isSoloProfile =
+    Boolean(claimProfile) ||
     createSelfName !== undefined ||
     (capabilities?.businessMode === "solo" && capabilities.selfInstructorId === instructorId);
   const [isLoading, setIsLoading] = useState(Boolean(instructorId));
-  const [slug, setSlug] = useState<string | null>(null);
+  const [slug, setSlug] = useState<string | null>(claimProfile?.slug ?? null);
   const [isPublished, setIsPublished] = useState(true);
   const [deleteBlockers, setDeleteBlockers] = useState<DeleteBlockers | null>(null);
   const [existingEmail, setExistingEmail] = useState<string | null>(null);
   const [claimStatus, setClaimStatus] = useState<string | null>(null);
-  const [isOwnClaimedInstructor, setIsOwnClaimedInstructor] = useState(
-    createSelfName !== undefined,
+  const [canEditFullProfile, setCanEditFullProfile] = useState(
+    createSelfName !== undefined || Boolean(claimProfile),
   );
   // If the following update fails, retry the same explicitly created/claimed profile.
   const createdSelfId = useRef<string | null>(null);
@@ -159,23 +202,25 @@ export function InstructorFullProfileForm({
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: createSelfName ?? "",
-      email: "",
-      description: "",
-      short_bio: "",
-      image_id: "",
-      photo_ids: [],
-      languages: createSelfName !== undefined ? ["pl"] : [],
-      cities: [],
-      certificates: [],
-      yoga_styles: [],
-      social_links: [],
-      // Listed until the loaded profile says otherwise. A default of `false` would show
-      // every profile as hidden for the moment before the GET resolves, which reads as
-      // "you are invisible" on a page that has not finished loading.
-      is_listed: true,
-    },
+    defaultValues: claimProfile
+      ? profileValues(claimProfile)
+      : {
+          name: createSelfName ?? "",
+          email: "",
+          description: "",
+          short_bio: "",
+          image_id: "",
+          photo_ids: [],
+          languages: createSelfName !== undefined ? ["pl"] : [],
+          cities: [],
+          certificates: [],
+          yoga_styles: [],
+          social_links: [],
+          // Listed until the loaded profile says otherwise. A default of `false` would show
+          // every profile as hidden for the moment before the GET resolves, which reads as
+          // "you are invisible" on a page that has not finished loading.
+          is_listed: true,
+        },
   });
 
   useEffect(() => {
@@ -188,39 +233,8 @@ export function InstructorFullProfileForm({
         const instructorEmail = data.email ?? null;
         setExistingEmail(instructorEmail);
         setClaimStatus(data.claim_status ?? null);
-        setIsOwnClaimedInstructor(data.is_claimed || data.claim_status === "claimed");
-        form.reset({
-          name: data.name,
-          email: instructorEmail ?? "",
-          description: data.description ?? "",
-          short_bio: data.short_bio ?? "",
-          image_id: data.image_id ?? "",
-          is_listed: data.is_listed !== false,
-          photo_ids: data.photo_ids ?? [],
-          // ⚠ `??`, never `||` or a `.length` check. `null` means this profile has never
-          // been asked (it predates the backend default, or came from a stub path); `[]`
-          // means the instructor cleared every language. Collapsing the two would re-add
-          // Polski to someone who removed it, on a form they only opened (WY-69).
-          languages: data.languages ?? ["pl"],
-          cities: (data.cities ?? []) as CityItem[],
-          certificates: (data.certificates ?? []) as CertificateItem[],
-          yoga_styles: data.yoga_styles.map((ys) => ({
-            yoga_style_id: ys.yoga_style_id ?? null,
-            custom_name: ys.custom_name ?? null,
-            custom_icon_id: ys.custom_icon_id ?? null,
-            description: ys.description ?? null,
-          })) as InstructorYogaStyleIn[],
-          social_links: (data.social_links ?? [])
-            .slice()
-            .sort((a, b) => a.position - b.position)
-            .map((link) => ({
-              key: link.id,
-              url: link.url,
-              platform: link.platform as SocialLinkValue["platform"],
-              handle: link.handle,
-              label: link.label,
-            })),
-        });
+        setCanEditFullProfile(data.is_claimed || data.claim_status === "claimed");
+        form.reset(profileValues(data, instructorEmail));
       })
       .catch(() => {
         toast({ title: "Nie udało się wczytać danych instruktora", variant: "destructive" });
@@ -260,19 +274,19 @@ export function InstructorFullProfileForm({
 
   const onSubmit = async (values: FormValues) => {
     const emailValue = (values.email ?? "").trim();
-    if (!isOwnClaimedInstructor && !emailValue) {
+    if (!canEditFullProfile && !emailValue) {
       form.setError("email", { message: "E-mail instruktora jest wymagany" });
       return;
     }
     const normalizedExistingEmail = existingEmail?.trim().toLowerCase() ?? null;
     const normalizedEmailValue = emailValue.toLowerCase();
     const didChangeEmail =
-      !isOwnClaimedInstructor &&
+      !canEditFullProfile &&
       Boolean(emailValue) &&
       normalizedEmailValue !== normalizedExistingEmail;
     try {
       const payload = {
-        ...(!isOwnClaimedInstructor ? { email: emailValue } : {}),
+        ...(!canEditFullProfile ? { email: emailValue } : {}),
         name: values.name,
         description: values.description || null,
         short_bio: values.short_bio || null,
@@ -289,6 +303,29 @@ export function InstructorFullProfileForm({
           position: index,
         })),
       };
+      // Never replace listing data that wasn't changed in the draft.
+      const updatePayload = instructorId
+        ? payload
+        : Object.fromEntries(
+            Object.entries(payload).filter(
+              ([key]) =>
+                (!claimProfile && key === "name") ||
+                form.getFieldState(key as keyof FormValues).isDirty ||
+                (key === "image_id" &&
+                  (values.image_id !== (claimProfile?.image_id ?? "") || isProfileImageRemoved)),
+            ),
+          );
+      if (claimProfile) {
+        const { data } = await axiosInstance.post<{ instructor_id: string }>(
+          `/public/instructors/${encodeURIComponent(claimProfile.slug)}/claim/save`,
+          { instructor_id: claimProfile.id, changes: updatePayload },
+        );
+        const refreshed = await refreshSavedProfile(data.instructor_id, claimProfile.slug);
+        if (!refreshed) toast({ title: "Profil zapisany", description: PUBLIC_REFRESH_WARNING });
+        router.replace(`/account/partner/instructors/${data.instructor_id}/edit`);
+        return;
+      }
+
       let targetId = instructorId ?? createdSelfId.current;
       if (!targetId && createSelfName !== undefined) {
         const { data: self } = await axiosInstance.post<{ id: string }>("/instructors/self", {
@@ -299,17 +336,6 @@ export function InstructorFullProfileForm({
         createdSelfId.current = self.id;
       }
       if (!targetId) return;
-      // A self-claim can reuse an existing stub. Keep content the user hasn't edited.
-      const updatePayload = instructorId
-        ? payload
-        : Object.fromEntries(
-            Object.entries(payload).filter(
-              ([key]) =>
-                key === "name" ||
-                form.getFieldState(key as keyof FormValues).isDirty ||
-                (key === "image_id" && (Boolean(values.image_id) || isProfileImageRemoved)),
-            ),
-          );
       const { data: updated } = await axiosInstance.put<InstructorProfile>(
         `/instructors/${targetId}`,
         updatePayload,
@@ -317,8 +343,8 @@ export function InstructorFullProfileForm({
       setSlug(updated.slug);
       setIsPublished(updated.is_published);
       setClaimStatus(updated.claim_status ?? null);
-      setExistingEmail(updated.email ?? (isOwnClaimedInstructor ? existingEmail : emailValue));
-      setIsOwnClaimedInstructor(updated.is_claimed || updated.claim_status === "claimed");
+      setExistingEmail(updated.email ?? (canEditFullProfile ? existingEmail : emailValue));
+      setCanEditFullProfile(updated.is_claimed || updated.claim_status === "claimed");
       const publicProfileRefreshed = await refreshSavedProfile(targetId, slug);
       if (!publicProfileRefreshed) {
         toast({
@@ -336,8 +362,22 @@ export function InstructorFullProfileForm({
       }
       onSaved?.();
     } catch (err: unknown) {
-      const detail =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "";
+      const reason = isAxiosError(err) ? err.response?.data?.detail : undefined;
+      if (claimProfile && reason?.code === "phone_verification_required") {
+        setVerifyPhone(true);
+        return;
+      }
+      if (claimProfile && isAxiosError(err) && [404, 409].includes(err.response?.status ?? 0)) {
+        toast({
+          title:
+            reason === "existing_profile"
+              ? "Twoje konto ma już profil nauczyciela."
+              : "Ten profil nie jest już dostępny do przejęcia.",
+          variant: "destructive",
+        });
+        return;
+      }
+      const detail = typeof reason === "string" ? reason : "";
       if (
         detail.toLowerCase().includes("email") ||
         detail.toLowerCase().includes("already exists")
@@ -460,8 +500,9 @@ export function InstructorFullProfileForm({
           onSubmit={form.handleSubmit(onSubmit)}
           className={isSoloProfile ? styles.form : "space-y-6"}
         >
+          {claimProfile && <h1 className="mb-5 text-2xl font-semibold">Edytuj swój profil</h1>}
           {statusBanner}
-          {!isOwnClaimedInstructor && (
+          {!canEditFullProfile && (
             <FormField
               control={form.control}
               name="email"
@@ -610,7 +651,7 @@ export function InstructorFullProfileForm({
            * personally claimed, only the essentials are theirs to fill in. The real person
            * fills in the rest once they claim it. See
            * .plans/instructor-profile-permissions/. */}
-          {isOwnClaimedInstructor && (
+          {canEditFullProfile && (
             <>
               <Separator />
 
@@ -873,7 +914,7 @@ export function InstructorFullProfileForm({
 
           {/* Fixed bottom action bar */}
           <PinnedFooter>
-            {slug && isPublished && (
+            {!claimProfile && slug && isPublished && (
               <Button size="action" type="button" variant="outline" asChild>
                 <Link href={`/instruktor/${slug}`} target="_blank" rel="noopener noreferrer">
                   <ExternalLink size={15} className="mr-1.5" />
@@ -899,11 +940,23 @@ export function InstructorFullProfileForm({
               disabled={form.formState.isSubmitting || isUploadingProfileImage}
             >
               <Save size={15} className="mr-1.5" />
-              {form.formState.isSubmitting ? "Zapisuję..." : "Zapisz profil"}
+              {form.formState.isSubmitting
+                ? "Zapisuję..."
+                : claimProfile
+                  ? "Zapisz i przejmij profil"
+                  : "Zapisz profil"}
             </Button>
           </PinnedFooter>
         </form>
       </Form>
+      {claimProfile && (
+        <PhoneVerificationDialog
+          open={verifyPhone}
+          onOpenChange={setVerifyPhone}
+          description="Potwierdź numer telefonu, aby zapisać zmiany i przejąć profil."
+          onVerified={() => void form.handleSubmit(onSubmit)()}
+        />
+      )}
     </>
   );
 }
