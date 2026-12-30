@@ -2,11 +2,9 @@ import { Metadata } from "next";
 import Link from "next/link";
 import React, { Suspense } from "react";
 
-import { CourseCardEvent } from "@/app/(public)/courses/CourseCard";
-import { Event } from "@/app/(public)/retreats/types";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getCourses } from "@/lib/api/getCourses";
-import { getWorkshops } from "@/lib/api/workshops";
+import { getEventCatalogue } from "@/lib/api/workshops";
+import type { CatalogueResult } from "@/lib/eventCatalogue";
 import { buildCollectionJsonLd, buildPageMetadata } from "@/lib/seo";
 
 import CombinedEventsList from "./components/CombinedEventsList";
@@ -42,29 +40,12 @@ const WorkshopsPage = async (props: PageProps) => {
   });
 
   const query = params.toString();
-  // Pre-load all courses (no pagination needed — small dataset)
-  const courseParams = new URLSearchParams(params.toString());
-  courseParams.set("limit", "100");
-
-  let events: Event[] = [];
-  let totalEvents = 0;
-  let courses: CourseCardEvent[] = [];
-  let error = null;
-
+  let catalogue: CatalogueResult | null = null;
   try {
-    const [workshopsData, coursesData] = await Promise.all([
-      getWorkshops(params),
-      getCourses(courseParams).catch((err) => {
-        console.error("Failed to fetch courses on server:", err);
-        return { items: [], total: 0 };
-      }),
-    ]);
-    events = workshopsData.items;
-    totalEvents = workshopsData.total;
-    courses = coursesData.items as CourseCardEvent[];
+    params.set("skip", "0");
+    catalogue = await getEventCatalogue(params);
   } catch (err) {
-    console.error("Failed to fetch workshops on server:", err);
-    error = "Failed to load workshops. Please try again later.";
+    console.error("Failed to fetch events on server:", err);
   }
 
   return (
@@ -92,15 +73,17 @@ const WorkshopsPage = async (props: PageProps) => {
             </Link>
           </p>
         </header>
-        {error ? (
-          <p className="text-center text-red-600 py-10">Error: {error}</p>
+        {!catalogue ? (
+          <p role="alert" className="text-center text-red-600 py-10">
+            Nie udało się wczytać wydarzeń. Odśwież stronę, aby spróbować ponownie.
+          </p>
         ) : (
           <Suspense fallback={<p className="text-center py-10">Ładowanie wydarzeń...</p>}>
             <CombinedEventsList
+              key={query}
               query={query}
-              initialWorkshops={events}
-              initialCourses={courses}
-              initialTotal={totalEvents}
+              initialEvents={catalogue.items}
+              initialTotal={catalogue.total}
             />
           </Suspense>
         )}

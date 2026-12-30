@@ -23,7 +23,7 @@ export function OfferLoadMore({
       <a
         href={href}
         rel="next"
-        onClick={(event) => {
+        onClickCapture={(event) => {
           if (
             event.button !== 0 ||
             event.metaKey ||
@@ -33,6 +33,8 @@ export function OfferLoadMore({
           )
             return;
           event.preventDefault();
+          // Intercept before the document click listener starts a navigation-only progress bar.
+          event.stopPropagation();
           onLoad();
         }}
       >

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { cataloguePage } from "@/app/(public)/catalogue-page";
+import { getRetreats } from "@/lib/api/retreats";
 
 import RetreatsList from "../../components/RetreatsList";
 import { RetreatsPageFilters } from "../../components/RetreatsPageFilters";
@@ -8,11 +9,11 @@ import { RetreatsPageFilters } from "../../components/RetreatsPageFilters";
 type Props = { params: Promise<{ number: string }> };
 
 export async function generateMetadata({ params }: Props) {
-  return (await cataloguePage("wyjazdy", params)).metadata;
+  return (await cataloguePage("wyjazdy", params, getRetreats)).metadata;
 }
 
 export default async function Page({ params }: Props) {
-  const { heading, items, total, offset } = await cataloguePage("wyjazdy", params);
+  const { heading, items, total, offset } = await cataloguePage("wyjazdy", params, getRetreats);
   return (
     <>
       <Suspense>

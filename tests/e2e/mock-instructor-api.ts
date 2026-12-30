@@ -219,9 +219,14 @@ const server = createServer(async (req, res) => {
     });
   }
 
-  if (url.pathname === "/workshops/public" || url.pathname === "/retreats/public") {
+  if (
+    url.pathname === "/public/events/catalogue" ||
+    url.pathname === "/workshops/public" ||
+    url.pathname === "/retreats/public"
+  ) {
     const event = {
       ...navigationFixture.upcoming_workshops[0],
+      details_type: "workshop",
       image_ids: ["photo-one", "photo-two"],
     };
     json(res, 200, { items: [event], total: 1 });

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { CourseCard, type CourseCardEvent } from "@/app/(public)/courses/CourseCard";
 import { Event } from "@/app/(public)/retreats/types";
@@ -9,18 +9,17 @@ import { OfferLoadMore } from "@/components/navigation/OfferLoadMore";
 import { Separator } from "@/components/ui/separator";
 import { useEventsFilter } from "@/context/EventsFilterContext";
 import { axiosInstance } from "@/lib/axiosInstance";
-import { EVENTS_PER_PAGE, nextCatalogueLink } from "@/lib/offerPagination";
-import { prepareSearchParams } from "@/lib/prepareSearchParams";
+import {
+  type CatalogueEvent,
+  type CatalogueResult,
+  eventCataloguePath,
+} from "@/lib/eventCatalogue";
+import { nextCatalogueLink } from "@/lib/offerPagination";
 
 import { WorkshopCard } from "../WorkshopCard";
 
-type WorkshopItem = Event & { _type: "workshop" };
-type CourseItem = CourseCardEvent & { _type: "course" };
-type CombinedItem = WorkshopItem | CourseItem;
-
 interface CombinedEventsListProps {
-  initialWorkshops: Event[];
-  initialCourses: CourseCardEvent[];
+  initialEvents: CatalogueEvent[];
   initialTotal: number;
   offset?: number;
   query?: string;
@@ -31,10 +30,10 @@ function mergeAndSort(
   courses: CourseCardEvent[],
   sortBy: string | null,
   sortOrder: string | null,
-): CombinedItem[] {
-  const tagged: CombinedItem[] = [
-    ...workshops.map((e) => ({ ...e, _type: "workshop" as const })),
-    ...courses.map((e) => ({ ...e, _type: "course" as const })),
+): CatalogueEvent[] {
+  const tagged: CatalogueEvent[] = [
+    ...workshops.map((e) => ({ ...e, details_type: "workshop" as const })),
+    ...courses.map((e) => ({ ...e, details_type: "course" as const })),
   ];
   const dir = sortOrder === "desc" ? -1 : 1;
   return tagged.sort((a, b) => {
@@ -51,8 +50,7 @@ function mergeAndSort(
 }
 
 const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
-  initialWorkshops,
-  initialCourses,
+  initialEvents,
   initialTotal,
   offset = 0,
   query = "",
@@ -60,25 +58,29 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
   const searchParams = new URLSearchParams(query);
   const { debouncedSearchTerm, isBookmarksActive, bookmarkedEventIds } = useEventsFilter();
 
-  const [workshopEvents, setWorkshopEvents] = useState<Event[]>(initialWorkshops);
+  const [events, setEvents] = useState(initialEvents);
+  const [total, setTotal] = useState(initialTotal);
+  const [skip, setSkip] = useState(offset + initialEvents.length);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const pending = useRef<AbortController | null>(null);
   const [saved, setSaved] = useState<{ workshops: Event[]; courses: CourseCardEvent[] } | null>(
     null,
   );
   const [loading, setLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [skip, setSkip] = useState(offset + initialWorkshops.length);
-  const [totalWorkshops, setTotalWorkshops] = useState(initialTotal);
 
-  // Sync workshops when server re-renders with new filter params (but not in bookmark mode)
   useEffect(() => {
-    if (!isBookmarksActive) {
-      setWorkshopEvents(initialWorkshops);
-      setTotalWorkshops(initialTotal);
-      setSkip(offset + initialWorkshops.length);
-      setError(null);
-    }
-  }, [initialWorkshops, initialTotal, isBookmarksActive, offset]);
+    setEvents(initialEvents);
+    setTotal(initialTotal);
+    setSkip(offset + initialEvents.length);
+    setLoadFailed(false);
+    setIsLoadingMore(false);
+    return () => {
+      pending.current?.abort();
+      pending.current = null;
+    };
+  }, [initialEvents, initialTotal, offset]);
 
   useEffect(() => {
     if (!isBookmarksActive || bookmarkedEventIds.length === 0) {
@@ -112,26 +114,34 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
   }, [isBookmarksActive, bookmarkedEventIds]);
 
   const handleLoadMore = async () => {
-    if (loading || skip >= totalWorkshops || isLoadingMore) return;
+    if (isBookmarksActive || skip >= total || pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
     setIsLoadingMore(true);
-    setError(null);
+    setLoadFailed(false);
     try {
-      const params = new URLSearchParams(query);
-      params.set("limit", EVENTS_PER_PAGE.toString());
-      params.set("skip", skip.toString());
-      const prepared = prepareSearchParams(params);
-      const response = await axiosInstance.get(`/workshops/public?${prepared.toString()}`);
-      const data = response.data;
-      if (data && Array.isArray(data.items)) {
-        const newEvents: Event[] = data.items;
-        setWorkshopEvents((prev) => [...prev, ...newEvents]);
-        setSkip((prev) => prev + newEvents.length);
+      const { data } = await axiosInstance.get<CatalogueResult>(eventCataloguePath(query, skip), {
+        signal: controller.signal,
+        timeout: 15000,
+      });
+      if (controller.signal.aborted) return;
+      if (!Array.isArray(data.items) || !Number.isInteger(data.total)) {
+        throw new Error("Invalid catalogue response");
       }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "An unknown error occurred";
-      setError(`Nie udało się załadować więcej wydarzeń: ${msg}.`);
+      // A new publication can shift offset boundaries while the reader is browsing.
+      setEvents((prev) => {
+        const seen = new Set(prev.map((event) => event.id));
+        return [...prev, ...data.items.filter((event) => !seen.has(event.id))];
+      });
+      setSkip(skip + data.items.length);
+      setTotal(data.items.length ? data.total : skip);
+    } catch {
+      if (!controller.signal.aborted) setLoadFailed(true);
     } finally {
-      setIsLoadingMore(false);
+      if (pending.current === controller) {
+        pending.current = null;
+        setIsLoadingMore(false);
+      }
     }
   };
 
@@ -142,8 +152,8 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
     if (isBookmarksActive) {
       return mergeAndSort(saved?.workshops ?? [], saved?.courses ?? [], sortBy, sortOrder);
     }
-    return mergeAndSort(workshopEvents, initialCourses, sortBy, sortOrder);
-  }, [workshopEvents, initialCourses, isBookmarksActive, saved, sortBy, sortOrder]);
+    return events;
+  }, [events, isBookmarksActive, saved, sortBy, sortOrder]);
 
   if (loading && combined.length === 0) {
     return <p className="text-center py-10">Ładowanie wydarzeń...</p>;
@@ -170,7 +180,7 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
         {combined.map((item, index) => (
           <React.Fragment key={item.id}>
-            {item._type === "course" ? (
+            {item.details_type === "course" ? (
               <DetailPageLink href={`/kursy/${item.slug}`}>
                 <CourseCard event={item} />
               </DetailPageLink>
@@ -187,8 +197,13 @@ const CombinedEventsList: React.FC<CombinedEventsListProps> = ({
           </React.Fragment>
         ))}
       </div>
-      {skip < totalWorkshops && !isBookmarksActive && (
+      {skip < total && !isBookmarksActive && (
         <div className="text-center mt-8">
+          {loadFailed && (
+            <p role="alert" className="mb-3 text-red-600">
+              Nie udało się wczytać kolejnych wydarzeń. Spróbuj ponownie.
+            </p>
+          )}
           <OfferLoadMore
             href={nextCatalogueLink("wydarzenia", skip, searchParams)}
             busy={loading || isLoadingMore}
