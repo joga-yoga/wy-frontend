@@ -44,23 +44,23 @@ const AUTH_IMPORT_RETREAT_HREF = `/account/login?next=${encodeURIComponent(CREAT
 
 const processSteps: CtaProcessStep[] = [
   {
-    title: "Stwórz sowje konto",
-    description: "To pomaga dbać o jakość ogłoszeń i kontakt z organizatorami",
+    title: "Załóż konto",
+    description: "Na swoim koncie możesz edytować wyjazdy.",
     icon: AccountProcessIcon,
   },
   {
-    title: "Tworzenie strony wyjazdu",
-    description: "Generowanie strony na podstawie linku lub wprowadzonych danych",
+    title: "Przygotuj szkic",
+    description: "Wklej link do opisu wyjazdu lub zacznij od zera.",
     icon: SparklesProcessIcon,
   },
   {
-    title: "Edycja danych",
-    description: "Zmiana szczegółów informacji, dodawanie zdjęć, sprawdzanie ceny",
+    title: "Uzupełnij szczegóły",
+    description: "Dodaj zdjęcia, sprawdź program i cenę.",
     icon: EditProcessIcon,
   },
   {
-    title: "Publikacja",
-    description: "Uczestnicy mogą się zapisać",
+    title: "Opublikuj stronę",
+    description: "Twój wyjazd jest już widoczny na joga.yoga.",
     icon: PublishProcessIcon,
   },
 ];
@@ -104,7 +104,7 @@ function ImportRetreatForm({ id }: { id: "mobile" | "desktop" }) {
     <SourceUrlForm
       id={`retreat-source-url-${id}`}
       label="Link do strony wyjazdu"
-      placeholder="Wklej link do swojego wydarzenia"
+      placeholder="Wklej link do swojego wyjazdu"
       buttonLabel="Utwórz stronę z linku"
       emptyError="Wklej link do strony swojego wyjazdu."
       invalidError="Wpisz prawidłowy adres URL, np. https://twoja-strona.pl/wyjazd"
@@ -201,11 +201,10 @@ function SocialProofCard() {
       </div>
       <div className="min-w-0">
         <p className="text-[20px] font-medium leading-[25px] text-[#27272A] md:leading-[30px]">
-          Facebook zaprasza. Strona wyjazdu pomaga podjąć decyzję
+          Udostępnij wyjazd na Facebooku
         </p>
         <p className="mt-1 hidden text-[20px] font-medium leading-[25px] text-[#71717A] md:block">
-          Dodaj wyjazd z jogą na joga.yoga i zobacz, jak wygodnie mieć program, szczegóły i zapisy w
-          jednym miejscu
+          Do zaproszenia dołącz link do pełnego programu.
         </p>
       </div>
     </div>
@@ -247,22 +246,22 @@ function BenefitsSection() {
           <div className="contents md:flex md:flex-col md:gap-7">
             <BenefitCopy
               title="Oferta gotowa do pokazania"
-              description="Wyjazd wygląda jasno i konkretnie od pierwszego spojrzenia lub wejrzenia"
+              description="Program, ceny i szczegóły w jednym miejscu."
               className="order-1"
             />
             <BenefitCopy
-              title="Więcej rezerwacji"
-              description="Jasna oferta i prosty zapis skracają drogę od zainteresowania faktycznej rezerwacji"
+              title="Plan dnia"
+              description="Pokaż, kiedy jest praktyka, a kiedy czas dla siebie."
               className="order-3"
             />
             <BenefitCopy
-              title="Pewność i zaufanie"
-              description="Uczestnik widzi klimat, program i warunki"
+              title="Zdjęcia miejsca"
+              description="Pokaż salę do jogi, pokoje i okolicę."
               className="order-4"
             />
             <BenefitCopy
-              title="Zapis od razu"
-              description="Gdy pojawia się decyzja, można od razu zarezerwować miejsce"
+              title="Co obejmuje cena?"
+              description="Wymień, co jest w cenie, a za co trzeba zapłacić osobno."
               className="order-5 md:order-7"
             />
             <div className="order-6 md:order-5">
@@ -351,8 +350,7 @@ export function RetreatCtaPageContent({ events }: { events: Event[] }) {
                   Dodaj wyjazd jogowy
                 </h1>
                 <p className="mt-2 text-[18px] font-medium leading-[22px] tracking-[-0.36px] text-[#E4E4E7] md:mt-7 md:text-center md:text-[24px] md:leading-8 md:tracking-normal md:text-[#66646B]">
-                  Stwórz czytelną stronę wyjazdu z programem, atmosferą miejsca i prostym zapisem
-                  dla uczestników
+                  Pokaż, jak wygląda dzień na wyjeździe, gdzie zamieszkacie i co obejmuje cena.
                 </p>
               </div>
               <Button

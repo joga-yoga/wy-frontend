@@ -115,7 +115,7 @@ export const FAQOrganizersPageContent = ({ project }: { project: "retreats" | "w
     {
       question: "23) Jak działa kontakt z uczestnikiem?",
       answer:
-        "Publikujemy Twoje dane kontaktowe i/lub link do formularza. Nie pośredniczymy w płatnościach – wszystko ustalasz bezpośrednio z uczestnikiem.",
+        "Jeśli na stronie wyjazdu jest przycisk „Zapytaj o miejsce”, pytania znajdziesz w panelu organizatora. Możesz odpowiedzieć e-mailem. Wysłanie pytania nie rezerwuje miejsca.",
     },
     {
       question: "24) Dlaczego prosimy o link zwrotny?",

@@ -18,13 +18,8 @@ const EVENT_TYPE_LABELS: Record<string, string> = {
   course: "Kurs",
 };
 
-/**
- * A trip or workshop (F4). Deliberately *not* shaped like a class row: these are
- * inquiries spanning days, so a start time in a gutter would be noise, and the status
- * ("Zapytanie wysłane" vs "Potwierdzone") is the thing being tracked.
- */
 function InquiryRow({ inquiry }: { inquiry: MyInquiryItem }) {
-  const isConfirmed = inquiry.status === "handled";
+  const isAnswered = inquiry.status === "handled";
   return (
     <div className="flex items-center gap-3 px-4 py-3">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-class-sand-500/25 text-class-sand-700">
@@ -38,10 +33,10 @@ function InquiryRow({ inquiry }: { inquiry: MyInquiryItem }) {
         <p
           className={cn(
             "mt-0.5 text-xs font-semibold",
-            isConfirmed ? "text-b2b-green-text" : "text-b2b-amber-text",
+            isAnswered ? "text-b2b-green-text" : "text-b2b-amber-text",
           )}
         >
-          {isConfirmed ? "Potwierdzone" : "Zapytanie wysłane"}
+          {isAnswered ? "Odpowiedziano" : "Zapytanie wysłane"}
         </p>
       </div>
       <IoChevronForward className="h-4 w-4 shrink-0 text-gray-300" />
