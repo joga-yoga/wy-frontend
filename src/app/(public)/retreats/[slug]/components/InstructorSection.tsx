@@ -1,42 +1,54 @@
 import React from "react";
 
-import { WyImage } from "@/components/custom/WyImage";
+import { HashedAvatar } from "@/components/common/HashedAvatar";
 import { DetailPageLink } from "@/components/navigation/DetailPageLink";
 
 import { EventDetail } from "../types";
 
 interface InstructorSectionProps {
   event: EventDetail;
+  title?: string;
 }
 
-export const InstructorSection: React.FC<InstructorSectionProps> = ({ event }) => {
+export function SidebarInstructors({ event, title }: InstructorSectionProps) {
+  if (!event.instructors?.length) return null;
+
+  return (
+    <div className="hidden lg:block">
+      <hr className="mb-8" />
+      <InstructorSection event={event} title={title} />
+    </div>
+  );
+}
+
+export const InstructorSection: React.FC<InstructorSectionProps> = ({
+  event,
+  title = "Instruktor",
+}) => {
   if (!event.instructors || event.instructors.length === 0) {
     return null;
   }
 
   return (
-    <div className="flex flex-col gap-5 md:gap-8">
-      <h2 className="text-listing-description md:text-h-middle text-gray-800">Instruktor</h2>
+    <div className="flex flex-col gap-4">
+      <h2 className="text-section-title text-offer-ink">{title}</h2>
       {event.instructors.map((instructor) => {
         const card = (
           <div
             key={instructor.id}
-            className="px-5 py-[28px] border border-gray-100 rounded-[22px] shadow-[0px_8px_16px_8px_#FAFAFA] flex flex-col items-center text-center"
+            className="p-5 border border-gray-100 rounded-[22px] shadow-[0px_8px_16px_8px_#FAFAFA] flex flex-col items-center text-center"
           >
-            {instructor.image_id && (
-              <div className="relative h-[88px] w-[88px] mb-3">
-                <WyImage
-                  src={instructor.image_id}
-                  alt={instructor.name}
-                  fill
-                  sizes="88px"
-                  className="rounded-full object-cover"
-                />
-              </div>
-            )}
-            <h3 className="text-middle-header-22 text-gray-800">{instructor.name}</h3>
+            <HashedAvatar
+              seed={instructor.id}
+              name={instructor.name}
+              imageId={instructor.image_id}
+              imageSizes="88px"
+              size={instructor.image_id ? 88 : 56}
+              className="mb-3"
+            />
+            <h3 className="text-balance text-item-title text-offer-ink">{instructor.name}</h3>
             {(instructor.short_bio ?? instructor.description) && (
-              <p className="text-m-descript md:text-sub-descript-18 text-gray-500 text-left whitespace-pre-line mt-2">
+              <p className="w-full text-reading text-offer-ink md:text-offer-body text-left whitespace-pre-line mt-2">
                 {instructor.short_bio ?? instructor.description}
               </p>
             )}

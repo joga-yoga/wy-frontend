@@ -45,12 +45,14 @@ export default async function InstructorsIndexPage() {
       />
 
       <header className="flex flex-col gap-2 px-4">
-        <h1 className="text-h-middle text-gray-900">Instruktorzy</h1>
-        <p className="text-m-descript text-gray-500">Znajdź osobę, z którą chcesz praktykować.</p>
+        <h1 className="wrap-anywhere text-page-title text-gray-900 md:text-h-middle">
+          Instruktorzy
+        </h1>
+        <p className="text-reading text-gray-500">Znajdź osobę, z którą chcesz praktykować.</p>
       </header>
 
       {groups.length === 0 ? (
-        <p className="text-m-descript px-4 text-gray-500">Nie ma tu jeszcze żadnych profili.</p>
+        <p className="text-reading px-4 text-gray-500">Nie ma tu jeszcze żadnych profili.</p>
       ) : (
         groups.map((group) => <CitySection key={group.key} group={group} />)
       )}

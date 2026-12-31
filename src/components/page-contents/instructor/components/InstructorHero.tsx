@@ -19,12 +19,12 @@ export function InstructorHero({ hero }: InstructorHeroProps) {
     >
       <div
         data-testid="instructor-hero-card"
-        className="grid w-full grid-cols-[130px_minmax(0,1fr)] gap-x-4 rounded-[22px] bg-white p-3 shadow-[0_18px_42px_rgba(0,0,0,0.08)] md:min-h-[260px] md:grid-cols-[196px_minmax(0,1fr)] md:gap-x-10 md:rounded-[30px] md:p-8"
+        className="grid w-full grid-cols-[min(23vw,104px)_minmax(0,1fr)] items-center gap-x-3 gap-y-4 rounded-[22px] bg-white p-4 shadow-[0_18px_42px_rgba(0,0,0,0.08)] md:min-h-[260px] md:grid-cols-[196px_minmax(0,1fr)] md:gap-x-8 lg:gap-x-10 md:rounded-[30px] md:p-8"
       >
         <div className="flex items-center justify-center">
           <div
             data-testid="instructor-hero-avatar"
-            className="relative h-[130px] w-[130px] overflow-hidden rounded-full bg-[#F7F7F7] md:h-[190px] md:w-[190px]"
+            className="relative aspect-square w-full overflow-hidden rounded-full bg-[#F7F7F7] md:h-[190px] md:w-[190px]"
           >
             {hero.imageId ? (
               <WyImage
@@ -32,11 +32,11 @@ export function InstructorHero({ hero }: InstructorHeroProps) {
                 alt={hero.name}
                 fill
                 className="object-cover"
-                sizes="(min-width: 768px) 190px, 130px"
+                sizes="(min-width: 768px) 190px, min(23vw, 104px)"
                 priority
               />
             ) : (
-              <span className="absolute inset-0 flex items-center justify-center text-[36px] font-semibold text-[#92400E] md:text-[52px]">
+              <span className="absolute inset-0 flex items-center justify-center text-[28px] font-semibold text-[#92400E] md:text-[52px]">
                 {initials}
               </span>
             )}
@@ -45,11 +45,11 @@ export function InstructorHero({ hero }: InstructorHeroProps) {
 
         <div
           data-testid="instructor-hero-info"
-          className="flex min-h-0 min-w-0 flex-col justify-center md:max-w-[620px]"
+          className="contents md:flex md:min-w-0 md:max-w-[620px] md:flex-col md:justify-center md:self-stretch"
         >
           <h1
             data-testid="instructor-hero-name"
-            className="line-clamp-2 text-[24px] font-semibold leading-[30px] text-[#222222] md:text-[54px] md:leading-[58px]"
+            className="wrap-anywhere text-page-title text-[#222222] md:text-[36px] md:leading-[1.1] xl:text-[54px] xl:leading-[58px]"
           >
             {hero.name}
           </h1>
@@ -57,7 +57,7 @@ export function InstructorHero({ hero }: InstructorHeroProps) {
           {hero.shortBio && (
             <p
               data-testid="instructor-hero-short-bio"
-              className="mt-2 line-clamp-6 text-[12px] font-medium leading-[18px] text-[#717171] md:mt-5 md:max-w-[560px] md:text-descr-under-big-head md:leading-[30px]"
+              className="col-span-full wrap-anywhere text-reading text-gray-700 md:mt-5 md:max-w-[560px] md:text-descr-under-big-head md:leading-[30px]"
             >
               {hero.shortBio}
             </p>

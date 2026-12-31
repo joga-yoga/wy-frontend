@@ -46,6 +46,8 @@ export function OfferPhotoGallery({ images, alt, className }: GalleryProps) {
     void loadZoom().catch(() => undefined);
   }, [onOpenChange]);
 
+  if (!drawer.images.length) return null;
+
   return (
     <>
       <Grid
@@ -55,7 +57,7 @@ export function OfferPhotoGallery({ images, alt, className }: GalleryProps) {
         onOpen={openDrawer}
         prioritizeCover
       />
-      {drawer.images.length > 0 && <PhotoGalleryDrawer {...drawer} alt={alt} Zoom={OfferZoom} />}
+      <PhotoGalleryDrawer {...drawer} alt={alt} Zoom={OfferZoom} />
     </>
   );
 }

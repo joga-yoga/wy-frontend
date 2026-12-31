@@ -1,8 +1,9 @@
 "use client";
 
 import { Award, GraduationCap, Languages, MapPin } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
+import { ExpandableParagraph } from "@/components/common/ExpandableParagraph";
 import { PhotoGallery } from "@/components/custom/PhotoGallery";
 import TagYogaLotosIcon from "@/components/icons/tags/TagYogaLotosIcon";
 import { scrollTo } from "@/lib/scrollTo";
@@ -56,7 +57,7 @@ export function InstructorHighlights({
                   : undefined
               }
               className={cn(
-                "flex min-w-0 items-center gap-3 text-[#717171]",
+                "flex min-w-0 items-center gap-3 text-gray-700",
                 isInteractive && "cursor-pointer",
               )}
             >
@@ -64,10 +65,10 @@ export function InstructorHighlights({
                 {highlightIcon(item.kind)}
               </span>
               <span
-                className="flex min-w-0 items-center gap-2 text-[15px] font-medium leading-5 md:text-[28px] md:leading-[34px]"
+                className="flex min-w-0 items-center gap-2 text-reading font-medium md:text-xl lg:text-[28px] lg:leading-[34px]"
                 title={`${item.label}${item.additionalCount ? ` +${item.additionalCount}` : ""}`}
               >
-                <span className="min-w-0 truncate">{item.label}</span>
+                <span className="min-w-0 wrap-anywhere">{item.label}</span>
                 {Boolean(item.additionalCount) && (
                   <span
                     className="shrink-0"
@@ -103,53 +104,14 @@ function highlightIcon(kind: InstructorHighlightViewModel["kind"]) {
 }
 
 export function AboutInstructor({ bio }: { bio: string }) {
-  const bioRef = useRef<HTMLParagraphElement>(null);
-  const [expanded, setExpanded] = useState(false);
-  const [canExpand, setCanExpand] = useState(false);
-
-  useEffect(() => {
-    setExpanded(false);
-  }, [bio]);
-
-  useEffect(() => {
-    if (expanded) return;
-
-    const checkOverflow = () => {
-      const element = bioRef.current;
-      if (!element) return;
-      setCanExpand(element.scrollHeight > element.clientHeight + 1);
-    };
-
-    const frameId = window.requestAnimationFrame(checkOverflow);
-    window.addEventListener("resize", checkOverflow);
-
-    return () => {
-      window.cancelAnimationFrame(frameId);
-      window.removeEventListener("resize", checkOverflow);
-    };
-  }, [bio, expanded]);
-
   return (
     <section className="px-4 py-7 md:px-8 md:py-10" aria-labelledby="about-instructor-title">
       <SectionHeading id="about-instructor-title">O mnie</SectionHeading>
-      <p
-        ref={bioRef}
-        className={cn(
-          "mt-4 whitespace-pre-line text-[16px] leading-[22px] text-[#222222] md:max-w-[760px] md:text-[18px] md:leading-[30px]",
-          !expanded && "line-clamp-5",
-        )}
-      >
-        {bio}
-      </p>
-      {!expanded && canExpand && (
-        <button
-          type="button"
-          onClick={() => setExpanded(true)}
-          className="mt-3 text-m-header text-[#222222] underline underline-offset-2"
-        >
-          Czytaj dalej
-        </button>
-      )}
+      <ExpandableParagraph
+        text={bio}
+        clamp="line-clamp-5"
+        className="mt-4 whitespace-pre-line text-[#222222] md:max-w-[760px] md:text-[18px] md:leading-[30px]"
+      />
     </section>
   );
 }
@@ -171,7 +133,7 @@ export function InstructorLanguages({
         {languages.map((language) => (
           <span
             key={language.code}
-            className="rounded-full border border-[#D9D9D9] bg-[#F7F7F7] px-3 py-1 text-[13px] font-medium leading-5 text-[#444444]"
+            className="max-w-full wrap-anywhere rounded-full border border-[#D9D9D9] bg-[#F7F7F7] px-3 py-1 text-sm font-medium text-[#444444]"
           >
             {language.label}
           </span>
@@ -199,9 +161,9 @@ export function InstructorExperience({ items }: { items: InstructorStyleViewMode
           <div key={item.id} className="flex items-start gap-3">
             <span className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#B0B0B0]" />
             <div className="min-w-0">
-              <h3 className="text-[16px] font-semibold leading-5 text-[#222222]">{item.name}</h3>
+              <h3 className="text-item-title text-[#222222]">{item.name}</h3>
               {item.description && (
-                <p className="mt-1 text-[15px] leading-[22px] text-[#717171]">{item.description}</p>
+                <p className="mt-1 text-reading wrap-anywhere text-gray-700">{item.description}</p>
               )}
             </div>
           </div>
@@ -271,7 +233,7 @@ export function SectionHeading({
           {icon}
         </span>
       )}
-      <h2 id={id} className="text-[22px] font-semibold leading-[30px] text-[#222222]">
+      <h2 id={id} className="min-w-0 wrap-anywhere text-section-title text-[#222222]">
         {children}
       </h2>
     </div>

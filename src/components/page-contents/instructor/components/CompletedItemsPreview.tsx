@@ -20,9 +20,7 @@ export function CompletedItemsPreview({ items }: CompletedItemsPreviewProps) {
         >
           Zrealizowano
         </h2>
-        <p className="text-[15px] leading-5 text-[#717171]">
-          Wydarzenia i wyjazdy, które mam już za sobą.
-        </p>
+        <p className="text-reading text-gray-700">Wydarzenia i wyjazdy, które mam już za sobą.</p>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -44,10 +42,8 @@ export function CompletedItemsPreview({ items }: CompletedItemsPreviewProps) {
               )}
             </div>
             <div className="min-w-0">
-              <h3 className="text-[16px] font-semibold leading-5 text-[#222222]">{item.title}</h3>
-              <p className="mt-1 line-clamp-2 text-[14px] leading-5 text-[#717171]">
-                {item.subtitle}
-              </p>
+              <h3 className="wrap-anywhere text-item-title text-[#222222]">{item.title}</h3>
+              <p className="mt-1 wrap-anywhere text-reading text-gray-700">{item.subtitle}</p>
             </div>
           </article>
         ))}

@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const TermsOfServicePageContent = () => {
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 py-8 px-2 sm:py-12 sm:px-4">
+    <div className="wrap-anywhere bg-gray-50 dark:bg-gray-900 py-8 px-2 sm:py-12 sm:px-4">
       <Card className="max-w-4xl mx-auto">
         <CardHeader>
           <CardTitle className="text-2xl sm:text-3xl font-bold text-center mb-6 pt-4">

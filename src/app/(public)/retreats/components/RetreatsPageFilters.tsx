@@ -139,25 +139,25 @@ export const RetreatsPageFilters = () => {
         data-toast-anchor=""
         className="block md:hidden fixed bottom-0 z-50 w-full border-t bg-background"
       >
-        <div className="flex items-center justify-between gap-2 px-5 py-2">
+        <div className="flex items-center justify-between gap-[8px] px-[20px] py-[8px]">
           <button
             aria-label="Sortuj według daty"
             onClick={() => handleSortClick("start_date")}
             className={cn(
               "flex items-center justify-center rounded-full relative",
-              "h-12 w-12",
+              "size-[48px]",
               "hover:bg-gray-100 duration-200",
               sortByParam === "start_date" &&
                 "border-2 border-brand-green hover:border-brand-green",
             )}
           >
-            <Calendar className="w-6 h-6" />
+            <Calendar className="size-[24px]" />
             <div className="absolute bottom-[-6px] right-[-6px]">
               {sortByParam === "start_date" && sortOrderParam === "asc" && (
-                <ArrowUp className="h-3 w-3 text-brand-green stroke-3" />
+                <ArrowUp className="size-[12px] text-brand-green stroke-3" />
               )}
               {sortByParam === "start_date" && sortOrderParam === "desc" && (
-                <ArrowDown className="h-3 w-3 text-brand-green stroke-3" />
+                <ArrowDown className="size-[12px] text-brand-green stroke-3" />
               )}
             </div>
           </button>
@@ -166,18 +166,18 @@ export const RetreatsPageFilters = () => {
             onClick={() => handleSortClick("price")}
             className={cn(
               "flex items-center justify-center rounded-full relative",
-              "h-12 w-12",
+              "size-[48px]",
               "hover:bg-gray-100 duration-200",
               sortByParam === "price" && "border-2 border-brand-green hover:border-brand-green",
             )}
           >
-            <DollarSign className="w-6 h-6" />
+            <DollarSign className="size-[24px]" />
             <div className="absolute bottom-[-6px] right-[-6px]">
               {sortByParam === "price" && sortOrderParam === "asc" && (
-                <ArrowUp className="h-3 w-3 text-brand-green stroke-3" />
+                <ArrowUp className="size-[12px] text-brand-green stroke-3" />
               )}
               {sortByParam === "price" && sortOrderParam === "desc" && (
-                <ArrowDown className="h-3 w-3 text-brand-green stroke-3" />
+                <ArrowDown className="size-[12px] text-brand-green stroke-3" />
               )}
             </div>
           </button>
@@ -185,11 +185,11 @@ export const RetreatsPageFilters = () => {
             aria-label="Filtry wyjazdów"
             onClick={() => setIsFiltersModalOpen(true)}
             className={cn(
-              "flex h-12 w-12 items-center justify-center rounded-full hover:bg-gray-100 duration-200",
+              "flex size-[48px] items-center justify-center rounded-full hover:bg-gray-100 duration-200",
               hasActiveFilters && "border-2 border-brand-green hover:border-brand-green",
             )}
           >
-            <Settings2 className="w-7 h-7" />
+            <Settings2 className="size-[28px]" />
           </button>
           <button
             onClick={() => {
@@ -198,12 +198,12 @@ export const RetreatsPageFilters = () => {
             }}
             className={cn(
               "flex items-center justify-center rounded-full relative",
-              "h-12 w-12",
+              "size-[48px]",
               "hover:bg-gray-100 duration-200",
               isSearchActive && "border-2 border-brand-green hover:border-brand-green",
             )}
           >
-            <Search className="w-6 h-6" />
+            <Search className="size-[24px]" />
           </button>
 
           <BookmarkButton

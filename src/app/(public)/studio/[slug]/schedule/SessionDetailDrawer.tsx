@@ -286,7 +286,7 @@ function CancellationStrip({
 }) {
   if (booking?.funding_type === "trial") {
     return (
-      <p className="rounded-xl bg-gray-50 px-3.5 py-3 text-sm text-gray-600">
+      <p className="rounded-xl bg-gray-50 px-3.5 py-3 text-reading text-gray-700">
         {booking.cancellation_policy_text}
       </p>
     );
@@ -295,7 +295,7 @@ function CancellationStrip({
     return <CancellationChip deadline={deadline} />;
   }
   return (
-    <div className="flex items-start gap-2.5 rounded-xl bg-gray-50 px-3.5 py-3 text-sm text-gray-600">
+    <div className="flex items-start gap-2.5 rounded-xl bg-gray-50 px-3.5 py-3 text-reading text-gray-700">
       <ClockAlert className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gray-400" />
       <span>
         Bezpłatny termin odwołania minął{deadline ? ` o ${formatDeadline(deadline)}` : ""}. Możesz
@@ -323,7 +323,7 @@ function ExpandableDescription({ text }: { text: string }) {
       <p
         ref={ref}
         className={cn(
-          "whitespace-pre-line text-base leading-[1.65] text-gray-700",
+          "whitespace-pre-line text-reading wrap-anywhere text-gray-700",
           !expanded && "line-clamp-3",
         )}
       >
@@ -429,7 +429,9 @@ function PricingRow({ studio }: { studio: OccurrenceDetail["studio"] }) {
                   {studio.entry_name || "Wejście jednorazowe"} ·{" "}
                   {formatMoney(studio.drop_in_price, studio.currency)}
                 </p>
-                {studio.entry_conditions && <p className="text-sm">{studio.entry_conditions}</p>}
+                {studio.entry_conditions && (
+                  <p className="text-reading">{studio.entry_conditions}</p>
+                )}
               </div>
             )}
             {studio.trial_enabled && (
@@ -677,7 +679,7 @@ function CtaZone({
         <Button disabled className="w-full" variant="green" size="cta">
           Brak miejsc
         </Button>
-        <p className="text-center text-sm text-gray-500">Zajęcia są w pełni obłożone</p>
+        <p className="text-center text-reading text-gray-700">Zajęcia są w pełni obłożone</p>
       </div>
     );
   }
@@ -687,7 +689,7 @@ function CtaZone({
       <Button className="w-full" size="cta" variant="green" onClick={onBook}>
         Zarezerwuj
       </Button>
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-reading text-gray-700">
         {!withinWindow
           ? "Termin bezpłatnego odwołania już minął"
           : detail.free_cancellation_deadline

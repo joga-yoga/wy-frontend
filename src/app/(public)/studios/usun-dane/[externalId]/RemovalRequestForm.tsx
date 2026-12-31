@@ -42,8 +42,10 @@ export function RemovalRequestForm({ listing }: { listing: DirectoryStudioDetail
   if (sent) {
     return (
       <div className="mx-auto flex max-w-2xl flex-col gap-3 p-4 pb-10">
-        <h1 className="text-h-middle text-gray-900">Prośba wysłana</h1>
-        <p className="text-m-descript text-gray-700">
+        <h1 className="wrap-anywhere text-page-title text-gray-900 md:text-h-middle">
+          Prośba wysłana
+        </h1>
+        <p className="text-reading text-gray-700">
           Zespół joga.yoga odezwie się po sprawdzeniu zgłoszenia.
         </p>
       </div>
@@ -53,20 +55,20 @@ export function RemovalRequestForm({ listing }: { listing: DirectoryStudioDetail
   return (
     <form onSubmit={submit} className="mx-auto flex max-w-2xl flex-col gap-5 p-4 pb-10">
       <header className="flex flex-col gap-2">
-        <h1 className="text-h-middle text-gray-900">Poproś o usunięcie danych</h1>
-        <p className="text-m-descript text-gray-700">{listing.name}</p>
-        {listing.address && (
-          <p className="text-m-sunscript-font text-gray-500">{listing.address}</p>
-        )}
+        <h1 className="wrap-anywhere text-page-title text-gray-900 md:text-h-middle">
+          Poproś o usunięcie danych
+        </h1>
+        <p className="text-reading text-gray-700">{listing.name}</p>
+        {listing.address && <p className="text-reading text-gray-600">{listing.address}</p>}
       </header>
 
-      <p className="text-m-descript text-gray-700">
+      <p className="text-reading text-gray-700">
         Wyślemy Twoją prośbę do zespołu joga.yoga. Napisz, czego dotyczy — usunięcia całego wpisu
         czy poprawienia danych.
       </p>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-m-sunscript-font text-gray-500">Wiadomość</span>
+        <span className="text-reading text-gray-600">Wiadomość</span>
         <Textarea
           required
           rows={5}
@@ -77,7 +79,7 @@ export function RemovalRequestForm({ listing }: { listing: DirectoryStudioDetail
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-m-sunscript-font text-gray-500">E-mail do kontaktu</span>
+        <span className="text-reading text-gray-600">E-mail do kontaktu</span>
         <Input
           type="email"
           value={email}
@@ -86,7 +88,7 @@ export function RemovalRequestForm({ listing }: { listing: DirectoryStudioDetail
         />
       </label>
 
-      {error && <p className="text-m-descript text-red-600">{error}</p>}
+      {error && <p className="text-reading text-red-600">{error}</p>}
 
       <Button type="submit" disabled={pending || message.trim().length === 0}>
         {pending ? "Wysyłam…" : "Wyślij prośbę"}

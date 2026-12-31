@@ -27,14 +27,16 @@ export function AmenitiesSection({ amenities }: { amenities?: StudioAmenity[] })
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-5">
-      <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Udogodnienia</h2>
+      <h2 className="mb-4 text-section-title text-[#222222]">Udogodnienia</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {visibleAmenities.map((amenity) => {
           const Icon = amenityIcon(amenity.icon_id);
           return (
             <div key={amenity.id} className="flex items-center gap-2">
               <Icon className="h-5 w-5 shrink-0 text-gray-500" />
-              <span className="text-sm text-[#444444]">{amenity.name}</span>
+              <span className="min-w-0 wrap-anywhere text-reading text-[#444444]">
+                {amenity.name}
+              </span>
             </div>
           );
         })}

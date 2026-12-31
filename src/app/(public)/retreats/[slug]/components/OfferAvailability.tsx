@@ -1,8 +1,9 @@
 import { PublicLink } from "@/components/navigation/PublicLink";
 import { buttonVariants } from "@/components/ui/button";
+import { canAskOrganizer } from "@/lib/canAskOrganizer";
 
 import type { EventDetail } from "../types";
-import { OfferOrganizers } from "./OfferOrganizers";
+import { OfferOrganizers, publicOrganizers } from "./OfferOrganizers";
 
 const catalogues = {
   retreats: { href: "/wyjazdy", label: "Zobacz aktualne wyjazdy" },
@@ -16,7 +17,8 @@ export function OfferAvailability({
   event: EventDetail;
   project?: keyof typeof catalogues;
 }) {
-  const { organizers, phase } = event;
+  const { phase } = event;
+  const organizers = publicOrganizers(event);
   const catalogue = phase === "completed" && project ? catalogues[project] : null;
   const status =
     phase === "completed"
@@ -26,11 +28,14 @@ export function OfferAvailability({
         : phase === "ongoing"
           ? "W trakcie"
           : null;
-  const unavailable = event.can_inquire === false && phase !== "completed" && phase !== "cancelled";
-  if (!organizers?.length && !status && !unavailable) return null;
+  const unavailable = !canAskOrganizer(event) && phase !== "completed" && phase !== "cancelled";
+  if (!organizers.length && !status && !unavailable) return null;
 
   return (
-    <section aria-label="Organizator i dostępność" className="space-y-1 text-sm text-gray-500">
+    <section
+      aria-label="Organizator i dostępność"
+      className="space-y-2 wrap-anywhere text-reading text-gray-700"
+    >
       <OfferOrganizers organizers={organizers} />
       {status && <p className="font-medium text-gray-900">{status}</p>}
       {catalogue && (

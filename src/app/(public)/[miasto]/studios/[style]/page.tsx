@@ -95,7 +95,9 @@ export default async function CityStylePage({ params }: CityStylePageProps) {
               { label: copy.heading },
             ]}
           />
-          <h1 className="text-h-middle mt-1 text-gray-900">{heading}</h1>
+          <h1 className="text-page-title mt-1 wrap-anywhere text-gray-900 md:text-h-middle">
+            {heading}
+          </h1>
         </div>
         {/* The lead, not the hub's body: the full text lives once, on `/studia/{styl}`. Pasting
             a paragraph into every city's page would put the same block on thirteen Hatha pages
@@ -104,7 +106,7 @@ export default async function CityStylePage({ params }: CityStylePageProps) {
         {payload.has_hub && (
           <Link
             href={styleHubPath(style)}
-            className="text-m-header self-start text-gray-900 underline underline-offset-4 hover:text-gray-600"
+            className="text-reading font-medium wrap-anywhere self-start text-gray-900 underline underline-offset-4 hover:text-gray-600"
           >
             Więcej o stylu: {copy.heading}
           </Link>
@@ -137,18 +139,18 @@ export default async function CityStylePage({ params }: CityStylePageProps) {
               <li key={other.slug}>
                 <Link
                   href={cityStylePath(miasto, other.slug)}
-                  className="text-m-descript text-gray-900 underline underline-offset-4 hover:text-gray-600"
+                  className="text-reading text-gray-900 underline underline-offset-4 hover:text-gray-600"
                 >
                   {styleInCity(otherCopy.heading, city)}
                 </Link>{" "}
-                <span className="text-m-sunscript-font text-gray-500">{studios(other.count)}</span>
+                <span className="text-reading text-gray-600">{studios(other.count)}</span>
               </li>
             );
           })}
           <li>
             <Link
               href={cityStudiosPath(miasto)}
-              className="text-m-descript text-gray-900 underline underline-offset-4 hover:text-gray-600"
+              className="text-reading text-gray-900 underline underline-offset-4 hover:text-gray-600"
             >
               {styleInCity("Wszystkie studia jogi", city)}
             </Link>

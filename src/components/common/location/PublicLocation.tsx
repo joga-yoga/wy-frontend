@@ -11,6 +11,7 @@ import {
   hasMapPin,
   type PublicLocationData,
 } from "./publicLocationUtils";
+import { VenueAddressText } from "./VenueAddressText";
 
 export type { PublicLocationData } from "./publicLocationUtils";
 
@@ -43,16 +44,28 @@ export function PublicLocation({
     <section
       aria-labelledby={id ? `${id}-heading` : "location-heading"}
       id={id}
-      className={cn(venue && "scroll-mt-24", className)}
+      className={cn(venue && "mt-6 scroll-mt-24 border-t pt-6 md:mt-8 md:pt-8", className)}
     >
       <div className="mb-3 md:mb-4">
         <h2
           id={id ? `${id}-heading` : "location-heading"}
-          className={cn("mb-1 text-lg md:text-2xl font-semibold text-gray-900")}
+          className={cn(
+            "mb-1 text-section-title",
+            venue ? "text-offer-ink" : "text-gray-900 md:text-2xl",
+          )}
         >
           Lokalizacja
         </h2>
-        {address && <p className="text-sm md:text-lg text-gray-500">{address}</p>}
+        {address && (
+          <p
+            className={cn(
+              "wrap-anywhere text-reading text-gray-700",
+              venue ? "md:text-offer-body" : "md:text-lg",
+            )}
+          >
+            {venue ? <VenueAddressText address={address} /> : address}
+          </p>
+        )}
       </div>
       {hasCoordinates ? (
         <div className="aspect-[16/9] w-full overflow-hidden rounded-xl md:aspect-auto md:h-96">
@@ -73,7 +86,10 @@ export function PublicLocation({
           href={mapsHref}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(buttonVariants({ variant: "muted" }), "h-12 w-full rounded-xl")}
+          className={cn(
+            buttonVariants({ variant: "muted" }),
+            "h-auto min-h-12 w-full rounded-xl py-2 text-center whitespace-normal wrap-anywhere",
+          )}
         >
           <Route className="h-4 w-4" />
           {venue && !hasCoordinates ? "Znajdź w Google Maps" : "Nawiguj w Google Maps"}

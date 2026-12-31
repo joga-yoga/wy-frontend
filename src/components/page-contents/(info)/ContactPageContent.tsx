@@ -23,7 +23,7 @@ export const ContactPageContent: React.FC<ContactPageContentProps> = ({ eventId 
     : `Twoja wiadomość zostanie przesłana przez bezpieczne połączenie (SSL) i trafi bezpośrednio do zespołu joga.yoga. Zostaw w wiadomości preferowany sposób kontaktu - e-mail, telefon (WhatsApp) lub social media itd.`;
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 py-12 px-4">
+    <div className="wrap-anywhere bg-gray-50 dark:bg-gray-900 py-12 px-4">
       <Card className="max-w-2xl mx-auto">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold">{pageTitle}</CardTitle>

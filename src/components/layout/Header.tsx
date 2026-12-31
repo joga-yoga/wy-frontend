@@ -157,8 +157,8 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background">
-      <div className="container mx-auto px-5 md:px-8 h-16 md:h-20 relative flex items-stretch">
+    <header className="sticky top-0 z-50 w-full border-b bg-background @container">
+      <div className="container mx-auto px-[min(5vw,20px)] md:px-8 h-[64px] md:h-20 relative flex items-stretch">
         <PublicLink
           href="/"
           aria-label="Strona główna"
@@ -272,7 +272,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
         </div>
 
         {/* Right Section: Actions & Profile */}
-        <div className="ml-auto flex items-center gap-3 md:gap-3 self-center">
+        <div className="ml-auto flex items-center gap-[min(3vw,12px)] self-center">
           <PublicLink
             href={createHref}
             passHref
@@ -280,7 +280,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
               isStudioMarketingPage
                 ? "hidden"
                 : isCataloguePage
-                  ? "sm:max-lg:hidden"
+                  ? "hidden @[20rem]:max-sm:inline-block lg:inline-block"
                   : "hidden md:inline-block",
             )}
           >
@@ -301,15 +301,15 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                   : "Dodaj wydarzenie"
             }
             className={cn(
-              "group relative h-10 w-10 items-center justify-center text-black",
+              "group relative size-[40px] shrink-0 items-center justify-center text-black",
               isStudioMarketingPage
                 ? "inline-flex"
                 : isCataloguePage
-                  ? "hidden sm:max-lg:inline-flex"
+                  ? "inline-flex @[20rem]:max-sm:hidden lg:hidden"
                   : "md:hidden",
             )}
           >
-            <CustomPlusIconMobile className="h-10 w-10" />
+            <CustomPlusIconMobile className="size-[40px]" />
           </PublicLink>
 
           {isCataloguePage && (
@@ -348,8 +348,8 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                   />
                 </div>
               ) : (
-                <div className="h-10 w-10 md:h-10 md:w-10 bg-gray-100 rounded-full text-black flex items-center justify-center hover:bg-gray-200 duration-200">
-                  <IoPersonOutline className="h-6 w-6 md:h-6 md:w-6" />
+                <div className="size-[40px] bg-gray-100 rounded-full text-black flex items-center justify-center hover:bg-gray-200 duration-200">
+                  <IoPersonOutline className="size-[24px]" />
                 </div>
               )}
             </button>
@@ -359,7 +359,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
 
       {/* Mobile tab switcher — Airbnb-style: large emoji icon above text label */}
       {isCataloguePage && (
-        <div className="sm:hidden flex justify-around border-t border-gray-100 px-[40px]">
+        <div className="sm:hidden flex justify-around gap-2 border-t border-gray-100 px-2 @[20rem]:px-[40px]">
           <LayoutGroup id="public-header-mobile-tabs">
             <PublicLink
               href="/wydarzenia"
@@ -395,7 +395,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                   <motion.span
                     variants={getTabLabelVariants(isWydarzenia)}
                     transition={TAB_INTERACTION_TRANSITION}
-                    className="text-[13px] font-semibold"
+                    className="text-sm font-semibold"
                   >
                     Wydarzenia
                   </motion.span>
@@ -445,7 +445,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                   <motion.span
                     variants={getTabLabelVariants(isWyjazdy)}
                     transition={TAB_INTERACTION_TRANSITION}
-                    className="text-[13px] font-semibold"
+                    className="text-sm font-semibold"
                   >
                     Wyjazdy
                   </motion.span>

@@ -296,7 +296,7 @@ function FundingScreen({
       <h1 className="mt-6 text-xl font-extrabold text-gray-900">
         {options.trial_available ? "Pierwsze zajęcia próbne" : "Wybierz rodzaj wejścia"}
       </h1>
-      <p className="mt-1.5 text-sm text-gray-500">Miejsce rezerwujemy od razu.</p>
+      <p className="mt-1.5 text-reading text-gray-700">Miejsce rezerwujemy od razu.</p>
 
       <div className="mt-5 space-y-2">
         {!options.trial_available &&
@@ -466,7 +466,7 @@ function FundingScreen({
 
       <div className="mt-6">
         {ctaCopy.receipt && (
-          <div className="mb-3 flex items-center gap-2.5 rounded-xl bg-gray-50 px-3.5 py-3 text-sm text-gray-600">
+          <div className="mb-3 flex items-center gap-2.5 rounded-xl bg-gray-50 px-3.5 py-3 text-reading text-gray-700">
             {ctaCopy.icon === "wallet" ? (
               <Wallet className="h-[18px] w-[18px] shrink-0 text-brand-green-700" />
             ) : (
@@ -595,7 +595,7 @@ function ConfirmationScreen({
         <Check className="h-7 w-7 text-brand-green-700" />
       </div>
       <h1 className="mt-4 text-2xl font-extrabold text-gray-900">Zarezerwowane!</h1>
-      <p className="mt-1.5 text-sm text-gray-500">{subtitle}</p>
+      <p className="mt-1.5 text-reading text-gray-700">{subtitle}</p>
 
       <OccurrenceHero
         title={detail.template_title}
@@ -619,7 +619,7 @@ function ConfirmationScreen({
       </div>
 
       {payNote && (
-        <div className="mt-4 rounded-xl bg-gray-50 px-4 py-3 text-left text-sm text-gray-600">
+        <div className="mt-4 rounded-xl bg-gray-50 px-4 py-3 text-left text-reading text-gray-700">
           {payNote}
         </div>
       )}
@@ -843,7 +843,7 @@ function BookClassContent() {
   if (!options.seat_available) {
     return (
       <div className="mx-auto max-w-md px-4 py-10 text-center">
-        <p className="text-sm text-gray-700">Brak wolnych miejsc — wybierz inne zajęcia.</p>
+        <p className="text-reading text-gray-700">Brak wolnych miejsc — wybierz inne zajęcia.</p>
         <Button className="mt-6" variant="outline" onClick={() => router.back()}>
           Wróć
         </Button>

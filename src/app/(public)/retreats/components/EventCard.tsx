@@ -104,7 +104,7 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
       <div className="flex w-full min-h-8 items-center gap-2 md:min-h-[55px] md:gap-4">
         <div className="flex min-w-0 items-center gap-1.5 rounded bg-gray-100 px-2 py-1 md:gap-3 md:px-4 md:py-1.5">
           <Calendar className="size-5 shrink-0 md:size-7" />
-          <span className="text-sm font-medium leading-tight text-black sm:text-subheader md:text-h-middle md:pt-[2px]">
+          <span className="text-reading font-medium text-black sm:text-subheader md:text-h-middle md:pt-[2px]">
             {formatDateRange(event.start_date, event.end_date)}
           </span>
         </div>
@@ -115,7 +115,7 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
               className="size-6 shrink-0 rounded-full object-cover border border-gray-300 md:size-10"
             />
           ) : null}
-          <span className="text-sm sm:text-subheader md:text-descr-under-big-head text-gray-500">
+          <span className="text-reading sm:text-subheader md:text-descr-under-big-head text-gray-600">
             {destination}
           </span>
         </div>
@@ -193,10 +193,10 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
         </div>
         <div className="flex flex-col justify-center items-start gap-[20px] flex-grow self-stretch md:h-[300px]">
           <div className="flex flex-col items-start gap-2 md:gap-3 w-full">
-            <h2 className="text-m-subtitle md:text-h-middle text-gray-800 self-stretch line-clamp-2">
+            <h2 className="self-stretch wrap-anywhere text-section-title text-gray-800 md:line-clamp-2 md:text-h-middle">
               {event.title || "Tytuł Wyjazdu"}
             </h2>
-            <p className="text-m-descript md:text-descrip-under-header text-gray-500 self-stretch line-clamp-3 sm:line-clamp-4 md:line-clamp-5">
+            <p className="self-stretch line-clamp-4 wrap-anywhere text-reading text-gray-700 md:line-clamp-5 md:text-descrip-under-header">
               {event.description || "Brak opisu."}
             </p>
           </div>
@@ -212,7 +212,7 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
               </div>
               {event.start_date && (
                 <div className="flex flex-row justify-end items-center w-full h-[22px]">
-                  <span className="text-m-sunscript-font md:text-sub-descript-18 text-gray-400 text-right flex-grow">
+                  <span className="text-reading text-gray-600 md:text-sub-descript-18 text-right flex-grow">
                     {calculatePricePerDay(
                       facts.price,
                       event.start_date,

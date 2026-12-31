@@ -112,9 +112,9 @@ function ImportRetreatForm({ id }: { id: "mobile" | "desktop" }) {
         savePendingRetreatImport(url);
         router.push(AUTH_IMPORT_RETREAT_HREF);
       }}
-      className="flex w-full flex-col gap-4 md:w-[520px]"
-      inputClassName="h-9 rounded-md border-[#71717A] bg-white px-3 text-[12px] placeholder:text-[#D4D4D8] md:h-11 md:p-[10px] md:text-[18px]"
-      buttonClassName="h-[34px] w-full rounded-[22px] text-[15px] font-normal md:h-[43px] md:text-[20px]"
+      className="flex w-full flex-col gap-4 md:max-w-[520px]"
+      inputClassName="h-auto min-h-10 rounded-md border-[#71717A] bg-white px-3 text-base placeholder:text-gray-500 md:h-11 md:p-[10px] md:text-[18px]"
+      buttonClassName="h-auto min-h-10 w-full rounded-[22px] text-reading whitespace-normal font-normal md:min-h-[43px] md:text-[20px]"
     />
   );
 }
@@ -131,10 +131,10 @@ function ProcessAndImportSection() {
         </h2>
         <ProcessSteps
           steps={processSteps}
-          className="mt-4 grid gap-4 md:mx-auto md:mt-10 md:w-[824px] md:grid-cols-2 md:gap-6"
+          className="mt-4 grid gap-4 md:mx-auto md:mt-10 md:max-w-[824px] md:grid-cols-2 md:gap-6"
           itemClassName="gap-[18px] md:min-h-[113px] md:rounded-xl md:border md:border-[#E4E4E7] md:bg-[#F2F2F3] md:p-6"
           titleClassName="text-[18px] font-medium leading-6 text-[#27272A]"
-          descriptionClassName="text-[15px] leading-5 text-[#71717A]"
+          descriptionClassName="text-reading text-gray-700"
         />
         <div className="mt-4 md:mx-auto md:max-w-[824px]">
           <Link
@@ -152,7 +152,7 @@ function ProcessAndImportSection() {
           <h2 className="text-[20px] font-medium leading-[30px] text-[#3F3F46]">
             Masz już stronę wyjazdu?
           </h2>
-          <p className="mt-1 text-[15px] leading-5 text-[#71717A]">
+          <p className="mt-1 text-reading text-gray-700">
             Wklej link, a joga.yoga przygotuje szkic strony na podstawie istniejących informacji
           </p>
           <div className="mt-4">
@@ -188,7 +188,7 @@ function BenefitCopy({
   return (
     <div className={cn("flex flex-col gap-1", className)}>
       <h3 className="text-[20px] font-medium leading-[30px] text-[#3F3F46]">{title}</h3>
-      <p className="text-[18px] font-medium leading-[25px] text-[#71717A]">{description}</p>
+      <p className="text-reading text-gray-700">{description}</p>
     </div>
   );
 }
@@ -233,7 +233,7 @@ function BenefitsSection() {
         <h2 className="hidden text-[30px] font-semibold leading-[30px] text-[#3F3F46] md:block">
           Strona wyjazdu na joga.yoga to:
         </h2>
-        <div className="mt-0 grid items-center gap-7 md:mt-[42px] md:grid-cols-[520px_1fr] md:gap-14">
+        <div className="mt-0 grid items-center gap-7 md:mt-[42px] md:grid-cols-2 md:gap-8 xl:grid-cols-[minmax(0,520px)_1fr] xl:gap-14">
           <div className="contents md:flex md:flex-col md:gap-14">
             <div className="relative order-2 h-[225px] overflow-hidden rounded-2xl md:order-none md:h-[352px]">
               <Image
@@ -294,9 +294,9 @@ function PagePropertiesSection() {
       </h2>
       <PagePropertiesGrid
         properties={pageProperties}
-        className="mt-6 grid gap-y-3 md:grid-cols-3 md:gap-x-16 md:gap-y-6"
+        className="mt-6 grid gap-y-3 md:grid-cols-2 md:gap-x-8 md:gap-y-6 lg:grid-cols-3 xl:gap-x-16"
         itemClassName="gap-4 md:order-none"
-        textClassName="text-[15px] font-medium leading-[25px] text-[#71717A] md:text-[20px]"
+        textClassName="text-reading text-gray-700 md:text-[20px]"
       />
     </section>
   );
@@ -315,7 +315,7 @@ function ExamplesSection({ events }: { events: Event[] }) {
         >
           Wyjazdy, które są już na joga.yoga
         </h2>
-        <p className="mt-1 text-[15px] leading-5 text-[#757580] md:mt-2 md:text-[18px] md:leading-[26px]">
+        <p className="mt-1 text-reading text-gray-700 md:mt-2 md:text-[18px] md:leading-[26px]">
           <span className="md:hidden">
             Zobacz przykłady wyjazdów już opublikowanych na platformie
           </span>
@@ -325,7 +325,7 @@ function ExamplesSection({ events }: { events: Event[] }) {
         </p>
       </div>
       {events.length > 0 ? (
-        <div className="-mx-1 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-3 md:mx-0 md:mt-9 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0">
+        <div className="-mx-1 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-3 md:mx-0 md:mt-9 md:grid md:grid-cols-2 md:gap-6 lg:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
           {events.map((event) => (
             <div key={event.id} className="w-full shrink-0 md:w-auto">
               <CompactEventCard
@@ -337,7 +337,7 @@ function ExamplesSection({ events }: { events: Event[] }) {
           ))}
         </div>
       ) : (
-        <p className="mt-6 text-center text-[15px] text-[#757580]">
+        <p className="mt-6 text-center text-reading text-gray-700">
           Wkrótce pojawią się tutaj pierwsze wyjazdy
         </p>
       )}
@@ -347,31 +347,31 @@ function ExamplesSection({ events }: { events: Event[] }) {
 
 export function RetreatCtaPageContent({ events }: { events: Event[] }) {
   return (
-    <main className="bg-white text-[#27272A]">
-      <section className="relative h-[430px] overflow-hidden rounded-b-lg rounded-t-none md:h-[620px] md:rounded-[24px] md:bg-[#F2F2F3] md:px-24 md:py-[72px]">
-        <div className="absolute inset-0 md:static md:grid md:h-full md:grid-cols-[520px_1fr] md:items-center md:gap-20">
-          <div className="relative z-10 flex h-full flex-col justify-between px-8 py-9 md:items-center md:px-0 md:py-0">
+    <main className="wrap-anywhere bg-white text-[#27272A]">
+      <section className="relative min-h-[430px] overflow-hidden rounded-b-lg rounded-t-none md:rounded-[24px] md:bg-[#F2F2F3] md:px-8 xl:px-24 md:py-[72px]">
+        <div className="md:grid md:min-h-[476px] md:grid-cols-2 md:items-center md:gap-8 xl:grid-cols-[minmax(0,520px)_1fr] xl:gap-20">
+          <div className="relative z-10 flex min-h-[430px] flex-col gap-y-6 md:min-h-0 md:gap-y-0 justify-between px-8 py-9 md:items-center md:px-0 md:py-0">
             <JogaYogaLogo variant="on-dark" size="mobile" className="md:hidden" />
             <JogaYogaLogo variant="on-light" size="desktop" className="hidden md:flex" />
             <div className="flex flex-col gap-8 md:items-center md:gap-7">
               <div>
-                <h1 className="text-[30px] font-semibold leading-[30px] tracking-[-0.6px] text-white md:text-center md:text-[64px] md:leading-[66px] md:tracking-[-1.28px] md:text-[#34343A]">
+                <h1 className="text-[28px] font-semibold leading-[34px] tracking-[-0.6px] text-white md:text-center md:text-[46px] md:leading-[50px] xl:text-[64px] xl:leading-[66px] md:tracking-[-1.28px] md:text-[#34343A]">
                   Dodaj wyjazd jogowy
                 </h1>
-                <p className="mt-2 text-[18px] font-medium leading-[22px] tracking-[-0.36px] text-[#E4E4E7] md:mt-7 md:text-center md:text-[24px] md:leading-8 md:tracking-normal md:text-[#66646B]">
+                <p className="mt-2 text-reading font-medium text-white md:mt-7 md:text-center md:text-[24px] md:leading-8 md:tracking-normal md:text-[#66646B]">
                   Pokaż, jak wygląda dzień na wyjeździe, gdzie zamieszkacie i co obejmuje cena.
                 </p>
               </div>
               <Button
                 asChild
-                className="h-[34px] w-full rounded-[22px] border border-[#3F3F46] bg-white text-[15px] font-normal text-[#3F3F46] hover:bg-white/90 md:h-[43px] md:border-0 md:bg-[#3F3F46] md:text-[20px] md:font-medium md:text-white md:hover:bg-[#27272A]"
+                className="h-auto min-h-10 w-full rounded-[22px] border border-[#3F3F46] bg-white text-center text-reading whitespace-normal font-normal text-[#3F3F46] hover:bg-white/90 md:min-h-[43px] md:border-0 md:bg-[#3F3F46] md:text-[20px] md:font-medium md:text-white md:hover:bg-[#27272A]"
               >
                 <Link href={AUTH_CREATE_RETREAT_HREF}>Stwórz stronę wyjazdu od zera</Link>
               </Button>
             </div>
           </div>
 
-          <div className="absolute inset-0 md:relative md:h-full md:overflow-hidden rounded-b-lg rounded-t-none md:border md:border-white/70 md:shadow-[0_18px_48px_rgba(0,0,0,0.16)] md:rounded-none">
+          <div className="absolute inset-0 md:relative md:self-stretch md:overflow-hidden rounded-b-lg rounded-t-none md:border md:border-white/70 md:shadow-[0_18px_48px_rgba(0,0,0,0.16)] md:rounded-none">
             <Image
               src="/images/cta/retreats/hero.webp"
               alt="Praktyka jogi przy basenie o zachodzie słońca"

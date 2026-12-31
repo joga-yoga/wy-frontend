@@ -43,12 +43,12 @@ export function SportCardList({
           never missing logic; the affirmative copy was simply on the wrong side of the branch.
           Both branches speak as the studio ("my"), per the tone-of-voice rule in AGENTS.md. */}
       {acceptsSportCards === false ? (
-        <p className="text-sm text-[#717171]">
+        <p className="text-reading text-gray-700">
           Nie przyjmujemy kart sportowych — zapraszamy na karnet lub pojedyncze wejście.
         </p>
       ) : (
         <>
-          <p className="mb-2 text-sm text-[#717171]">
+          <p className="mb-2 text-reading text-gray-700">
             Akceptujemy karty sportowe. Przy niektórych kartach może obowiązywać dopłata za wejście.
           </p>
           {acceptances.map((item, i) => {
@@ -65,11 +65,11 @@ export function SportCardList({
                 className={`flex w-full items-center gap-3 py-3 text-left${i > 0 ? " border-t border-gray-100" : ""}`}
               >
                 <SportCardLogo photo={photo} alt={sportCardName(item)} width={56} height={40} />
-                <p className="min-w-0 flex-1 truncate text-[15px] font-semibold text-[#222222]">
+                <p className="min-w-0 flex-1 wrap-anywhere text-reading font-semibold text-[#222222]">
                   {sportCardName(item)}
                 </p>
                 <span
-                  className={`shrink-0 text-sm ${hasFee ? "text-[#717171]" : "font-medium text-emerald-600"}`}
+                  className={`shrink-0 text-reading ${hasFee ? "text-[#717171]" : "font-medium text-emerald-600"}`}
                 >
                   {hasFee ? `dopłata ${formatMoney(item.fee, currency)}` : "bez dopłaty"}
                 </span>
@@ -77,7 +77,7 @@ export function SportCardList({
             );
           })}
           {acceptances.length === 0 && (
-            <p className="py-3 text-sm text-[#717171]">
+            <p className="py-3 text-reading text-gray-700">
               Wkrótce dodamy listę kart, które przyjmujemy.
             </p>
           )}
@@ -117,7 +117,7 @@ export function SportCardList({
               </div>
             )}
             {selectedDescription && (
-              <p className="text-base leading-relaxed text-[#717171]">{selectedDescription}</p>
+              <p className="text-reading text-gray-700">{selectedDescription}</p>
             )}
             <div className="mt-4 divide-y divide-gray-100">
               <div className="flex items-center justify-between py-3">

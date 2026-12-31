@@ -26,7 +26,7 @@ export function InstructorCard({ person }: { person: InstructorIndexItem }) {
   return (
     <DetailPageLink
       href={`/instruktor/${person.slug}`}
-      className="flex w-[186px] shrink-0 snap-start flex-col gap-2"
+      className="flex w-[186px] max-w-full shrink-0 snap-start flex-col gap-2"
     >
       {/* Fill mode, seeded by id: the same person gets the same fallback colour here and on
           their profile page, which is only true because both hash the id rather than the
@@ -43,14 +43,14 @@ export function InstructorCard({ person }: { person: InstructorIndexItem }) {
         {/* `break-words` rather than a truncation: the longest name in the roster has to fit
             the 186px card without pushing the strip's layout around, and a wrapped surname
             is better than an elided one on a page whose whole job is naming people. */}
-        <p className="text-m-header break-words text-gray-900">{person.name}</p>
+        <p className="text-item-title wrap-anywhere text-gray-900">{person.name}</p>
 
         {styles.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {styles.slice(0, 2).map((s) => (
               <span
                 key={s}
-                className="text-filter-subtitle rounded-full bg-gray-100 px-2 py-0.5 text-gray-600"
+                className="max-w-full wrap-anywhere text-sm font-medium rounded-full bg-gray-100 px-2 py-0.5 text-gray-600"
               >
                 {s}
               </span>
@@ -69,7 +69,7 @@ export function InstructorCard({ person }: { person: InstructorIndexItem }) {
             nullable and nothing forces it, so a card without a bio is a normal card, and
             the `gap-1.5` above is what keeps it looking deliberate. */}
         {person.short_bio && (
-          <p className="text-m-sunscript-font line-clamp-2 text-gray-400">{person.short_bio}</p>
+          <p className="wrap-anywhere text-reading text-gray-700">{person.short_bio}</p>
         )}
       </div>
     </DetailPageLink>

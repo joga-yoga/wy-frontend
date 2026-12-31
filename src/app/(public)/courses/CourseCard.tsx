@@ -67,24 +67,24 @@ export const CourseCard: React.FC<CourseCardProps> = ({ event, className }) => {
       {/* Title + description */}
       <div className="flex flex-col gap-[20px] w-full">
         <div className="flex flex-col items-start gap-2 md:gap-3 w-full">
-          <h2 className="text-m-subtitle md:text-h-middle text-gray-800 self-stretch line-clamp-2">
+          <h2 className="self-stretch wrap-anywhere text-section-title text-gray-800 md:line-clamp-2 md:text-h-middle">
             {event.title}
           </h2>
-          <p className="text-m-descript md:text-descrip-under-header text-gray-500 self-stretch line-clamp-3 sm:line-clamp-4 md:line-clamp-5">
+          <p className="self-stretch line-clamp-4 wrap-anywhere text-reading text-gray-700 md:line-clamp-5 md:text-descrip-under-header">
             {event.description}
           </p>
         </div>
 
         {/* Badges + price */}
-        <div className="flex flex-row justify-between items-center w-full gap-2">
+        <div className="flex flex-wrap justify-between items-center w-full gap-2">
           <div className="flex flex-wrap gap-1.5 md:gap-2">
             {event.is_teacher_training && (
-              <span className="text-xs md:text-sm font-medium px-2 md:px-3 py-0.5 md:py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+              <span className="text-sm font-medium px-2 md:px-3 py-0.5 md:py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
                 Kurs nauczycielski
               </span>
             )}
             {event.total_hours != null && event.total_hours > 0 && (
-              <span className="flex items-center gap-1 text-xs md:text-sm font-medium px-2 md:px-3 py-0.5 md:py-1 rounded-full bg-gray-100 text-gray-700">
+              <span className="flex items-center gap-1 text-sm font-medium px-2 md:px-3 py-0.5 md:py-1 rounded-full bg-gray-100 text-gray-700">
                 <Clock className="w-3 h-3 md:w-4 md:h-4" />
                 {event.total_hours}h
               </span>

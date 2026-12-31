@@ -177,7 +177,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-start min-h-[100svh] px-4">
+    <div className="flex flex-col items-center justify-start min-h-[100svh] wrap-anywhere px-4">
       {isAutoRedirecting && (
         <div className="fixed inset-0 z-50 bg-background/70 backdrop-blur-sm flex items-center justify-center">
           <div className="text-sm md:text-base">Przekierowanie...</div>
@@ -216,14 +216,22 @@ export function LoginPage() {
             <Separator className="flex-1" />
           </div>
           <Link href={googleAuthHref} className="block">
-            <Button className="w-full relative h-10" variant="outline" type="button">
-              <LogoGoogle className="h-6 w-6 size-6 absolute left-4" />
+            <Button
+              className="h-auto min-h-10 w-full whitespace-normal text-reading"
+              variant="outline"
+              type="button"
+            >
+              <LogoGoogle className="size-6" />
               <span>Kontynuuj, używając Google</span>
             </Button>
           </Link>
           <Link href={facebookAuthHref} className="block">
-            <Button className="w-full relative h-10" variant="outline" type="button">
-              <LogoFacebook className="h-6 w-6 size-6 absolute left-4" />
+            <Button
+              className="h-auto min-h-10 w-full whitespace-normal text-reading"
+              variant="outline"
+              type="button"
+            >
+              <LogoFacebook className="size-6" />
               <span>Kontynuuj, używając Facebooka</span>
             </Button>
           </Link>

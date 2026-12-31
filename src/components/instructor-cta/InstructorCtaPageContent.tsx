@@ -88,7 +88,7 @@ const pageProperties: CtaPageProperty[] = [
 ];
 
 const SECTION_HEADING_CLASS_NAME =
-  "text-[20px] font-semibold leading-[30px] text-[#3F3F46] md:text-[30px] md:tracking-[-0.6px]";
+  "text-section-title text-[#3F3F46] md:text-[30px] md:tracking-[-0.6px]";
 
 export function InstructorCtaPageContent() {
   const router = useRouter();
@@ -188,7 +188,7 @@ function HeroSection({
   onSubmit: () => void;
 }) {
   return (
-    <section className="relative h-[430px] overflow-hidden rounded-b-lg rounded-t-none md:h-[720px] md:rounded-none">
+    <section className="relative min-h-[430px] overflow-hidden rounded-b-lg rounded-t-none md:min-h-[720px] md:rounded-none">
       <Image
         src="/images/cta/instructors/hero.webp"
         alt="Nauczycielka jogi podczas spokojnej praktyki"
@@ -197,7 +197,7 @@ function HeroSection({
         className="object-cover object-center"
         sizes="100vw"
       />
-      <div className="relative flex h-full flex-col items-center justify-center bg-black/25 px-5 md:justify-start md:px-10 md:py-16">
+      <div className="relative flex min-h-[430px] flex-col items-center justify-center bg-black/25 px-5 py-6 md:min-h-[720px] md:justify-start md:px-10 md:py-16">
         <JogaYogaLogo
           variant="on-dark"
           size="desktop"
@@ -209,7 +209,7 @@ function HeroSection({
             <h1 className="text-balance text-[32px] font-semibold leading-[32px] tracking-[-0.64px] md:text-[36px] md:leading-[40px] lg:text-[46px] lg:leading-[50px] md:tracking-[-1.38px]">
               Gdzie w tym tygodniu można z&nbsp;Tobą poćwiczyć?
             </h1>
-            <p className="mx-auto mt-2 max-w-[314px] text-[16px] leading-[18px] text-[#F2F2F3] md:mx-0 md:mt-6 md:max-w-none md:text-[22px] md:font-medium md:leading-[30px] md:tracking-[-0.44px] md:text-white/90">
+            <p className="mx-auto mt-2 max-w-[314px] text-reading text-white md:mx-0 md:mt-6 md:max-w-none md:text-[22px] md:font-medium md:leading-[30px] md:tracking-[-0.44px] md:text-white/90">
               Poniedziałki na Żoliborzu, środy na Pradze, a raz w miesiącu warsztat. Pokaż, jak
               uczysz i gdzie można Cię spotkać.
             </p>
@@ -275,7 +275,7 @@ function InstructorDraftForm({
         >
           Sprawdź opis i miejsca zajęć
         </h2>
-        <p className="mt-2 text-base text-[#52525B]">
+        <p className="mt-2 text-reading text-[#52525B]">
           To Ty decydujesz, co znajdzie się na stronie.
         </p>
       </div>
@@ -296,15 +296,11 @@ function InstructorDraftForm({
             "border-[#71717A] bg-white font-medium text-[#3F3F46] shadow-none placeholder:text-zinc-500 focus-visible:ring-[#52525B]/20",
             isDesktop
               ? "h-11 rounded-xl px-[10px] text-[18px] leading-7"
-              : "h-9 rounded-lg px-[10px] text-[15px] leading-[18px]",
+              : "h-11 rounded-lg px-[10px] text-reading",
           )}
         />
         {error && (
-          <p
-            id={errorId}
-            role="alert"
-            className="mt-2 text-[13px] font-medium leading-4 text-red-600"
-          >
+          <p id={errorId} role="alert" className="mt-2 text-sm font-medium text-red-600">
             {error}
           </p>
         )}
@@ -316,7 +312,7 @@ function InstructorDraftForm({
           "w-full bg-[#3F3F46] font-medium text-white hover:bg-[#323238]",
           isDesktop
             ? "h-11 rounded-[22px] text-[20px] leading-[17px]"
-            : "mt-auto h-[33px] rounded-[18px] text-[15px] leading-[17px]",
+            : "mt-auto h-auto min-h-11 rounded-full whitespace-normal text-reading",
         )}
       >
         Przygotuj szkic profilu
@@ -341,8 +337,8 @@ function ProcessSection() {
         steps={processSteps}
         className="mt-4 grid gap-4 md:mt-12 md:grid-cols-3 md:gap-10"
         itemClassName="gap-3 md:gap-4"
-        titleClassName="text-[15px] font-medium leading-7 text-[#3F3F46] md:text-[22px] md:leading-[30px] md:tracking-[-0.44px]"
-        descriptionClassName="text-[15px] font-medium leading-[18px] text-[#71717A] md:text-[20px] md:leading-[25px] md:tracking-[-0.2px]"
+        titleClassName="text-item-title text-[#3F3F46] md:text-[22px] md:leading-[30px] md:tracking-[-0.44px]"
+        descriptionClassName="text-reading text-gray-700 md:text-[20px] md:leading-[25px] md:tracking-[-0.2px]"
       />
       <div className="mt-4 flex flex-wrap gap-x-8 font-medium">
         <Link
@@ -370,7 +366,7 @@ function BenefitCopy({ title, description }: { title: string; description: strin
       <h3 className="text-[18px] font-medium leading-7 text-[#27272A] md:text-[24px] md:leading-5 md:tracking-[-0.24px]">
         {title}
       </h3>
-      <p className="text-[15px] font-medium leading-[22px] text-[#71717A] md:mt-1 md:text-[20px] md:leading-[25px] md:tracking-[-0.2px]">
+      <p className="text-reading text-gray-700 md:mt-1 md:text-[20px] md:leading-[25px] md:tracking-[-0.2px]">
         {description}
       </p>
     </div>
@@ -404,7 +400,7 @@ function BenefitsSection() {
     <section aria-labelledby="instructor-benefits-title">
       <h2
         id="instructor-benefits-title"
-        className="px-8 text-[20px] font-semibold leading-[30px] text-[#3F3F46] md:hidden"
+        className="px-8 text-section-title text-[#3F3F46] md:hidden"
       >
         Co daje strona na joga.yoga?
       </h2>
@@ -448,7 +444,10 @@ function BenefitsSection() {
 
 function PropertiesSection() {
   return (
-    <section aria-labelledby="instructor-properties-title" className="px-8 md:h-[278px] md:px-24">
+    <section
+      aria-labelledby="instructor-properties-title"
+      className="px-8 md:min-h-[278px] md:px-24"
+    >
       <h2 id="instructor-properties-title" className={SECTION_HEADING_CLASS_NAME}>
         Co zawiera Twoja strona
       </h2>
@@ -457,7 +456,7 @@ function PropertiesSection() {
         className="mt-4 grid gap-y-2 md:mt-12 md:grid-cols-2 md:gap-x-4 md:gap-y-6"
         itemClassName="gap-4"
         iconClassName="size-6 md:size-8"
-        textClassName="text-[15px] font-medium leading-[18px] text-[#71717A] md:text-[20px] md:leading-[25px] md:tracking-[-0.2px]"
+        textClassName="text-reading text-gray-700 md:text-[20px] md:leading-[25px] md:tracking-[-0.2px]"
       />
     </section>
   );
@@ -502,7 +501,7 @@ function InstructorGenerationScreen() {
         aria-live="polite"
         aria-label="Tworzenie szkicu strony nauczyciela"
       >
-        <div className="h-[50px] w-full text-center text-[46px] font-semibold leading-[50px] text-[#27272A]">
+        <div className="min-h-[50px] w-full text-center text-[46px] font-semibold leading-[50px] text-[#27272A]">
           🙋
         </div>
 

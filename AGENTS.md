@@ -80,6 +80,9 @@ they offer, or how to reach them:
 - Prefer existing shadcn/ui patterns before creating new UI primitives.
 - Hind Siliguri is the only product font, including forms, dialogs, maps, error pages and prototypes. Do not introduce Inter or other font families.
 - Use the shared font tokens in `src/styles/tokens.css`; standalone HTML uses `src/lib/typography.ts`.
+- Use `text-reading` (1rem/1.5, normally 16/24px) for descriptions, instructor introductions, card summaries, programmes, benefits, price lists and booking conditions. Reserve `text-sm` for secondary notes and metadata.
+- On mobile use `text-page-title`, `text-section-title` and `text-item-title` (24/30, 22/30 and 18/24px). Use 8px between list items and 12–16px between related blocks. Keep footer link spacing shared across routes.
+- Let cards grow and text wrap. Keep key information and short bios fully visible. Check 320, 360, 390 and 430px, enlarged text, tablet and desktop. Cover new reading surfaces in `tests/e2e/mobile-typography.spec.ts`.
 - Keep Tailwind styling declarative and avoid deep specificity.
 - Avoid unnecessary re-renders; use memoization only where it clearly helps.
 - Use dynamic imports/code splitting for heavy client-only components when appropriate.

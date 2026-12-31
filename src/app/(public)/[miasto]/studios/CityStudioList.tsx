@@ -62,7 +62,7 @@ export function CityStudioList({ payload }: { payload: CityDirectoryPayload }) {
               <h3 className="text-filter-subtitle uppercase tracking-wide text-gray-500">
                 Pozostałe studia · {recessed.length}
               </h3>
-              <p className="text-m-sunscript-font mt-1 text-gray-500">
+              <p className="text-reading mt-1 text-gray-700">
                 Te studia nie mają jeszcze strony w joga.yoga. Prowadzisz jedno z nich? Przy swoim
                 adresie wybierz „Zarządzaj profilem”.
               </p>
@@ -76,7 +76,7 @@ export function CityStudioList({ payload }: { payload: CityDirectoryPayload }) {
         )}
 
         {rows.length === 0 && (
-          <p className="text-m-descript py-6 text-center text-gray-500">
+          <p className="text-reading py-6 text-center text-gray-500">
             Żadne studio {payload.summary.city_locative ?? `w mieście ${payload.summary.name}`} nie
             ma tu jeszcze tego stylu.
           </p>
@@ -133,7 +133,7 @@ function StyleFilter({
       </div>
       {/* Without this line the ranking pretends to describe the whole city. In Kraków it
           describes 11 studios out of 63. */}
-      <p className="text-m-sunscript-font mt-2 text-gray-500">
+      <p className="text-reading mt-2 text-gray-700">
         Dane o stylach mamy dla {knownCount} z {activeCount} studiów.
       </p>
     </div>

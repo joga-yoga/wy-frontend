@@ -1,12 +1,13 @@
 import React from "react";
 
-import { WyImage } from "@/components/custom/WyImage";
-import { getCurrencySymbol } from "@/lib/currency";
-
 import { formatMultiLineText } from "../helpers";
 import { EventDetail } from "../types";
 import { CancellationPolicySection } from "./CancellationPolicySection";
 import { InstructorSection } from "./InstructorSection";
+import { OfferDescription } from "./OfferLayout";
+import { OfferPayment, workshopPaymentText } from "./OfferPayment";
+import { OfferPriceDetails } from "./OfferPriceDetails";
+import { OfferProgramItem } from "./OfferProgramItem";
 
 const getFormattedProgramDateTitle = (dateValue?: string | null) => {
   if (!dateValue) {
@@ -32,25 +33,46 @@ const getFormattedProgramDateTitle = (dateValue?: string | null) => {
   return `${dateString} (${dayOfWeekString})`;
 };
 
+function InfoSection({
+  title,
+  id,
+  children,
+}: {
+  title: string;
+  id?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      <hr />
+      <section id={id} aria-label={title} className="text-left">
+        <h2 className="mb-4 text-section-title">{title}</h2>
+        <div className="space-y-3 text-reading md:text-offer-body">{children}</div>
+      </section>
+    </>
+  );
+}
+
 interface EventMainContentProps {
   event: EventDetail;
   project: "retreats" | "workshops";
   className?: string;
   isMultiDay: boolean;
+  inlineTerms?: boolean;
 }
 
 export const EventMainContent: React.FC<EventMainContentProps> = ({
   event,
   project,
   className,
+  inlineTerms = false,
 }) => {
+  const paymentText = inlineTerms ? workshopPaymentText(event) : "";
+  const importantInfo = event.important_info?.trim();
+
   return (
-    <div className={`space-y-5 md:space-y-[44px] ${className}`}>
-      {event.description && (
-        <div className="text-m-descript md:text-listing-description text-gray-500">
-          {formatMultiLineText(event.description)}
-        </div>
-      )}
+    <div className={`min-w-0 space-y-6 wrap-anywhere text-offer-ink md:space-y-8 ${className}`}>
+      {event.description && <OfferDescription text={event.description} />}
 
       {/* Program Section */}
       {event.program && event.program.length > 0 && (
@@ -79,25 +101,7 @@ export const EventMainContent: React.FC<EventMainContentProps> = ({
 
                 return (
                   <div key={index}>
-                    <div className="flex items-start gap-5 md:gap-[44px]">
-                      {day.imageId && (
-                        <div className="relative w-20 h-20 md:w-40 md:h-40 flex-shrink-0">
-                          <WyImage
-                            src={day.imageId} // Use program imageId or fallback
-                            alt={`Program day ${index + 1}`}
-                            fill
-                            className="object-cover rounded-2xl"
-                          />
-                        </div>
-                      )}
-
-                      <div className="flex-grow">
-                        <h3 className="text-subheader text-gray-800">{displayDayTitle}</h3>
-                        <div className="text-md text-gray-500">
-                          {formatMultiLineText(day.description)}
-                        </div>
-                      </div>
-                    </div>
+                    <OfferProgramItem day={day} title={displayDayTitle} />
                     {index !== event.program!.length - 1 && (
                       <div className="flex justify-center w-full py-2 md:py-4">
                         <div className="w-[2px] h-[12px] md:h-[20px] bg-gray-300 rounded-full" />
@@ -111,33 +115,14 @@ export const EventMainContent: React.FC<EventMainContentProps> = ({
         </>
       )}
 
-      {/* Goals and intentions for workshops */}
-      {Array.isArray((event as any).goals) && (event as any).goals.length > 0 && (
-        <>
-          <hr />
-          <div>
-            <h2 className="text-listing-description md:text-h-middle text-gray-800 mb-4">
-              Cele i intencje
-            </h2>
-            <ul className="list-disc pl-5 text-m-sunscript-font md:text-sub-descript-18 text-gray-500 space-y-1">
-              {(event as any).goals
-                .filter((item: string) => !!item)
-                .map((item: string, index: number) => (
-                  <li key={index}>{item}</li>
-                ))}
-            </ul>
-          </div>
-        </>
-      )}
-
       {event.accommodation_description && (
         <>
           <hr />
           <div>
-            <h2 className="text-listing-description mb-5 md:mb-[36px] text-gray-800">Nocleg</h2>
-            <ul className="list-disc text-m-sunscript-font md:text-sub-descript-18 text-gray-500 space-y-2">
+            <h2 className="mb-4 text-section-title">Nocleg</h2>
+            <div className="text-reading md:text-offer-body">
               {formatMultiLineText(event.accommodation_description)}
-            </ul>
+            </div>
           </div>
         </>
       )}
@@ -145,93 +130,39 @@ export const EventMainContent: React.FC<EventMainContentProps> = ({
         <>
           <hr />
           <div>
-            <h2 className="text-listing-description mb-5 md:mb-[36px] text-gray-800">Wyżywienie</h2>
-            <p className="text-m-sunscript-font md:text-sub-descript-18 text-gray-500">
-              {event.food_description}
-            </p>
+            <h2 className="mb-4 text-section-title">Wyżywienie</h2>
+            <p className="text-reading md:text-offer-body">{event.food_description}</p>
           </div>
         </>
       )}
 
       {/* Instructor Section (Mobile Only) */}
-      <div className="block lg:hidden">
-        <InstructorSection event={event} />
-      </div>
-
-      {event.price_includes?.length ||
-      event.price_excludes?.length ||
-      event.paid_attractions?.length ? (
-        <>
-          <hr />
-          <div>
-            <h2 className="text-listing-description mb-3 flex items-center gap-2">
-              <div className="h-8 w-8 flex items-center justify-center border-2 border-yellow-500 rounded-full text-gray-500 text-subheader">
-                {getCurrencySymbol(event.currency)}
-              </div>
-              Szczegóły oferty
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
-              {event.price_includes && event.price_includes.length > 0 && (
-                <div>
-                  <h3 className="text-m-header md:text-subheader text-gray-800">W cenie</h3>
-                  <ul className="list-disc pl-5 text-m-sunscript-font md:text-sub-descript-18 text-gray-500 space-y-1 mt-2">
-                    {event.price_includes.map((item, index) => (
-                      <li key={index}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div className="space-y-4 mt-5 md:mt-0">
-                {event.price_excludes && event.price_excludes.length > 0 && (
-                  <div>
-                    <h3 className="text-m-header md:text-subheader text-gray-800">
-                      We własnym zakresie
-                    </h3>
-
-                    <ul className="list-disc pl-5 text-m-sunscript-font md:text-sub-descript-18 text-gray-500 space-y-1 mt-2">
-                      {event.price_excludes.map((item, index) => (
-                        <li key={index}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {event.paid_attractions && event.paid_attractions.length > 0 && (
-                  <div>
-                    <h3 className="text-m-header md:text-subheader text-gray-800">
-                      Opcjonalnie za dopłatą
-                    </h3>
-                    <ul className="list-disc pl-5 text-m-sunscript-font md:text-sub-descript-18 text-gray-500 space-y-1 mt-2">
-                      {event.paid_attractions.map((item, index) => (
-                        <li key={index}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </>
-      ) : null}
-
-      {/* Warto wiedziec */}
-      {event.important_info ? (
-        <div className="space-y-4">
-          <h2 className="text-listing-description md:text-h-middle text-gray-800">
-            Warto wiedzieć
-          </h2>
-          <div className="text-m-sunscript-font md:text-sub-descript-18 text-gray-500">
-            {formatMultiLineText(event.important_info)}
-          </div>
+      {event.instructors?.length ? (
+        <div className="lg:hidden">
+          <InstructorSection event={event} />
         </div>
       ) : null}
 
-      {/* Cancellation Policy (Mobile Only) */}
-      {event.cancellation_policy ? (
-        <div className="block lg:hidden space-y-5">
-          <hr />
-          <CancellationPolicySection event={event} id="cancellation-policy-mobile" />
-        </div>
-      ) : null}
+      <OfferPriceDetails event={event} />
+      {!inlineTerms && <OfferPayment event={event} depositInText={project === "workshops"} />}
+
+      {(importantInfo || paymentText) && (
+        <InfoSection title="Warto wiedzieć">
+          {importantInfo && <div>{formatMultiLineText(importantInfo)}</div>}
+          {paymentText && <p className="whitespace-pre-line">{paymentText}</p>}
+        </InfoSection>
+      )}
+
+      {event.cancellation_policy?.trim() &&
+        (inlineTerms ? (
+          <InfoSection title="Zasady rezygnacji" id="cancellation-policy">
+            <p className="whitespace-pre-line">{event.cancellation_policy}</p>
+          </InfoSection>
+        ) : (
+          <div className="lg:hidden">
+            <CancellationPolicySection event={event} id="cancellation-policy-mobile" />
+          </div>
+        ))}
     </div>
   );
 };

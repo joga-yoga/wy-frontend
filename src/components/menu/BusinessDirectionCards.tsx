@@ -68,9 +68,7 @@ export function BusinessDirectionCards({ fromOffer = false }: { fromOffer?: bool
             <span className="mt-3 text-base leading-6 font-semibold text-zinc-800">
               {direction.title}
             </span>
-            <span className="mt-1 text-sm leading-[21px] text-zinc-500">
-              {direction.description}
-            </span>
+            <span className="mt-1 text-reading text-zinc-700">{direction.description}</span>
           </button>
         ))}
       </div>

@@ -1,8 +1,9 @@
 "use client";
 
 import { Award, ChevronLeft, ChevronRight, Globe, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
+import { ExpandableParagraph } from "@/components/common/ExpandableParagraph";
 import { WyImage } from "@/components/custom/WyImage";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import type { CertificateItem, InstructorPublic, InstructorYogaStyle } from "@/types/instructor";
@@ -43,41 +44,6 @@ function SubLabel({ label }: { label: string }) {
   );
 }
 
-function BioBlock({ bio }: { bio: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const [isClamped, setIsClamped] = useState(false);
-  const ref = useRef<HTMLParagraphElement>(null);
-
-  // Measure once after mount (and if bio changes). Line-clamp is active on first render
-  // so scrollHeight > clientHeight correctly detects overflow.
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    setIsClamped(el.scrollHeight > el.clientHeight);
-  }, [bio]);
-
-  return (
-    <div className="px-4 pt-1">
-      <p
-        ref={ref}
-        className={`text-[15px] leading-[1.65]${!expanded ? " line-clamp-4" : ""}`}
-        style={{ color: "#222222" }}
-      >
-        {bio}
-      </p>
-      {!expanded && isClamped && (
-        <button
-          onClick={() => setExpanded(true)}
-          className="mt-2 text-sm font-medium underline underline-offset-2"
-          style={{ color: "#717171" }}
-        >
-          Czytaj dalej
-        </button>
-      )}
-    </div>
-  );
-}
-
 function LanguagesBlock({ languages }: { languages: string[] }) {
   if (languages.length === 0) return null;
   return (
@@ -114,11 +80,11 @@ function YogaStyleCard({ style }: { style: InstructorYogaStyle }) {
         style={{ background: "#B0B0B0" }}
       />
       <div className="flex-1 min-w-0">
-        <p className="text-[15px] font-semibold leading-tight" style={{ color: "#222222" }}>
+        <p className="text-item-title" style={{ color: "#222222" }}>
           {name}
         </p>
         {style.description && (
-          <p className="text-sm mt-1 leading-snug" style={{ color: "#717171" }}>
+          <p className="mt-1 text-reading" style={{ color: "#717171" }}>
             {style.description}
           </p>
         )}
@@ -332,7 +298,15 @@ export function AboutSection({ instructor }: AboutSectionProps) {
     <div>
       <SectionDivider label="O mnie" />
 
-      {instructor.description && <BioBlock bio={instructor.description} />}
+      {instructor.description && (
+        <div className="px-4 pt-1">
+          <ExpandableParagraph
+            text={instructor.description}
+            clamp="line-clamp-4"
+            className="text-[#222222]"
+          />
+        </div>
+      )}
 
       {languages.length > 0 && <LanguagesBlock languages={languages} />}
 

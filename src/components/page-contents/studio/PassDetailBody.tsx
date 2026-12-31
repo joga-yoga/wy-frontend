@@ -85,7 +85,7 @@ export function PassDetailBody({ pass, dropInPrice, currency = "PLN" }: PassDeta
       />
 
       {pass.description && (
-        <p className="mt-4 text-base leading-relaxed text-[#717171]">{pass.description}</p>
+        <p className="mt-4 wrap-anywhere text-reading text-gray-700">{pass.description}</p>
       )}
 
       <div className="mt-4 divide-y divide-gray-100">

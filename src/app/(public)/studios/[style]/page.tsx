@@ -85,14 +85,16 @@ export default async function StyleHubPage({ params }: StyleHubPageProps) {
           <DirectoryBreadcrumb
             trail={[{ label: "Studia", href: "/studia" }, { label: copy.heading }]}
           />
-          <h1 className="text-h-middle mt-1 text-gray-900">{copy.heading}</h1>
+          <h1 className="text-page-title mt-1 wrap-anywhere text-gray-900 md:text-h-middle">
+            {copy.heading}
+          </h1>
         </div>
         <p className="text-descrip-under-header text-gray-700">{copy.lead}</p>
       </header>
 
       <section className="flex max-w-3xl flex-col gap-4">
         {copy.body.map((paragraph) => (
-          <p key={paragraph.slice(0, 32)} className="text-m-descript text-gray-700">
+          <p key={paragraph.slice(0, 32)} className="text-reading text-gray-700">
             {paragraph}
           </p>
         ))}
@@ -100,18 +102,20 @@ export default async function StyleHubPage({ params }: StyleHubPageProps) {
 
       <section>
         <h2 className="text-filter-subtitle mb-1 uppercase tracking-wide text-gray-500">Miasta</h2>
-        <p className="text-m-sunscript-font mb-3 text-gray-500">
+        <p className="text-reading mb-3 text-gray-600">
           {studios(payload.count)} w całej Polsce. Poniżej miasta, w których je znajdziesz.
         </p>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-2 sm:grid-cols-3">
           {payload.cities.map((city) => (
             <li key={city.slug}>
               <DetailPageLink
                 href={city.has_page ? cityStylePath(city.slug, style) : cityStudiosPath(city.slug)}
                 className="flex h-full flex-col rounded-xl border-[1.5px] border-gray-200 bg-white px-3 py-2.5 hover:bg-gray-50"
               >
-                <span className="text-m-header text-gray-900">{city.name}</span>
-                <span className="text-m-sunscript-font text-gray-500">{studios(city.count)}</span>
+                <span className="text-reading font-medium wrap-anywhere text-gray-900">
+                  {city.name}
+                </span>
+                <span className="text-reading text-gray-600">{studios(city.count)}</span>
               </DetailPageLink>
             </li>
           ))}

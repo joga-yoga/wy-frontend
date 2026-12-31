@@ -8,7 +8,9 @@ test.describe("detail navigation origin", () => {
   test("renders the logo on cold entry", async ({ page }) => {
     await page.goto("/instruktor/hero-fixture");
     await expect(page.getByTestId("public-header-mobile-navigation")).toHaveAttribute("href", "/");
-    await expect(page.getByLabel("Strona główna")).toBeVisible();
+    const logo = page.getByTestId("public-header-mobile-navigation");
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveAccessibleName("Strona główna");
     await expect(page.getByLabel("Wróć")).toHaveCount(0);
   });
 
@@ -20,11 +22,16 @@ test.describe("detail navigation origin", () => {
         JSON.stringify({ target: "/wydarzenia/old-event", origin: "/wyjazdy" }),
       );
     }, STORAGE_KEY);
-    const detailLink = page.locator('a[href^="/wydarzenia/"]').first();
-    const target = await detailLink.getAttribute("href");
-    expect(target).not.toBeNull();
+    await page.getByRole("button", { name: "Tylko niezbędne" }).click();
+    const target = "/wydarzenia/destination-event";
+    const detailLink = page.locator('a[href="/wydarzenia/destination-event"]');
 
     await detailLink.click();
+    await page.waitForURL((url) => url.pathname === target);
+    await expect(page.getByTestId("public-header-mobile-navigation")).toHaveAttribute(
+      "href",
+      "/instruktor/navigation-fixture",
+    );
     await expect
       .poll(() =>
         page.evaluate((key) => JSON.parse(sessionStorage.getItem(key) ?? "null"), STORAGE_KEY),
@@ -74,7 +81,9 @@ test.describe("detail navigation origin", () => {
 
     await page.goto("/instruktor/hero-fixture");
     await expect(page.getByTestId("public-header-mobile-navigation")).toHaveAttribute("href", "/");
-    await expect(page.getByLabel("Strona główna")).toBeVisible();
+    const logo = page.getByTestId("public-header-mobile-navigation");
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveAccessibleName("Strona główna");
     await expect(page.getByLabel("Wróć")).toHaveCount(0);
   });
 });

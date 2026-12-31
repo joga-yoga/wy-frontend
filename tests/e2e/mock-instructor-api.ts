@@ -28,6 +28,44 @@ const navigationFixture = {
   ],
 };
 
+const readingInstructor = {
+  ...instructorFixture.instructor,
+  id: "reading-example",
+  slug: "reading-example",
+  name: "Małgorzata Świątkowska-Kowalczyk",
+  short_bio:
+    "Prowadzę zajęcia jogi dla początkujących. Pomagam odnaleźć swobodę w ruchu i dopasować praktykę do swoich możliwości, także po długiej przerwie.",
+};
+
+const readingOffer = {
+  ...navigationFixture.upcoming_workshops[0],
+  id: "01b9b8b2-45a1-418f-99b7-bbd5da21278a",
+  slug: "reading-example",
+  title: "Joga i świadomy oddech dla początkujących",
+  is_public: true,
+  start_date: "2099-05-01T10:00:00Z",
+  end_date: "2099-05-02T12:00:00Z",
+  description: "Poznaj podstawy spokojnej praktyki jogi w małej grupie.",
+  instructors: [readingInstructor],
+  program: [{ description: "Poranna praktyka na świeżym powietrzu", start_date: "2099-05-01" }],
+  modules: [
+    {
+      title: "Oddech i ruch",
+      hours: 6,
+      description:
+        "Nauczysz się łączyć oddech z ruchem i dostosowywać tempo ćwiczeń do potrzeb grupy. Poznasz też łagodne przejścia między pozycjami.",
+      topics: ["Praca z oddechem", "Rozluźnienie"],
+    },
+  ],
+  goals: ["Samodzielna praktyka w domu"],
+  main_attractions: ["Poranna joga nad jeziorem", "Wspólny spacer z przewodnikiem"],
+  price_includes: ["Udział we wszystkich zajęciach", "Materiały do samodzielnej praktyki w domu"],
+  price_excludes: ["Dojazd, nocleg i wyżywienie"],
+  paid_attractions: ["Indywidualna konsultacja z instruktorką"],
+  important_info: "Zabierz wygodny strój i matę.",
+  cancellation_policy: "Możesz odwołać rezerwację do siedmiu dni przed wyjazdem.",
+};
+
 const generatedDraftFixture = {
   draft_id: "preview-fixture",
   public_token: "preview-fixture",
@@ -204,6 +242,94 @@ const server = createServer(async (req, res) => {
   const listing = branches.find((row) => url.pathname === `/directory/listings/${row.external_id}`);
   if (listing) return json(res, 200, listing);
 
+  if (url.pathname === "/instructor/reading-example") {
+    return json(res, 200, { ...instructorFixture, instructor: readingInstructor });
+  }
+  if (
+    ["retreats", "workshops", "classes", "courses"].some(
+      (section) => url.pathname === `/${section}/reading-example`,
+    )
+  ) {
+    return json(res, 200, readingOffer);
+  }
+
+  const example = url.pathname.match(
+    /^\/(courses|retreats|workshops)\/(organizer|directory|contact|multiple|payment)-example$/,
+  );
+  if (example) {
+    const [, kind, variant] = example;
+    const directory = variant === "directory";
+    const workshop = kind === "workshops";
+    const studio = { name: "Studio Światło", slug: "popup-fixture" };
+    return json(res, 200, {
+      ...readingOffer,
+      slug: variant + "-example",
+      is_onsite: true,
+      location: {
+        title: "Sala w parku",
+        address_line1: "Parkowa 8",
+        postal_code: "01-044",
+        city: "Warszawa",
+      },
+      start_date: "2027-02-20T10:00:00Z",
+      end_date: workshop ? "2027-02-20T12:00:00Z" : "2027-03-06T12:00:00Z",
+      program: [{ description: "Poranna praktyka na świeżym powietrzu", start_date: "2027-02-20" }],
+      organizers: directory
+        ? [{ name: "Studio Brzoza", slug: "brzoza-north" }]
+        : variant === "multiple"
+          ? [studio, { name: "Pracownia Oddechu", slug: null }]
+          : [studio],
+      can_inquire: !directory,
+      can_contact_organizer: !directory && variant !== "contact",
+      inquiry_unavailable_reason: directory ? "unclaimed_studio" : null,
+      ...(kind === "retreats" && { deposit_amount: 30 }),
+      ...(kind === "courses" && {
+        total_hours: 12,
+        includes: ["Materiały do samodzielnej praktyki w domu"],
+        enrollment_closes: "2027-02-18",
+        prerequisites: "Wcześniejsza praktyka nie jest wymagana.",
+        payment_terms: "Możesz zapłacić w dwóch ratach.",
+        deposit_amount: 40,
+        balance_payment_methods: ["bank_transfer"],
+        main_attractions: [],
+        paid_attractions: [],
+      }),
+      ...(variant === "payment" && {
+        deposit_amount: 30,
+        payment_terms: "Pozostałą kwotę wpłać do 15 lutego.",
+        balance_payment_methods: ["cash_on_site", "bank_transfer"],
+      }),
+      ...(workshop && {
+        main_attractions: [],
+        goals: ["Rozluźnisz barki", " ", "Poznasz ćwiczenia oddechowe"],
+        occurrences: [
+          { id: "first", start_time: "2027-02-20T10:00:00Z", end_time: "2027-02-20T12:00:00Z" },
+          ...(variant === "multiple"
+            ? [
+                {
+                  id: "second",
+                  start_time: "2027-02-20T14:00:00Z",
+                  end_time: "2027-02-20T15:00:00Z",
+                  status: "cancelled",
+                },
+              ]
+            : []),
+        ],
+      }),
+    });
+  }
+
+  if (
+    url.pathname === "/workshops/destination-event" ||
+    url.pathname === "/retreats/destination-event"
+  ) {
+    return json(res, 200, {
+      ...navigationFixture.upcoming_workshops[0],
+      is_public: true,
+      instructors: [],
+    });
+  }
+
   if (url.pathname === "/courses/spiral-question") {
     return json(res, 200, {
       ...navigationFixture.upcoming_workshops[0],
@@ -223,11 +349,22 @@ const server = createServer(async (req, res) => {
     });
   }
 
-  if (
-    url.pathname === "/public/events/catalogue" ||
-    url.pathname === "/workshops/public" ||
-    url.pathname === "/retreats/public"
-  ) {
+  if (url.pathname === "/public/events/catalogue") {
+    const workshop = {
+      ...navigationFixture.upcoming_workshops[0],
+      details_type: "workshop",
+      image_ids: ["photo-one", "photo-two"],
+    };
+    const course = { ...readingOffer, details_type: "course", total_hours: 6 };
+    return json(res, 200, { items: [workshop, course], total: 2 });
+  }
+  if (url.pathname === "/courses/public") {
+    return json(res, 200, {
+      items: [{ ...readingOffer, details_type: "course", total_hours: 6 }],
+      total: 1,
+    });
+  }
+  if (url.pathname === "/workshops/public" || url.pathname === "/retreats/public") {
     const event = {
       ...navigationFixture.upcoming_workshops[0],
       details_type: "workshop",
@@ -311,7 +448,7 @@ const server = createServer(async (req, res) => {
   }
 
   if (url.pathname === "/instructors/index") {
-    json(res, 200, []);
+    json(res, 200, [readingInstructor]);
     return;
   }
 

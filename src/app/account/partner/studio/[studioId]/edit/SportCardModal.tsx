@@ -230,7 +230,7 @@ export function SportCardModal({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Szukaj karty..."
-                  className="h-10 pl-9 text-sm"
+                  className="h-10 pl-9 text-base"
                 />
               </div>
               <div className="space-y-1">
@@ -257,7 +257,9 @@ export function SportCardModal({
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">{card.name}</p>
                       {card.description && (
-                        <p className="text-xs text-muted-foreground truncate">{card.description}</p>
+                        <p className="wrap-anywhere text-reading text-gray-700">
+                          {card.description}
+                        </p>
                       )}
                     </div>
                   </button>
@@ -355,7 +357,7 @@ export function SportCardModal({
                   value={customDescription}
                   onChange={(e) => setCustomDescription(e.target.value)}
                   rows={2}
-                  className="text-sm"
+                  className="text-reading"
                   placeholder="Krótki opis karty"
                 />
               </div>

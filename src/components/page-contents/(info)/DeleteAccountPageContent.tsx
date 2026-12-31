@@ -33,7 +33,7 @@ export const DeleteAccountPageContent = () => {
   };
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 py-12 px-4">
+    <div className="wrap-anywhere bg-gray-50 dark:bg-gray-900 py-12 px-4">
       <Card className="max-w-2xl mx-auto">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold">Usuń konto</CardTitle>

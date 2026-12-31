@@ -63,7 +63,11 @@ export interface EventDetail {
   image_ids?: string[] | null;
   is_public: boolean;
   price: number | null;
+  deposit_amount?: number | null;
+  balance_payment_methods?: string[] | null;
+  payment_terms?: string | null;
   currency: string | null;
+  goals?: string[] | null;
   main_attractions: string[] | null;
   language: string | null;
   skill_level: string[] | null;

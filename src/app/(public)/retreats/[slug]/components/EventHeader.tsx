@@ -54,15 +54,16 @@ export const EventHeader: React.FC<EventHeaderProps> = ({ title, eventId }) => {
 
   return (
     <section aria-labelledby="event-title-and-images">
-      <div className="flex justify-between items-start gap-2 md:gap-5">
+      <div className="flex flex-wrap justify-between items-start gap-2 md:gap-5">
         <h1
           id="event-title-and-images"
-          className="text-sub-descript-18 md:text-h-middle text-gray-700 max-w-3xl"
+          className="min-w-[min(100%,11rem)] flex-1 max-w-3xl wrap-anywhere text-balance text-page-title text-offer-ink md:text-h-middle md:leading-[1.2]"
         >
           {title}
         </h1>
-        <div className="flex items-center gap-1 md:gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1 text-offer-ink md:gap-2">
           <button
+            aria-label="Udostępnij"
             onClick={handleShareClick}
             className={cn(
               "flex items-center justify-center bg-gray-100 rounded-full",
@@ -70,9 +71,10 @@ export const EventHeader: React.FC<EventHeaderProps> = ({ title, eventId }) => {
               "hover:bg-gray-200 duration-200",
             )}
           >
-            <ShareIcon className="w-4 h-4 md:w-6 md:h-6 stroke-2 md:stroke-[1.5px]" />
+            <ShareIcon className="size-5 stroke-[1.75px] md:size-6 md:stroke-[1.5px]" />
           </button>
           <BookmarkButton
+            label={isBookmarked ? "Usuń z ulubionych" : "Zapisz w ulubionych"}
             isActive={isBookmarked}
             toggleHandler={handleBookmarkClick}
             size="small"
