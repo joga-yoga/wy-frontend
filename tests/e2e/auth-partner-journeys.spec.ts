@@ -619,11 +619,15 @@ for (const [kind, publicPath, existing] of [
       await page.locator("#login-password").fill("fixture-password");
       await page.getByRole("button", { name: "Zaloguj się", exact: true }).click();
     }
-    await expect(page).toHaveURL(`http://localhost:3000${target}`);
+    await expect(page).toHaveURL(new URL(target, page.url()).href);
     await expect(
       page.getByLabel(kind === "retreat" ? "URL wyjazdu" : "URL wydarzenia"),
     ).toHaveValue(url);
     expect(state.creates).toBe(existing ? 0 : 1);
+    if (kind === "workshop") {
+      await page.getByRole("button", { name: "Powrót", exact: true }).click();
+      await expect(page).toHaveURL(new URL(publicPath, page.url()).href);
+    }
   });
 }
 
@@ -1148,4 +1152,58 @@ test("event form explains cancellation and both unsaved-change choices", async (
   });
   await leave.click();
   await expect(page).not.toHaveURL(/retreats\/create/);
+});
+
+test("DEV-224 · workshop URL registration can return to the public entry in a fresh browser", async ({
+  page,
+  context,
+  browser,
+}) => {
+  const signupState = await fixture(context);
+  await page.goto("/wydarzenia/dodaj");
+  await page.getByRole("button", { name: "Tylko niezbędne" }).click();
+  await page
+    .getByPlaceholder("Wklej link do swojego wydarzenia")
+    .filter({ visible: true })
+    .fill("https://example.com/event");
+  await page
+    .getByRole("button", { name: "Utwórz stronę wydarzenia" })
+    .filter({ visible: true })
+    .click();
+  await signup(page);
+  const target = "/account/partner/workshops/create?source=url";
+  await expect.poll(() => signupState.registeredNext).toBe(target);
+  const fresh = await browser.newContext();
+  try {
+    await fixture(fresh);
+    const verify = await fresh.newPage();
+    await verify.goto(
+      new URL(
+        `/account/auth/verify-email?token=verification&next=${encodeURIComponent(target)}`,
+        page.url(),
+      ).href,
+    );
+    await expect(verify.getByRole("heading", { name: "Generuj z linku" })).toBeVisible();
+    await expect(verify.locator("#event-url")).toHaveValue("");
+    await verify.getByRole("button", { name: "Powrót", exact: true }).click();
+    await expect(verify).toHaveURL(/\/wydarzenia\/dodaj$/);
+    await expect(verify.getByRole("heading", { name: "Dodaj wydarzenie jogowe" })).toBeVisible();
+  } finally {
+    await fresh.close();
+  }
+});
+
+test("DEV-224 · workshop generator opened in the dashboard goes back to the chooser", async ({
+  page,
+  context,
+}) => {
+  await fixture(context, { partner: true });
+  await session(page);
+  await page.goto("/account/partner/workshops/create");
+  const choices = page.getByRole("button", { name: "Wybierz", exact: true });
+  await choices.nth(1).click();
+  await expect(page.getByRole("heading", { name: "Generuj z linku" })).toBeVisible();
+  await page.getByRole("button", { name: "Powrót", exact: true }).click();
+  await expect(choices).toHaveCount(3);
+  await expect(page).toHaveURL(/\/account\/partner\/workshops\/create$/);
 });
