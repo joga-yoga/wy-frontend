@@ -25,11 +25,18 @@ type Mode = "prompt" | "url";
 interface Props<T> {
   kind: keyof typeof names;
   initialUrl?: string;
+  onBack?: () => void;
   onGenerated: (data: T, mode: Mode) => void;
   onManual: () => void;
 }
 
-export function OfferCreationPanel<T>({ kind, initialUrl, onGenerated, onManual }: Props<T>) {
+export function OfferCreationPanel<T>({
+  kind,
+  initialUrl,
+  onBack,
+  onGenerated,
+  onManual,
+}: Props<T>) {
   const [mode, setMode] = useState<Mode | null>(initialUrl === undefined ? null : "url");
   const [values, setValues] = useState({ prompt: "", url: initialUrl ?? "" });
   const [busy, setBusy] = useState(false);
@@ -113,7 +120,13 @@ export function OfferCreationPanel<T>({ kind, initialUrl, onGenerated, onManual 
         </div>
       ) : (
         <div>
-          <Button variant="ghost" onClick={() => setMode(null)} disabled={busy} className="mb-4">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onBack ?? (() => setMode(null))}
+            disabled={busy}
+            className="mb-4"
+          >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Powrót
           </Button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useToast } from "@/hooks/use-toast";
@@ -19,6 +19,7 @@ import { OfferCreationPanel } from "./OfferCreationPanel";
 type Draft = Partial<EventFormData>;
 
 export function CreateEvent({ kind }: { kind: PendingEventImportKind }) {
+  const router = useRouter();
   const params = useSearchParams();
   const [form, setForm] = useState<Draft | null>(null);
   const [loading, setLoading] = useState(true);
@@ -50,6 +51,11 @@ export function CreateEvent({ kind }: { kind: PendingEventImportKind }) {
       <OfferCreationPanel<Draft>
         key={initialUrl ?? "options"}
         initialUrl={initialUrl}
+        onBack={
+          kind === "workshop" && params.get("source") === "url"
+            ? () => router.replace("/wydarzenia/dodaj")
+            : undefined
+        }
         kind={kind}
         onManual={() => setForm({})}
         onGenerated={(draft, mode) => {
