@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 import { ArticleText, safeArticleHref } from "./article-text";
+import { IllustratedBody, researchFor, ResearchNotes } from "./research-article";
 import { articleJsonLd, blogPath } from "./seo";
 import type { ArticleDetail } from "./types";
 
@@ -27,6 +28,7 @@ export function ArticleView({
   article: ArticleDetail;
   related?: React.ReactNode;
 }) {
+  const edition = researchFor(article);
   return (
     <main className="mx-auto max-w-3xl px-5 md:px-8 py-8 md:py-14">
       <nav aria-label="Okruszki" className="mb-8 text-sm text-gray-600">
@@ -75,7 +77,11 @@ export function ArticleView({
                   {section.title}
                 </h2>
               )}
-              <ArticleText text={section.body} />
+              {edition ? (
+                <IllustratedBody article={article} edition={edition} index={index} />
+              ) : (
+                <ArticleText text={section.body} />
+              )}
             </section>
           ))}
           {!!article.content.faq.length && (
@@ -104,28 +110,35 @@ export function ArticleView({
               <ArticleText text={article.content.medical_disclaimer} />
             </aside>
           )}
-          {!!article.citations.length && (
-            <section aria-labelledby="article-sources" className="text-base">
-              <h2 id="article-sources" className="mb-4 text-2xl font-semibold">
-                Źródła
-              </h2>
-              <ol className="list-decimal pl-6 space-y-3">
-                {article.citations.map((citation, index) => {
-                  const href = safeArticleHref(citation);
-                  return (
-                    <li key={index} className="break-words">
-                      {href ? (
-                        <a href={href} className="underline underline-offset-4 hover:text-gray-600">
-                          {citation}
-                        </a>
-                      ) : (
-                        citation
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
+          {edition ? (
+            <ResearchNotes edition={edition} />
+          ) : (
+            !!article.citations.length && (
+              <section aria-labelledby="article-sources" className="text-base">
+                <h2 id="article-sources" className="mb-4 text-2xl font-semibold">
+                  Źródła
+                </h2>
+                <ol className="list-decimal pl-6 space-y-3">
+                  {article.citations.map((citation, index) => {
+                    const href = safeArticleHref(citation);
+                    return (
+                      <li key={index} className="break-words">
+                        {href ? (
+                          <a
+                            href={href}
+                            className="underline underline-offset-4 hover:text-gray-600"
+                          >
+                            {citation}
+                          </a>
+                        ) : (
+                          citation
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            )
           )}
         </div>
       </article>
