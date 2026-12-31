@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import type { Event } from "@/app/(public)/retreats/types";
@@ -36,14 +37,14 @@ const AUTH_IMPORT_WORKSHOP_HREF = `/account/login?next=${encodeURIComponent(CREA
 
 const processSteps: CtaProcessStep[] = [
   {
-    title: "Załóż konto",
-    description: "Na swoim koncie możesz edytować wydarzenia.",
-    icon: AccountProcessIcon,
+    title: "Wklej link",
+    description: "Podaj adres strony z opisem warsztatu.",
+    icon: SparklesProcessIcon,
   },
   {
-    title: "Przygotuj szkic",
-    description: "Wklej link do opisu warsztatu lub kursu.",
-    icon: SparklesProcessIcon,
+    title: "Otwórz szkic",
+    description: "Zaloguj się lub załóż konto, żeby edytować szkic.",
+    icon: AccountProcessIcon,
   },
   {
     title: "Uzupełnij szczegóły",
@@ -180,6 +181,13 @@ function ProcessSection() {
         titleClassName="text-[18px] font-medium leading-6 text-[#27272A] md:text-[20px] md:leading-[30px]"
         descriptionClassName="text-[18px] leading-5 text-[#71717A] md:text-[18px] md:font-medium md:leading-7"
       />
+      <Link
+        href="/wydarzenia/faq/organizers#questions"
+        prefetch={false}
+        className="mt-4 inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+      >
+        Jak dodać warsztat bez linku?
+      </Link>
     </section>
   );
 }

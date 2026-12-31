@@ -32,17 +32,14 @@ test.describe("studio marketing page", () => {
   test("opens only the first FAQ initially and toggles items independently", async ({ page }) => {
     await page.goto("/system-dla-studiow-jogi");
 
-    const faqButtons = page.getByRole("heading", { level: 3 }).getByRole("button");
-    await expect(faqButtons).toHaveCount(11);
-    await expect(faqButtons.nth(0)).toHaveAttribute("aria-expanded", "true");
-    await expect(faqButtons.nth(1)).toHaveAttribute("aria-expanded", "false");
-
-    await faqButtons.nth(1).press("Enter");
-    await expect(faqButtons.nth(0)).toHaveAttribute("aria-expanded", "true");
-    await expect(faqButtons.nth(1)).toHaveAttribute("aria-expanded", "true");
-
-    await faqButtons.nth(0).press("Space");
-    await expect(faqButtons.nth(0)).toHaveAttribute("aria-expanded", "false");
+    const items = page.getByRole("region", { name: "Pytania i odpowiedzi" }).locator("details");
+    await expect(items.first()).toHaveJSProperty("open", true);
+    await expect(items.nth(1)).toHaveJSProperty("open", false);
+    await items.nth(1).locator("summary").press("Enter");
+    await expect(items.first()).toHaveJSProperty("open", true);
+    await expect(items.nth(1)).toHaveJSProperty("open", true);
+    await items.first().locator("summary").press("Space");
+    await expect(items.first()).toHaveJSProperty("open", false);
   });
 
   test("uses the required CTA destinations", async ({ page }) => {
@@ -61,8 +58,10 @@ test.describe("studio marketing page", () => {
       "/cennik",
     );
     await expect(
-      page.getByRole("link", { name: "Zobacz, jak łatwo przenieść dane →" }),
-    ).toHaveAttribute("href", "/account/login");
+      page.getByRole("link", { name: "Zobacz, jak dodać studio lub przejąć profil" }),
+    ).toHaveAttribute("href", "/pomoc/studio");
+    await expect(page.locator("#solo").getByRole("link")).toHaveAttribute("href", "/pomoc/solo");
+    await expect(page.getByRole("contentinfo").locator('a[href="/pomoc/solo"]')).toBeVisible();
     await expect(page.getByRole("link", { name: "Napisz do nas" })).toHaveAttribute(
       "href",
       "/contact",
@@ -84,7 +83,7 @@ test.describe("studio marketing page", () => {
     await expect(heroCta).toHaveAttribute("href", "/studio/dodaj");
 
     const firstStep = page.getByRole("link", {
-      name: "Dodaj lub potwierdź studio. Podaj najważniejsze dane i sprawdź podgląd profilu",
+      name: "Dodaj lub potwierdź studio. Wyszukaj studio po nazwie lub adresie i sprawdź jego dane",
     });
     await expect(firstStep).toHaveAttribute("href", "/studio/dodaj");
     await expect(firstStep.locator("a, button")).toHaveCount(0);

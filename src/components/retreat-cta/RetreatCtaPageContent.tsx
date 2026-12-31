@@ -44,14 +44,14 @@ const AUTH_IMPORT_RETREAT_HREF = `/account/login?next=${encodeURIComponent(CREAT
 
 const processSteps: CtaProcessStep[] = [
   {
-    title: "Załóż konto",
-    description: "Na swoim koncie możesz edytować wyjazdy.",
-    icon: AccountProcessIcon,
-  },
-  {
-    title: "Przygotuj szkic",
+    title: "Wybierz, jak zacząć",
     description: "Wklej link do opisu wyjazdu lub zacznij od zera.",
     icon: SparklesProcessIcon,
+  },
+  {
+    title: "Otwórz szkic",
+    description: "Zaloguj się lub załóż konto, żeby uzupełnić opis.",
+    icon: AccountProcessIcon,
   },
   {
     title: "Uzupełnij szczegóły",
@@ -136,6 +136,15 @@ function ProcessAndImportSection() {
           titleClassName="text-[18px] font-medium leading-6 text-[#27272A]"
           descriptionClassName="text-[15px] leading-5 text-[#71717A]"
         />
+        <div className="mt-4 md:mx-auto md:max-w-[824px]">
+          <Link
+            href="/wyjazdy/faq/organizers"
+            prefetch={false}
+            className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+          >
+            Jak przygotować stronę wyjazdu?
+          </Link>
+        </div>
 
         <div className="my-7 h-px bg-[#E4E4E7] md:hidden" aria-hidden="true" />
 

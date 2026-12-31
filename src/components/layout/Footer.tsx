@@ -60,17 +60,21 @@ function buildFooterSections(
   project: "main" | "retreats" | "workshops",
   isHome: boolean,
 ): FooterSectionDef[] {
-  if (project === "main") return [DIRECTORY_SECTION, ABOUT_SECTION];
   const help = {
     title: "Pomoc",
     links: [
+      { label: "Centrum pomocy", href: "/pomoc" },
+      { label: "Studio jogi", href: "/pomoc/studio" },
+      { label: "Profil instruktora", href: "/pomoc/instruktor" },
+      { label: "Solo Instruktor", href: "/pomoc/solo" },
       { label: "FAQ dla organizatorów", href: prefix + "/faq/organizers" },
       {
-        label: project === "retreats" ? "FAQ dla podróżujących" : "FAQ dla uczestników",
+        label: "FAQ dla uczestników",
         href: prefix + "/faq/travelers",
       },
     ],
   };
+  if (project === "main") return [DIRECTORY_SECTION, help, ABOUT_SECTION];
   return isHome
     ? [DIRECTORY_SECTION, HOME_AREAS, help, ABOUT_SECTION]
     : [help, DIRECTORY_SECTION, ABOUT_SECTION];
@@ -90,7 +94,11 @@ const FooterSection = ({ title, links, isHome }: FooterSectionDef & { isHome: bo
                   ? "flex min-h-11 items-center py-2 leading-5 [overflow-wrap:anywhere]"
                   : undefined
               }
-              prefetch={isHome || link.href === "/blog" ? false : undefined}
+              prefetch={
+                isHome || link.href === "/blog" || link.href.startsWith("/pomoc")
+                  ? false
+                  : undefined
+              }
               target={link.isExternal ? "_blank" : undefined}
               rel={link.isExternal ? "noopener noreferrer" : undefined}
             >

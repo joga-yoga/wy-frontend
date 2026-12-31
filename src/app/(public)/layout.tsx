@@ -1,11 +1,8 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
 
-import { CookieConsentManager } from "@/components/cookies/CookieConsentManager";
-import { Footer } from "@/components/layout/Footer";
-import { PublicHeader } from "@/components/layout/Header";
+import { PublicShell } from "@/components/layout/PublicShell";
 import { PageSpinner } from "@/components/ui/page-spinner";
-import { EventsFilterProvider } from "@/context/EventsFilterContext";
 import { PROJECT_SEO } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -23,15 +20,8 @@ export const metadata: Metadata = {
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <EventsFilterProvider>
-      <Suspense fallback={null}>
-        <PublicHeader />
-      </Suspense>
+    <PublicShell>
       <Suspense fallback={<PageSpinner />}>{children}</Suspense>
-      <CookieConsentManager />
-      <Suspense fallback={null}>
-        <Footer />
-      </Suspense>
-    </EventsFilterProvider>
+    </PublicShell>
   );
 }

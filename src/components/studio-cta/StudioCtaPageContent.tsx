@@ -40,7 +40,7 @@ import { StudioDiscovery } from "./StudioDiscovery";
 const processSteps: CtaProcessStep[] = [
   {
     title: "Znajdź swoje studio",
-    description: "Wybierz profil z katalogu, dodaj studio ręcznie lub przenieś dane z Fitssey.",
+    description: "Wpisz nazwę lub adres. Jeśli widzisz swoje studio, wybierz „To moje studio”.",
     icon: SearchProcessIcon,
   },
   {
@@ -50,8 +50,7 @@ const processSteps: CtaProcessStep[] = [
   },
   {
     title: "Zapisz zmiany",
-    description:
-      "Czy zgadza się adres? Czy wiadomo, kto prowadzi? Czy nowa osoba wie, jak się zapisać?",
+    description: "Przed zapisem sprawdź, czy wiadomo, jak trafić na zajęcia i jak się zapisać.",
     icon: RegisterProcessIcon,
   },
 ];
@@ -112,7 +111,7 @@ function ProcessSection() {
   return (
     <section className="px-8 py-8 md:px-20 md:py-14" aria-labelledby="studio-process-title">
       <h2 id="studio-process-title" className={headingClass}>
-        Co będzie dalej:
+        Co dalej?
       </h2>
       <ProcessSteps
         steps={processSteps}
@@ -121,6 +120,22 @@ function ProcessSection() {
         titleClassName="text-[16px] font-medium leading-6 text-[#3F3F46] md:text-[22px] md:leading-[30px]"
         descriptionClassName="text-[15px] leading-[20px] text-[#71717A] md:text-[18px] md:leading-[25px]"
       />
+      <div className="mt-4 flex flex-wrap gap-x-8 font-medium">
+        <Link
+          href="/pomoc/studio"
+          prefetch={false}
+          className="inline-flex min-h-11 items-center underline underline-offset-4"
+        >
+          Jak uzyskać dostęp do profilu studia?
+        </Link>
+        <Link
+          href="/pomoc/solo"
+          prefetch={false}
+          className="inline-flex min-h-11 items-center underline underline-offset-4"
+        >
+          Wynajmujesz salę? Poznaj tryb Solo
+        </Link>
+      </div>
     </section>
   );
 }
