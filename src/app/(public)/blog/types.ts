@@ -44,6 +44,16 @@ export const articleDetailSchema = summarySchema.extend({
     robots: z.string().nullish(),
   }),
   citations: z.array(z.string()),
+  media: z
+    .array(
+      z.object({
+        kind: z.enum(["image", "video"]),
+        url: z.string(),
+        alt: z.string().nullish(),
+        caption: z.string().nullish(),
+      }),
+    )
+    .optional(),
   author: z.object({ name: z.string() }).nullish(),
 });
 

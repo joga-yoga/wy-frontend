@@ -1,3 +1,4 @@
+import illustrated from "../../src/app/(public)/blog/research/symbolika-tatuazy-w-jodze.json";
 import assert from "node:assert/strict";
 
 import { AxiosError } from "axios";
@@ -167,6 +168,30 @@ async function main() {
   assert.match(faqHtml, /<strong>lokalnej weryfikacji<\/strong>/);
   assert.match(faqHtml, /href="https:\/\/www.who.int\/"/);
   assert.match(faqHtml, /Przykładowa pozycja bibliograficzna bez adresu URL/);
+  const sample = articleFixtures[0];
+  const researchSample = {
+    ...sample,
+    slug: illustrated.slug,
+    media: illustrated.figures.map((f) => ({ kind: "image" as const, url: f.url, alt: f.title })),
+    content: {
+      ...sample.content,
+      sections: Array.from(new Set(illustrated.figures.map((f) => f.section))).map((title) => ({
+        title,
+        body: "tekst",
+      })),
+    },
+  };
+  const researchHtml = renderToStaticMarkup(<ArticleView article={researchSample} />);
+  assert.equal(researchHtml.match(/<figure/g)?.length, illustrated.figures.length);
+  assert.equal(researchHtml.match(/<details/g)?.length, 3);
+  assert.doesNotMatch(researchHtml, /<details[^>]* open/);
+  const external = Array.from(researchHtml.matchAll(/<a [^>]*href="https?:[^>]+>/g), (m) => m[0]);
+  assert.ok(external.length >= illustrated.sources.length);
+  assert.ok(external.every((a) => a.includes('rel="nofollow noopener noreferrer"')));
+  assert.doesNotMatch(
+    renderToStaticMarkup(<ArticleView article={{ ...researchSample, media: [] }} />),
+    /<figure|<details/,
+  );
   const noDisclaimer = {
     ...articleFixtures[2],
     content: { ...articleFixtures[2].content, medical_disclaimer: "   " },
