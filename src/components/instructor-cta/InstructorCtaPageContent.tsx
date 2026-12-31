@@ -344,6 +344,22 @@ function ProcessSection() {
         titleClassName="text-[15px] font-medium leading-7 text-[#3F3F46] md:text-[22px] md:leading-[30px] md:tracking-[-0.44px]"
         descriptionClassName="text-[15px] font-medium leading-[18px] text-[#71717A] md:text-[20px] md:leading-[25px] md:tracking-[-0.2px]"
       />
+      <div className="mt-4 flex flex-wrap gap-x-8 font-medium">
+        <Link
+          href="/pomoc/instruktor"
+          prefetch={false}
+          className="inline-flex min-h-11 items-center underline underline-offset-4"
+        >
+          Masz już profil? Sprawdź, jak go przejąć
+        </Link>
+        <Link
+          href="/pomoc/solo"
+          prefetch={false}
+          className="inline-flex min-h-11 items-center underline underline-offset-4"
+        >
+          Prowadzisz własne grupy? Zobacz, jak włączyć zapisy
+        </Link>
+      </div>
     </section>
   );
 }

@@ -2,11 +2,13 @@ import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { Questions, TextLink } from "@/components/help/Questions";
+import soloGroups from "@/components/help/screens/solo-groups.webp";
 import CustomLocationIcon from "@/components/icons/CustomLocationIcon";
 import { Button } from "@/components/ui/button";
 
 import { HeroVideo } from "./HeroVideo";
-import { FaqSection, ScheduleTabs } from "./InteractiveSections";
+import { ScheduleTabs } from "./InteractiveSections";
 
 const ecosystemCards = [
   { emoji: "🪷", title: "Studio", description: "Grafik, profil, zespół i oferta" },
@@ -26,7 +28,7 @@ const ecosystemCards = [
 const steps = [
   {
     title: "Dodaj lub potwierdź studio",
-    description: "Podaj najważniejsze dane i sprawdź podgląd profilu",
+    description: "Wyszukaj studio po nazwie lub adresie i sprawdź jego dane",
     href: "/studio/dodaj",
   },
   { title: "Ułóż pierwszy grafik", description: "Dodaj zajęcia, sale i osoby prowadzące" },
@@ -78,6 +80,36 @@ export function StudioMarketingPage() {
             <HeroActions />
           </div>
         </div>
+      </section>
+
+      <div className="mt-8">
+        <Divider />
+      </div>
+
+      <section
+        id="solo"
+        aria-labelledby="solo-heading"
+        className="section-shell mt-8 grid scroll-mt-24 items-center gap-6 md:grid-cols-2 md:gap-12"
+      >
+        <div className="max-w-md">
+          <p className="mb-2 font-semibold text-[#306b49]">Solo Instruktor</p>
+          <h2 className="section-heading text-balance" id="solo-heading">
+            Własna grupa bez własnego studia
+          </h2>
+          <p className="section-lead mt-3 text-balance">
+            Wynajmujesz salę na godziny? Prowadź własne zapisy i&nbsp;pokazuj zajęcia w&nbsp;studiu
+            na jednym profilu.
+          </p>
+          <div className="mt-3">
+            <TextLink link={{ href: "/pomoc/solo", label: "Jak działa Solo?" }} />
+          </div>
+        </div>
+        <Image
+          unoptimized
+          src={soloGroups}
+          alt="Na profilu instruktora o 16:00 widać własną grupę, a o 17:00 zajęcia z zapisami w studiu."
+          className="mx-auto h-auto w-full max-w-[410px]"
+        />
       </section>
 
       <div className="mt-8">
@@ -228,9 +260,8 @@ export function StudioMarketingPage() {
 
       <section className="section-shell mt-8" aria-labelledby="steps-heading">
         <h2 id="steps-heading" className="section-heading">
-          Jak zacząć? Zacznij od studia
+          Jak zacząć?
         </h2>
-        <p className="section-lead">Resztę ułożysz po drodze</p>
         <ol className="mt-4 max-w-2xl space-y-2">
           {steps.map((step, index) => {
             const row = (
@@ -285,38 +316,17 @@ export function StudioMarketingPage() {
         <Divider />
       </div>
 
-      <section className="section-shell mt-8" aria-labelledby="migration-heading">
-        <div className="flex items-start gap-2.5">
-          <Image
-            src="/images/marketing/studios/migration.svg"
-            alt=""
-            width={32}
-            height={32}
-            className="mt-0.5 size-8 shrink-0"
+      <section className="section-shell mt-8" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" className="section-heading mb-4">
+          Pytania i odpowiedzi
+        </h2>
+        <Questions items={studioQuestions} />
+        <div className="mt-4">
+          <TextLink
+            link={{ href: "/pomoc/studio", label: "Zobacz, jak dodać studio lub przejąć profil" }}
           />
-          <h2 id="migration-heading" className="section-heading">
-            Zmieniasz system na nowy. Nie zaczynasz od zera
-          </h2>
         </div>
-        <p className="mt-4 text-[15px] leading-[22px] text-gray-600">
-          Wszystkie dane z Fitssey lub innych systemów przeniosą się łatwo i bez zbędnych
-          komplikacji
-        </p>
-        <Link
-          href="/account/login"
-          className="mt-5 inline-block text-[15px] font-medium leading-[22px] text-gray-800 underline underline-offset-2"
-        >
-          Zobacz, jak łatwo przenieść dane →
-        </Link>
       </section>
-
-      <div className="mt-8">
-        <Divider />
-      </div>
-
-      <div className="mt-8">
-        <FaqSection />
-      </div>
 
       <section
         className="mx-auto mt-8 w-full max-w-6xl rounded-t-2xl bg-gray-200 px-5 py-4"
@@ -379,3 +389,39 @@ function HeroActions() {
     </>
   );
 }
+
+const studioQuestions = [
+  {
+    question: "Moje studio jest już w katalogu. Czy dodawać je ponownie?",
+    answer:
+      "Wystarczy odszukać studio po nazwie lub adresie i wybrać „To moje studio”. Po zalogowaniu możesz sprawdzić dane i je poprawić.",
+    link: { href: "/studio/dodaj", label: "Znajdź studio" },
+  },
+  {
+    question: "Czy mogę zacząć od kilku zajęć w tygodniu?",
+    answer:
+      "Tak. Dodaj do grafiku pierwsze terminy, osoby prowadzące i liczbę miejsc. Kolejne zajęcia możesz dodać później.",
+  },
+  {
+    question: "Jak wygląda zapis na zajęcia?",
+    answer:
+      "Uczestnik wybiera termin w grafiku i sprawdza szczegóły. Możesz przejść przez przykładowy zapis bez zakładania konta.",
+    link: { href: "/jak-dzialaja-zapisy", label: "Wypróbuj zapisy" },
+  },
+  {
+    question: "Gdzie sprawdzę, kto przyjdzie na zajęcia?",
+    answer:
+      "Otwórz termin w grafiku. Zobaczysz listę zapisanych osób i liczbę zajętych miejsc. Na miejscu możesz zaznaczyć obecność.",
+  },
+  {
+    question: "Jak dodać warsztat, kurs lub wyjazd?",
+    answer:
+      "W panelu partnera otwórz „Ofertę” i wybierz rodzaj spotkania. Każda opublikowana oferta ma własny link, który możesz udostępnić uczestnikom.",
+    link: { href: "/pomoc", label: "Zobacz instrukcje dla organizatorów" },
+  },
+  {
+    question: "Ile kosztuje korzystanie z joga.yoga?",
+    answer: "W cenniku porównasz plany dla studiów i sprawdzisz, co obejmuje każdy z nich.",
+    link: { href: "/cennik", label: "Porównaj plany" },
+  },
+];

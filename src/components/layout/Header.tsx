@@ -101,6 +101,7 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
   const isWorkshops = section === "wydarzenia" || section === "workshops";
   const isWydarzenia = isWorkshops || section === "kursy" || section === "courses";
   const isCataloguePage = !subpage && (isWorkshops || isWyjazdy);
+  const isHelpPage = section === "pomoc" || ((isWorkshops || isWyjazdy) && subpage === "faq");
   const isStudioMarketingPage = pathname === "/system-dla-studiow-jogi";
   // A studio page draws its own overlay header on its hero image, so the site header would
   // be a second one. True of a **managed** studio's page and its schedule and class leaves;
@@ -202,7 +203,11 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                   transition={TAB_INTERACTION_TRANSITION}
                   aria-hidden="true"
                 >
-                  <img src="/images/logo/logo-workshops.png" className="w-7 h-7" alt="" />
+                  <img
+                    src="/images/logo/logo-workshops.png"
+                    className={cn("w-7 h-7", isHelpPage && "grayscale")}
+                    alt=""
+                  />
                 </motion.span>
                 <motion.span
                   variants={getTabLabelVariants(isWydarzenia)}
@@ -239,7 +244,11 @@ export const PublicHeader = ({ force = false }: { force?: boolean } = {}) => {
                   transition={TAB_INTERACTION_TRANSITION}
                   aria-hidden="true"
                 >
-                  <img src="/images/logo/logo-retreats.png" className="w-7 h-7" alt="" />
+                  <img
+                    src="/images/logo/logo-retreats.png"
+                    className={cn("w-7 h-7", isHelpPage && "grayscale")}
+                    alt=""
+                  />
                 </motion.span>
                 <motion.span
                   variants={getTabLabelVariants(isWyjazdy)}

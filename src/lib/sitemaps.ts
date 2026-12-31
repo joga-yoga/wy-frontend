@@ -100,6 +100,10 @@ export function staticSitemap(): MetadataRoute.Sitemap {
   return [
     "/",
     "/contact",
+    "/pomoc",
+    "/pomoc/studio",
+    "/pomoc/instruktor",
+    "/pomoc/solo",
     "/policy",
     "/terms",
     "/instruktorzy",
