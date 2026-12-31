@@ -1018,6 +1018,13 @@ test("course question survives sign-in and sends once only after confirmation", 
   const question = "Czy są jeszcze dwa wolne miejsca?";
   await page.goto("/kursy/spiral-question");
   await page.getByRole("button", { name: "Tylko niezbędne" }).click();
+  const summary = page.getByRole("region", { name: "Najważniejsze informacje" });
+  await expect(summary.getByRole("link", { name: "Studio Światło" })).toHaveAttribute(
+    "href",
+    "/studio/popup-fixture",
+  );
+  await expect(summary.getByText("Drugi organizator", { exact: true })).toBeVisible();
+  await expect(summary.getByRole("link", { name: "Drugi organizator" })).toHaveCount(0);
   const ask = page.getByRole("button", { name: "Zapytaj o miejsce" });
   await ask.click();
   const dialog = page.getByRole("dialog");

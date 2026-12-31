@@ -65,7 +65,7 @@ export function PassList({
             <LightPassTile sessionCount={1} durationDays={0} />
             <div className="min-w-0 flex-1">
               <h3 className="text-base font-semibold text-[#222222]">Pojedyncze wejście</h3>
-              <p className="mt-0.5 text-sm text-[#717171]">Bez karnetu i karty sportowej</p>
+              <p className="mt-0.5 text-reading text-gray-700">Bez karnetu i karty sportowej</p>
             </div>
             <span className="shrink-0 text-lg font-semibold text-[#222222]">
               {formatMoney(dropInPrice, currency)}
@@ -107,7 +107,7 @@ export function PassList({
                   )}
                 </div>
                 {subtitle && (
-                  <p className="mt-0.5 text-sm leading-snug text-[#717171]">{subtitle}</p>
+                  <p className="mt-0.5 wrap-anywhere text-reading text-gray-700">{subtitle}</p>
                 )}
               </div>
               <span className="shrink-0 text-lg font-semibold text-[#222222]">
@@ -184,7 +184,7 @@ export function PassList({
               sessionCount={1}
               durationDays={0}
             />
-            <p className="mt-4 text-base leading-relaxed text-[#717171]">
+            <p className="mt-4 text-reading text-gray-700">
               Cena za jedno wejście bez karnetu i bez karty sportowej.
             </p>
           </div>

@@ -2,7 +2,7 @@
 
 import { ArrowRight, Calendar, MapPin } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { IoPersonOutline } from "react-icons/io5";
 
 import { ClassCard } from "@/app/(public)/studio/[slug]/classes/components/ClassCard";
@@ -13,6 +13,7 @@ import {
   openSessionDetails,
 } from "@/app/(public)/studio/[slug]/schedule/LinkedSessionDetailDrawer";
 import type { PublicSchedulePreviewResponse } from "@/app/(public)/studio/[slug]/schedule/types";
+import { ExpandableParagraph } from "@/components/common/ExpandableParagraph";
 import { HashedAvatar } from "@/components/common/HashedAvatar";
 import { InstructorList } from "@/components/common/InstructorList";
 import { PublicLocation } from "@/components/common/location/PublicLocation";
@@ -61,13 +62,13 @@ function StudioScheduleSneak({
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-5">
-      <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Najbliższe zajęcia</h2>
+      <h2 className="mb-4 text-section-title text-[#222222]">Najbliższe zajęcia</h2>
 
       {groups.length > 0 && (
         <div className="space-y-5">
           {groups.map((group) => (
             <div key={group.date}>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-600">
                 {formatSneakDayHeader(group.date, todayStr)}
               </p>
               <div className="space-y-2">
@@ -88,12 +89,12 @@ function StudioScheduleSneak({
         href={`/studio/${studioSlug}/grafik`}
         className={cn(
           buttonVariants({ variant: "muted" }),
-          "relative mt-3 h-12 w-full rounded-full grid grid-cols-[16px_1fr_16px] items-center gap-3 px-4!",
+          "mt-3 grid h-auto min-h-12 w-full grid-cols-[16px_minmax(0,1fr)_16px] items-center gap-3 rounded-full px-4! py-2 whitespace-normal wrap-anywhere",
         )}
       >
-        <Calendar className="h-4 w-4 shrink-0" />
+        <Calendar className="size-[16px] shrink-0" />
         <span className="text-center">Zobacz cały grafik</span>
-        <ArrowRight className="h-4 w-4 shrink-0" />
+        <ArrowRight className="size-[16px] shrink-0" />
       </Link>
 
       <LinkedSessionDetailDrawer surface={{ studio_id: studioId }} />
@@ -118,7 +119,7 @@ function ZajeciaPreviewSection({ studioSlug }: { studioSlug: string }) {
   return (
     <section className="mx-auto max-w-5xl px-4 py-5">
       <div className="mb-4 flex items-baseline justify-between">
-        <h2 className="text-[18px] font-semibold text-[#222222]">Zajęcia</h2>
+        <h2 className="text-section-title text-[#222222]">Zajęcia</h2>
         <span className="text-sm text-[#717171]">{templates.total} rodzaje</span>
       </div>
 
@@ -136,7 +137,10 @@ function ZajeciaPreviewSection({ studioSlug }: { studioSlug: string }) {
 
       <Link
         href={`/studio/${studioSlug}/zajecia`}
-        className={cn(buttonVariants({ variant: "muted" }), "relative mt-3 h-12 w-full rounded-xl")}
+        className={cn(
+          buttonVariants({ variant: "muted" }),
+          "relative mt-3 h-auto min-h-12 w-full rounded-xl px-10 py-2 text-center whitespace-normal wrap-anywhere",
+        )}
       >
         Zobacz wszystkie zajęcia
         <ArrowRight className="absolute right-4 h-4 w-4" />
@@ -188,38 +192,6 @@ function StudioHeader() {
   );
 }
 
-function DescriptionBlock({ text }: { text: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const [isClamped, setIsClamped] = useState(false);
-  const ref = useRef<HTMLParagraphElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    setIsClamped(el.scrollHeight > el.clientHeight);
-  }, [text]);
-
-  return (
-    <div className="mt-4">
-      <p
-        ref={ref}
-        className={`text-base leading-[1.65] text-gray-700${!expanded ? " line-clamp-3" : ""}`}
-      >
-        {text}
-      </p>
-      {!expanded && isClamped && (
-        <button
-          type="button"
-          onClick={() => setExpanded(true)}
-          className="mt-2 text-sm font-medium text-gray-500 underline underline-offset-2"
-        >
-          Czytaj dalej
-        </button>
-      )}
-    </div>
-  );
-}
-
 function HeroSection({ studio }: { studio: StudioPublic }) {
   const scrollToLocation = useCallback(() => {
     document.getElementById("location-section")?.scrollIntoView({ behavior: "smooth" });
@@ -242,19 +214,23 @@ function HeroSection({ studio }: { studio: StudioPublic }) {
           />
         </div>
 
-        <h1 className="mt-2.5 text-xl font-bold text-gray-950 md:text-3xl">{studio.name}</h1>
+        <h1 className="mt-2.5 wrap-anywhere text-page-title text-gray-950 md:text-3xl">
+          {studio.name}
+        </h1>
 
         {studio.address && (
           <button
             type="button"
             onClick={scrollToLocation}
-            className="mt-1.5 flex items-center gap-1.5 text-sm text-gray-600"
+            className="mt-1.5 flex items-center gap-1.5 text-reading text-gray-700"
           >
-            <MapPin className="h-4 w-4 shrink-0" />
+            <MapPin className="size-[16px] shrink-0" />
             <span>{studio.address}</span>
           </button>
         )}
-        {studio.description && <DescriptionBlock text={studio.description} />}
+        {studio.description && (
+          <ExpandableParagraph text={studio.description} clamp="line-clamp-3" className="mt-4" />
+        )}
       </div>
     </section>
   );
@@ -266,7 +242,7 @@ function PricingSection({ studio }: { studio: StudioPublic }) {
 
   return (
     <section id="pricing-section" className="mx-auto max-w-5xl px-4 py-5">
-      <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Cennik</h2>
+      <h2 className="mb-4 text-section-title text-[#222222]">Cennik</h2>
       <PassList
         passes={studio.passes}
         dropInPrice={studio.drop_in_price}
@@ -282,7 +258,7 @@ function SportCardsSection({ studio }: { studio: StudioPublic }) {
 
   return (
     <section id="sport-cards-section" className="mx-auto max-w-5xl px-4 py-5">
-      <h2 className="mb-1 text-[18px] font-semibold text-[#222222]">Karty sportowe</h2>
+      <h2 className="mb-1 text-section-title text-[#222222]">Karty sportowe</h2>
       <SportCardList
         acceptsSportCards={studio.accepts_sport_cards}
         acceptances={studio.sport_card_acceptances}
@@ -300,7 +276,7 @@ function LinksSection({ studio }: { studio: StudioPublic }) {
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-5">
-      <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Znajdziesz nas też tutaj</h2>
+      <h2 className="mb-4 text-section-title text-[#222222]">Znajdziesz nas też tutaj</h2>
       <ProfileLinks links={studio.social_links} />
     </section>
   );
@@ -311,7 +287,7 @@ function InstructorsSection({ studio }: { studio: StudioPublic }) {
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-5">
-      <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Instruktorzy</h2>
+      <h2 className="mb-4 text-section-title text-[#222222]">Instruktorzy</h2>
       <InstructorList instructors={studio.instructors} />
     </section>
   );

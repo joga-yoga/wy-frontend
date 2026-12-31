@@ -93,7 +93,9 @@ export function DirectoryStudioPage({
               { label: listing.name },
             ]}
           />
-          <h1 className="text-h-middle text-gray-900">{listing.name}</h1>
+          <h1 className="wrap-anywhere text-page-title text-gray-900 md:text-h-middle">
+            {listing.name}
+          </h1>
           {listing.styles.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {listing.styles.map((style) => (
@@ -110,9 +112,7 @@ export function DirectoryStudioPage({
 
         {listing.description && (
           <section className="px-4 py-5">
-            <p className="text-m-descript whitespace-pre-line text-gray-700">
-              {listing.description}
-            </p>
+            <p className="text-reading whitespace-pre-line text-gray-700">{listing.description}</p>
           </section>
         )}
 
@@ -141,7 +141,7 @@ export function DirectoryStudioPage({
 
         {links.length > 0 ? (
           <section className="px-4 py-5">
-            <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Linki</h2>
+            <h2 className="mb-4 text-section-title text-[#222222] md:text-lg">Linki</h2>
             <ProfileLinks links={links} />
           </section>
         ) : null}
@@ -156,7 +156,7 @@ export function DirectoryStudioPage({
             afterthought — indistinguishable from a tertiary action. It is the only call to
             action on the page, so it gets the page's width and the brand fill. */}
         <footer className="mt-4 border-t border-gray-100 px-4 py-6">
-          <p className="text-m-descript text-gray-700">
+          <p className="text-reading text-gray-700">
             Prowadzisz to studio? Zaktualizuj opis, zdjęcia i grafik.
           </p>
           <Button variant="green" size="cta" className="mt-4 w-full" asChild>
@@ -200,7 +200,7 @@ function PricingSection({ listing }: { listing: DirectoryStudioDetail }) {
 
   return (
     <section id="pricing-section" className="px-4 py-5">
-      <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Cennik</h2>
+      <h2 className="mb-4 text-section-title text-[#222222] md:text-lg">Cennik</h2>
 
       {(dropIn != null || passes.length > 0) && (
         <PassList

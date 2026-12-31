@@ -90,7 +90,7 @@ export const PriceSection = ({
         )}
       </div>
       <div className="flex gap-4 mt-4">
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <p className="text-gray-700 text-filter-subtitle">Od</p>
           <input
             type="number"
@@ -101,12 +101,12 @@ export const PriceSection = ({
               const value = e.target.value ? Number(e.target.value) : null;
               onPriceInputChange?.(value, priceMax);
             }}
-            className={`w-[110px] h-[44px] rounded-[8px] border px-[12px] py-[10px] text-m-descript ${
+            className={`w-[110px] max-w-full min-h-[44px] rounded-lg border px-3 py-2 text-reading ${
               hasValidationError ? "border-red-500" : "border-gray-300"
             }`}
           />
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <p className="text-gray-700 text-filter-subtitle">Do</p>
           <input
             type="number"
@@ -117,7 +117,7 @@ export const PriceSection = ({
               const value = e.target.value ? Number(e.target.value) : null;
               onPriceInputChange?.(priceMin, value);
             }}
-            className={`w-[110px] h-[44px] rounded-[8px] border px-[12px] py-[10px] text-m-descript ${
+            className={`w-[110px] max-w-full min-h-[44px] rounded-lg border px-3 py-2 text-reading ${
               hasValidationError ? "border-red-500" : "border-gray-300"
             }`}
           />

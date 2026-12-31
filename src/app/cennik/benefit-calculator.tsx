@@ -37,7 +37,7 @@ function RangeControl({ id, label, ticks, value, onChange, currency = false }: R
     : new Intl.NumberFormat("pl-PL").format(value);
   return (
     <div>
-      <div className="flex items-center justify-between gap-2 text-sm leading-[21px] font-medium">
+      <div className="flex items-center justify-between gap-2 text-reading font-medium">
         <label htmlFor={id}>{label}</label>
         {!currency && (
           <output htmlFor={id} className="text-gray-600">
@@ -50,7 +50,7 @@ function RangeControl({ id, label, ticks, value, onChange, currency = false }: R
           <output htmlFor={id} className="text-lg leading-[27px] font-semibold">
             {displayValue}
           </output>
-          <span className="text-sm text-gray-500">PLN / miesięcznie</span>
+          <span className="text-sm text-gray-600">PLN / miesięcznie</span>
         </div>
       )}
       <input
@@ -74,10 +74,7 @@ function RangeControl({ id, label, ticks, value, onChange, currency = false }: R
           );
         }}
       />
-      <div
-        aria-hidden="true"
-        className="flex justify-between gap-1 text-[10px] leading-[15px] text-gray-500"
-      >
+      <div aria-hidden="true" className="flex justify-between gap-1 text-sm text-gray-600">
         {ticks.map((tick, index) => (
           <span key={tick}>
             {currency ? formatMoney(tick * 100) : tick}
@@ -131,10 +128,7 @@ export function BenefitCalculator({
       aria-labelledby="calculator-heading"
       className="rounded-2xl border border-[#e2e0d6] bg-white p-5"
     >
-      <h2
-        id="calculator-heading"
-        className="mb-3 text-2xl leading-[30px] font-medium tracking-[-0.24px]"
-      >
+      <h2 id="calculator-heading" className="mb-3 text-section-title tracking-[-0.24px]">
         Sprawdź, który plan opłaca się Twojemu studiu
       </h2>
       <div className="space-y-3">
@@ -146,7 +140,7 @@ export function BenefitCalculator({
           ticks={SALES_TICKS}
           currency
         />
-        <p className="-mt-1 text-xs leading-[18px] text-gray-500">
+        <p className="-mt-1 text-reading text-gray-700">
           Tylko wydarzenia, kursy i wyjazdy kupione przez nowe osoby, które znalazły studio w
           joga.yoga.
         </p>
@@ -158,7 +152,7 @@ export function BenefitCalculator({
           ticks={REGISTRATION_TICKS}
         />
       </div>
-      <p className="mt-5 mb-3 text-xs leading-[18px] text-gray-500">
+      <p className="mt-5 mb-3 text-reading text-gray-700">
         Podane ceny są cenami brutto. Podatek VAT jest już wliczony w cenę.
       </p>
       <ul aria-label="Miesięczny koszt planów" className="space-y-1.5">
@@ -176,7 +170,7 @@ export function BenefitCalculator({
                   keepResultVisible(event.currentTarget);
                 }}
                 className={cn(
-                  "w-full rounded-xl border px-3.5 py-3 text-left text-[15px] leading-[22.5px] outline-none motion-safe:transition-[border-color,box-shadow,background-color] focus-visible:ring-2 focus-visible:ring-brand-green-700 focus-visible:ring-offset-2",
+                  "w-full rounded-xl border px-3.5 py-3 text-left text-reading outline-none motion-safe:transition-[border-color,box-shadow,background-color] focus-visible:ring-2 focus-visible:ring-brand-green-700 focus-visible:ring-offset-2",
                   isSelected
                     ? "border-gray-800 bg-white shadow-sm"
                     : isRecommended
@@ -196,7 +190,7 @@ export function BenefitCalculator({
                   </span>
                   <span className="font-semibold">{result.plan.name}</span>
                   {isRecommended && (
-                    <span className="rounded-full bg-[#3a5a44] px-2 py-0.5 text-[10px] leading-[15px] font-semibold text-white">
+                    <span className="rounded-full bg-[#3a5a44] px-2 py-0.5 text-sm font-semibold text-white">
                       POLECANY
                     </span>
                   )}
@@ -206,17 +200,17 @@ export function BenefitCalculator({
                   <span className="block text-base font-semibold text-gray-800">
                     {formatSubscriptionPrice(result.plan.subscriptionGrossGrosze)} brutto / mies.
                   </span>
-                  <span className="block text-[11px] leading-4 text-gray-500">Abonament stały</span>
+                  <span className="block text-reading text-gray-700">Abonament stały</span>
                 </span>
 
                 <span className="mt-2 block border-t border-gray-200/80 pt-2">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="text-xs text-gray-500">+ Koszty zmienne</span>
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <span className="text-reading text-gray-700">+ Koszty zmienne</span>
                     <span className="font-semibold whitespace-nowrap">
                       {formatMoney(result.variableGrossGrosze)}
                     </span>
                   </span>
-                  <span className="mt-1 grid grid-cols-[1fr_auto] gap-x-3 text-[11px] leading-4 text-gray-500">
+                  <span className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 text-reading text-gray-700">
                     <span>Prowizja od nowych klientów z joga.yoga</span>
                     <span className="whitespace-nowrap">
                       {formatMoney(result.commissionGrossGrosze)}
@@ -227,14 +221,14 @@ export function BenefitCalculator({
                     </span>
                   </span>
                   {result.excessRegistrations > 0 && (
-                    <span className="mt-1 block text-[10px] text-gray-500">
+                    <span className="mt-1 block text-sm text-gray-600">
                       {result.excessRegistrations} zapisów poza pakietem
                     </span>
                   )}
                 </span>
 
-                <span className="mt-2 flex items-baseline justify-between gap-3 border-t border-gray-200/80 pt-2">
-                  <span className="text-xs font-medium">= Szacunkowo / mies.</span>
+                <span className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-gray-200/80 pt-2">
+                  <span className="text-reading font-medium">= Szacunkowo / mies.</span>
                   <span className="font-semibold whitespace-nowrap">
                     {formatMoney(result.totalGrossGrosze)}
                   </span>
@@ -248,7 +242,7 @@ export function BenefitCalculator({
         Polecany plan: {recommended.plan.name}, {formatMoney(recommended.totalGrossGrosze)} brutto
         miesięcznie.
       </p>
-      <p className="mt-3 text-[11.5px] leading-[18.7px] text-gray-400">
+      <p className="mt-3 text-reading text-gray-700">
         Abonament + prowizja od nowych klientów z joga.yoga + opłaty za zapisy poza pakietem. Limit
         zapisów:{" "}
         {PLANS.map((plan) => `${plan.name} ${plan.includedRegistrations ?? "bez limitu"}`).join(

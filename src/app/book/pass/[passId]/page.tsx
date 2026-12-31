@@ -89,7 +89,7 @@ function CheckoutScreen({
       {submitError && <p className="mt-4 text-sm text-destructive">{submitError}</p>}
 
       <div className="mt-6">
-        <div className="mb-3 flex items-center gap-2.5 rounded-xl bg-gray-50 px-3.5 py-3 text-sm text-gray-600">
+        <div className="mb-3 flex items-center gap-2.5 rounded-xl bg-gray-50 px-3.5 py-3 text-reading text-gray-700">
           <Banknote className="h-[18px] w-[18px] shrink-0 text-brand-green-700" />
           <span>
             {payingCash
@@ -125,7 +125,7 @@ function ConfirmationScreen({ purchase }: { purchase: PassPurchaseOut }) {
         <Check className="h-7 w-7 text-brand-green-700" />
       </div>
       <h1 className="mt-4 text-2xl font-extrabold text-gray-900">Karnet kupiony!</h1>
-      <p className="mt-1.5 text-sm text-gray-500">
+      <p className="mt-1.5 text-reading text-gray-700">
         {isSolo ? "Karnet jest gotowy do wykorzystania." : "Karnet czeka na Ciebie w studiu."}
       </p>
 
@@ -145,7 +145,7 @@ function ConfirmationScreen({ purchase }: { purchase: PassPurchaseOut }) {
         />
       </div>
 
-      <div className="mt-4 rounded-xl bg-gray-50 px-4 py-3 text-left text-sm text-gray-600">
+      <div className="mt-4 rounded-xl bg-gray-50 px-4 py-3 text-left text-reading text-gray-700">
         Zapłać {formatMoney(purchase.amount_owed, purchase.currency)}{" "}
         {isSolo ? "na miejscu" : "gotówką w recepcji"} przed pierwszym wejściem.
       </div>

@@ -28,12 +28,8 @@ export interface CourseEventDetail extends EventDetail {
   prerequisites?: string | null;
   certification?: CourseCertification | null;
   enrollment_closes?: string | null;
-  goals?: string[] | null;
   tags?: string[] | null;
   total_hours?: number | null;
-  deposit_amount?: number | null;
-  balance_payment_methods?: string[] | null;
-  payment_terms?: string | null;
 }
 
 export type { InstructorDetail, LocationDetail };

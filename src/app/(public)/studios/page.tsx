@@ -130,7 +130,9 @@ export default async function StudiosIndexPage({ searchParams }: Props) {
       />
 
       <header className="flex flex-col gap-2">
-        <h1 className="text-h-middle text-gray-900">Studia jogi w Polsce</h1>
+        <h1 className="wrap-anywhere text-page-title text-gray-900 md:text-h-middle">
+          Studia jogi w Polsce
+        </h1>
         <p className="text-descrip-under-header text-gray-700">
           Zebraliśmy {studios(studioCount)} jogi w {miastaLocative(cities.length)} i{" "}
           {miejscowosciLocative(towns.length)} w całej Polsce. Przy każdym znajdziesz adres i
@@ -143,17 +145,17 @@ export default async function StudiosIndexPage({ searchParams }: Props) {
 
       <section>
         <h2 className="text-filter-subtitle mb-3 uppercase tracking-wide text-gray-500">Miasta</h2>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-2 sm:grid-cols-3">
           {cities.map((city) => (
             <li key={city.slug}>
               <DetailPageLink
                 href={cityStudiosPath(city.slug)}
                 className="flex flex-col rounded-xl border-[1.5px] border-gray-200 bg-white px-3 py-2.5 hover:bg-gray-50"
               >
-                <span className="text-m-header text-gray-900">{city.name}</span>
-                <span className="text-m-sunscript-font text-gray-500">
-                  {studios(city.active_count)}
+                <span className="text-reading font-medium wrap-anywhere text-gray-900">
+                  {city.name}
                 </span>
+                <span className="text-reading text-gray-600">{studios(city.active_count)}</span>
               </DetailPageLink>
             </li>
           ))}
@@ -167,15 +169,17 @@ export default async function StudiosIndexPage({ searchParams }: Props) {
           <h2 className="text-filter-subtitle mb-3 uppercase tracking-wide text-gray-500">
             Style jogi
           </h2>
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-2 sm:grid-cols-3">
             {styleLinks.map((hub) => (
               <li key={hub.slug}>
                 <DetailPageLink
                   href={styleHubPath(hub.slug)}
                   className="flex h-full flex-col rounded-xl border-[1.5px] border-gray-200 bg-white px-3 py-2.5 hover:bg-gray-50"
                 >
-                  <span className="text-m-header text-gray-900">{hub.heading}</span>
-                  <span className="text-m-sunscript-font text-gray-500">{studios(hub.count)}</span>
+                  <span className="text-reading font-medium wrap-anywhere text-gray-900">
+                    {hub.heading}
+                  </span>
+                  <span className="text-reading text-gray-600">{studios(hub.count)}</span>
                 </DetailPageLink>
               </li>
             ))}
@@ -188,7 +192,7 @@ export default async function StudiosIndexPage({ searchParams }: Props) {
           <h2 className="text-filter-subtitle uppercase tracking-wide text-gray-500">
             Mniejsze miejscowości
           </h2>
-          <p className="text-m-sunscript-font mt-1 text-gray-500">
+          <p className="text-reading mt-1 text-gray-700">
             Za mało studiów na osobną stronę miasta, ale każde z nich ma tu swój profil.
           </p>
           {/* The shared `StudioCard`, not a bare list of links. A studio is a studio wherever
@@ -198,7 +202,9 @@ export default async function StudiosIndexPage({ searchParams }: Props) {
           <div className="mt-4 flex flex-col gap-6">
             {towns.map((town) => (
               <div key={town.name}>
-                <h3 className="text-m-header text-gray-900">{town.name}</h3>
+                <h3 className="text-reading font-medium wrap-anywhere text-gray-900">
+                  {town.name}
+                </h3>
                 <ul className="mt-2 flex flex-col gap-2">
                   {town.studios.map((studio) => (
                     <li

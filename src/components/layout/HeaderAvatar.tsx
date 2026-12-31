@@ -146,7 +146,9 @@ export function HeaderAvatar() {
                     )}
                   </div>
                   {instructor.short_bio && (
-                    <p className="text-sm text-gray-600">{instructor.short_bio}</p>
+                    <p className="text-reading wrap-anywhere text-gray-700">
+                      {instructor.short_bio}
+                    </p>
                   )}
                   {instructor.slug && (
                     <a

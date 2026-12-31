@@ -40,14 +40,7 @@ export function ProfileEventSection({
       aria-labelledby={id}
     >
       <div className="flex flex-col gap-1">
-        <h2
-          id={id}
-          className={
-            studio
-              ? "text-[18px] font-semibold text-[#222222]"
-              : "flex items-center gap-2 text-[22px] font-semibold leading-[30px] text-[#222222]"
-          }
-        >
+        <h2 id={id} className="flex items-center gap-2 text-section-title text-[#222222]">
           {!studio && emoji && (
             <span className="text-[22px] leading-none" aria-hidden="true">
               {emoji}
@@ -69,17 +62,12 @@ function ProfileEventCard({ item, wrap }: { item: ProfileEventCardViewModel; wra
   const content = (
     <article
       className={cn(
-        "flex w-full items-stretch gap-3 overflow-hidden",
-        wrap ? "min-h-[132px] md:min-h-[150px]" : "h-[150px] max-w-[366px] md:max-w-none",
+        "flex min-h-[132px] w-full items-stretch gap-3 md:min-h-[150px]",
+        !wrap && "max-w-[366px] md:max-w-none",
         item.href && "transition-opacity hover:opacity-90",
       )}
     >
-      <div
-        className={cn(
-          "relative shrink-0 overflow-hidden rounded-2xl bg-[#F7F7F7]",
-          wrap ? "w-1/3 max-w-[150px]" : "h-[150px] w-[150px]",
-        )}
-      >
+      <div className="relative w-1/3 max-w-[150px] shrink-0 overflow-hidden rounded-2xl bg-[#F7F7F7]">
         {item.imageId ? (
           <WyImage
             src={item.imageId}
@@ -95,23 +83,18 @@ function ProfileEventCard({ item, wrap }: { item: ProfileEventCardViewModel; wra
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col py-1">
-        <div className={cn("text-m-header text-[#717171]", !wrap && "truncate")}>
+      <div className="flex min-w-0 flex-1 flex-col wrap-anywhere py-1">
+        <div className="text-sm text-gray-600">
           {item.dateLabel}
           {item.timeLabel ? `  ${item.timeLabel}` : ""}
         </div>
 
-        <h3
-          className={cn(
-            "text-m-header font-semibold text-[#222222]",
-            wrap ? "mt-2 break-words" : "mt-3 line-clamp-1",
-          )}
-        >
-          {item.title}
-        </h3>
-        <p className="mt-1 line-clamp-4 text-m-sunscript-font text-[#717171]">{item.excerpt}</p>
+        <h3 className="mt-2 text-item-title text-[#222222]">{item.title}</h3>
+        <p className={cn("mt-1 text-reading text-gray-700", item.href && "line-clamp-4")}>
+          {item.excerpt}
+        </p>
 
-        <div className="mt-auto truncate text-right text-sub-descript-18 text-[#222222]">
+        <div className="mt-auto pt-2 text-right text-sub-descript-18 text-[#222222]">
           {item.priceLabel}
         </div>
       </div>

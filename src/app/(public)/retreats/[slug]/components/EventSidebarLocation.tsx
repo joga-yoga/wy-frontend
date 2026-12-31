@@ -1,32 +1,27 @@
-"use client";
+import { formatVenueAddress } from "@/components/common/location/publicLocationUtils";
+import { VenueAddressText } from "@/components/common/location/VenueAddressText";
 
-import Image from "next/image";
-
-import { formatDisplayAddress } from "@/components/common/location/publicLocationUtils";
-import { scrollTo } from "@/lib/scrollTo";
-
-import { LocationDetail } from "../types";
+import type { LocationDetail } from "../types";
 
 interface EventSidebarLocationProps {
   location: LocationDetail;
 }
 
 export const EventSidebarLocation: React.FC<EventSidebarLocationProps> = ({ location }) => {
-  const address = formatDisplayAddress(location);
+  const address = formatVenueAddress(location);
   if (!address) {
     return null;
   }
 
   return (
-    <button
-      type="button"
-      className="flex items-center gap-3 cursor-pointer text-left"
-      onClick={() => scrollTo("map")}
-    >
-      <span className="w-[32px] h-[32px] min-w-[32px] md:h-12 md:w-12 md:min-w-12 border-2 border-gray-500 rounded-[6px] md:rounded-md flex items-center justify-center overflow-hidden">
-        <Image src="/images/map.png" alt="" width={48} height={48} />
+    <a href="#map" className="flex items-center gap-3 cursor-pointer text-left">
+      <span
+        aria-hidden="true"
+        className="size-8 shrink-0 rounded-md border-2 border-gray-600 bg-[url('/images/map.png')] bg-cover bg-center"
+      />
+      <span className="text-reading font-medium md:text-offer-body">
+        <VenueAddressText address={address} />
       </span>
-      <span className="text-m-header md:text-sub-descript-18">{address}</span>
-    </button>
+    </a>
   );
 };

@@ -235,7 +235,9 @@ export function ReviewRecords({
                     </div>
                   </div>
                   {typeof data.description === "string" && data.description && (
-                    <p className="line-clamp-3 text-sm text-gray-600">{data.description}</p>
+                    <p className="line-clamp-4 wrap-anywhere text-reading text-gray-700">
+                      {data.description}
+                    </p>
                   )}
                   {record.kind === "location" && (
                     <p className="text-sm text-gray-500">

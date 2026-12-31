@@ -73,7 +73,7 @@ export function InstructorConnectionSheet({
                 fetching the public profile to fill one subtitle line would be a request
                 per sheet open. The bio says more anyway. */}
             {item.short_bio && (
-              <p className="mt-0.5 truncate text-xs text-gray-500">{item.short_bio}</p>
+              <p className="mt-1 wrap-anywhere text-reading text-gray-700">{item.short_bio}</p>
             )}
           </div>
         </div>

@@ -82,18 +82,15 @@ function buildFooterSections(
 
 const FooterSection = ({ title, links, isHome }: FooterSectionDef & { isHome: boolean }) => {
   return (
-    <div className={cn("flex flex-col", isHome ? "min-w-0 gap-2" : "gap-4")}>
+    <div className="flex min-w-0 flex-col gap-2">
       <h3 className="text-footer-links font-bold text-gray-600">{title}</h3>
-      <ul className={cn("flex flex-col", !isHome && "gap-4")}>
+      {/* A 19px line with 6px of tap space on each side keeps the original 31px link rhythm. */}
+      <ul className="-my-1.5 flex flex-col">
         {links.map((link) => (
           <li className="text-footer-links text-gray-600 hover:underline" key={link.label}>
             <PublicLink
               href={link.href}
-              className={
-                isHome
-                  ? "flex min-h-11 items-center py-2 leading-5 [overflow-wrap:anywhere]"
-                  : undefined
-              }
+              className="block w-fit max-w-full py-1.5 wrap-anywhere"
               prefetch={
                 isHome || link.href === "/blog" || link.href.startsWith("/pomoc")
                   ? false
@@ -114,7 +111,9 @@ const FooterSection = ({ title, links, isHome }: FooterSectionDef & { isHome: bo
 export const LogoFooter = ({ className }: { className?: string }) => {
   return (
     <div className={cn("flex flex-col items-center gap-2 md:gap-3", className)}>
-      <p className={`flex items-center text-xl font-semibold text-gray-600`}>
+      <p
+        className={`flex items-center text-[min(1.25rem,10vw)] leading-7 font-semibold text-gray-600`}
+      >
         joga
         <span
           className={cn(
@@ -135,8 +134,8 @@ const FooterBottom = ({ onOpenCookieSettings }: { onOpenCookieSettings: () => vo
         <LogoFooter />
       </div>
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-m-sunscript-font text-gray-500 order-2 md:order-1">
-          <span className="w-full md:w-auto">{`© ${COPYRIGHT_YEAR} All Rights Reserved`}</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-footer-links text-gray-600 order-2 md:order-1">
+          <span className="w-full text-sm/4 md:w-auto">{`© ${COPYRIGHT_YEAR} All Rights Reserved`}</span>
           <span aria-hidden="true" className="hidden md:block">
             ·
           </span>
@@ -150,7 +149,7 @@ const FooterBottom = ({ onOpenCookieSettings }: { onOpenCookieSettings: () => vo
           <span aria-hidden="true">·</span>
           <button
             type="button"
-            className="hover:text-gray-700 hover:underline"
+            className="text-left hover:text-gray-700 hover:underline"
             onClick={onOpenCookieSettings}
           >
             Ustawienia plików cookie
@@ -218,18 +217,18 @@ export const Footer: React.FC<{ isHome?: boolean }> = ({ isHome = false }) => {
 
   return (
     <>
-      <footer className="w-full bg-gray-100">
+      <footer className="@container w-full wrap-anywhere bg-gray-100">
         <div
           className={cn(
             "mx-auto pt-10 pb-[100px] md:pb-10",
-            isHome ? "max-w-[1440px] px-8 lg:px-20" : "container-wy px-5 md:px-8",
+            isHome ? "max-w-[1440px] px-[min(8.5vw,32px)] lg:px-20" : "container-wy px-5 md:px-8",
             isEventPage && "pb-[160px] md:pb-[160px]",
           )}
         >
           <div
             className={
               isHome
-                ? "grid grid-cols-2 gap-x-5 gap-y-7 md:grid-cols-[1.2fr_1fr_1fr_0.65fr] lg:gap-x-10"
+                ? "grid grid-cols-1 gap-x-5 gap-y-7 @[19rem]:grid-cols-2 md:grid-cols-[1.2fr_1fr_1fr_0.65fr] lg:gap-x-10"
                 : "flex flex-col md:flex-row md:items-start md:justify-start gap-10 md:gap-20"
             }
           >

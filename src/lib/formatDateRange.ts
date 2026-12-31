@@ -1,6 +1,7 @@
 import {
   format,
   formatDistanceToNow,
+  isSameDay,
   isSameMonth,
   isSameYear,
   parseISO,
@@ -18,115 +19,28 @@ setDefaultOptions({ locale: pl });
 const warsawYear = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", year: "numeric" });
 const currentOfferYear = () => Number(warsawYear.format(new Date()));
 
-/**
- * Checks if two Date objects represent the same day (ignoring time).
- * @param date1 The first Date object.
- * @param date2 The second Date object.
- * @returns True if both dates are valid and represent the same day, false otherwise.
- */
-function isSameDay(date1: Date | null, date2: Date | null): boolean {
-  if (!date1 || !date2 || isNaN(date1.getTime()) || isNaN(date2.getTime())) {
-    return false;
-  }
-  return (
-    date1.getFullYear() === date2.getFullYear() &&
-    date1.getMonth() === date2.getMonth() &&
-    date1.getDate() === date2.getDate()
-  );
-}
+// Summaries and schedules use full month names. Cards and fixed bars keep
+// the compact form and omit the current year unless the range crosses New Year.
+export function formatDateRange(
+  start?: string | null,
+  end?: string | null,
+  style: "compact" | "long" = "compact",
+): string {
+  const first = start || end;
+  if (!first) return "";
+  let from = parseISO(first.slice(0, 10));
+  let to = end ? parseISO(end.slice(0, 10)) : from;
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return "Nieprawidłowa data";
+  if (from > to) [from, to] = [to, from];
 
-/**
- * Formats a single Date object, considering the current year, localized to Polish.
- * @param date The Date object to format.
- * @returns A formatted date string (e.g., "5 kwi", "5 kwi 2023") or an empty string if the date is invalid.
- */
-function formatSingleDate(date: Date | null): string {
-  if (!date || isNaN(date.getTime())) {
-    return ""; // Invalid date object
-  }
-  const currentYear = currentOfferYear();
-  if (date.getFullYear() === currentYear) {
-    // 'd MMM' will automatically use the default Polish locale
-    return format(date, "d MMM");
-  } else {
-    // 'd MMM yyyy' will automatically use the default Polish locale
-    // Example output: "5 kwi 2023"
-    return format(date, "d MMM yyyy");
-  }
-}
-
-/**
- * Formats a date range, handling various scenarios for month, year, and undefined inputs, localized to Polish.
- *
- * @param startDateStr The start date as an ISO 8601 string (e.g., "2025-07-06"). Can be undefined or null.
- * @param endDateStr The end date as an ISO 8601 string (e.g., "2025-07-07"). Can be undefined or null.
- * @returns A formatted date range string (e.g., "6–7 lip", "31 lip – 1 sie 2023"),
- * an empty string if both inputs are missing, or "Nieprawidłowa data" for unparseable strings.
- */
-export function formatDateRange(startDateStr?: string | null, endDateStr?: string | null): string {
-  // Handle undefined or null inputs for both dates
-  if (!startDateStr && !endDateStr) {
-    return "";
-  }
-
-  let startDate: Date | null = null;
-  let endDate: Date | null = null;
-
-  try {
-    if (startDateStr) {
-      startDate = parseISO(startDateStr.slice(0, 10));
-      // Check if parseISO resulted in an invalid date
-      if (isNaN(startDate.getTime())) {
-        throw new Error("Invalid start date string");
-      }
-    }
-    if (endDateStr) {
-      endDate = parseISO(endDateStr.slice(0, 10));
-      // Check if parseISO resulted in an invalid date
-      if (isNaN(endDate.getTime())) {
-        throw new Error("Invalid end date string");
-      }
-    }
-  } catch (error) {
-    console.error("Error parsing date strings:", error);
-    return "Nieprawidłowa data"; // Localized error message
-  }
-
-  // If only one date is provided, format that single date
-  if (startDate && !endDate) {
-    return formatSingleDate(startDate);
-  }
-  if (!startDate && endDate) {
-    return formatSingleDate(endDate);
-  }
-
-  // If after parsing, both are still null (e.g., if inputs were "", null, undefined), return empty string
-  if (!startDate && !endDate) {
-    return "";
-  }
-
-  // At this point, both startDate and endDate should be valid Date objects.
-  // We can assert their types because the checks above handle null/invalid cases.
-  const actualStartDate = startDate as Date;
-  const actualEndDate = endDate as Date;
-
-  // Ensure startDate is before or same as endDate for logical formatting
-  if (actualStartDate.getTime() > actualEndDate.getTime()) {
-    // Swap them to ensure correct chronological order for formatting
-    [startDate, endDate] = [actualEndDate, actualStartDate];
-  } else {
-    startDate = actualStartDate;
-    endDate = actualEndDate;
-  }
-
-  if (isSameDay(startDate, endDate)) return formatSingleDate(startDate);
-  if (isSameMonth(startDate, endDate)) {
-    return `${format(startDate, "d")}–${formatSingleDate(endDate)}`;
-  }
-  if (isSameYear(startDate, endDate)) {
-    return `${format(startDate, "d MMM")} – ${formatSingleDate(endDate)}`;
-  }
-  return `${format(startDate, "d MMM yyyy")} – ${format(endDate, "d MMM yyyy")}`;
+  const sameYear = isSameYear(from, to);
+  const withYear = style === "long" || !sameYear || to.getFullYear() !== currentOfferYear();
+  const day = style === "long" ? "d MMMM" : "d MMM";
+  const full = withYear ? day + " yyyy" : day;
+  const last = format(to, full, { locale: pl });
+  if (isSameDay(from, to)) return last;
+  if (isSameMonth(from, to)) return `${from.getDate()}–${last}`;
+  return `${format(from, sameYear ? day : full, { locale: pl })} – ${last}`;
 }
 
 export function formatTimeAgo(dateStr: string | Date): string {
@@ -159,75 +73,50 @@ export function formatTimeAgo(dateStr: string | Date): string {
 export function formatDateTimeRange(
   startDateStr?: string | null,
   endDateStr?: string | null,
+  style: "compact" | "long" = "compact",
 ): string {
-  // Handle undefined or null inputs for both dates
-  if (!startDateStr && !endDateStr) {
-    return "";
+  return formatDateTimeParts(startDateStr, endDateStr, style)
+    .map(({ date, time }) => (time ? date + " " + time : date))
+    .join(" – ");
+}
+
+// Keep each venue time paired with its date when a summary wraps onto several lines.
+export function formatDateTimeParts(
+  startDateStr?: string | null,
+  endDateStr?: string | null,
+  style: "compact" | "long" = "compact",
+): { date: string; time?: string }[] {
+  const first = startDateStr || endDateStr;
+  if (!first) return [];
+  // The API encodes venue wall time as UTC digits. Format only once for a
+  // same-day session and attach a shared year to the end of longer ranges.
+  let from = parseISO(first);
+  let to = endDateStr ? parseISO(endDateStr) : from;
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()))
+    return [{ date: "Nieprawidłowa data" }];
+  if (from > to) [from, to] = [to, from];
+
+  const fromDay = from.toISOString().slice(0, 10);
+  const toDay = to.toISOString().slice(0, 10);
+  const time = (date: Date) => date.toISOString().slice(11, 16);
+  if (fromDay === toDay) {
+    return [
+      {
+        date: formatDateRange(fromDay, null, style),
+        time: time(from) === time(to) ? time(from) : [time(from), time(to)].join(" – "),
+      },
+    ];
   }
 
-  let startDate: Date | null = null;
-  let endDate: Date | null = null;
-
-  try {
-    if (startDateStr) {
-      startDate = parseISO(startDateStr);
-      // Check if parseISO resulted in an invalid date
-      if (isNaN(startDate.getTime())) {
-        throw new Error("Invalid start date string");
-      }
-    }
-    if (endDateStr) {
-      endDate = parseISO(endDateStr);
-      // Check if parseISO resulted in an invalid date
-      if (isNaN(endDate.getTime())) {
-        throw new Error("Invalid end date string");
-      }
-    }
-  } catch (error) {
-    console.error("Error parsing date strings:", error);
-    return "Nieprawidłowa data"; // Localized error message
-  }
-
-  // Helper to format UTC datetime in Polish
-  const formatUTCDateTime = (date: Date): string => {
-    const utcYear = date.getUTCFullYear();
-    const utcMonth = date.getUTCMonth() + 1;
-    const utcDay = date.getUTCDate();
-    const utcHours = String(date.getUTCHours()).padStart(2, "0");
-    const utcMinutes = String(date.getUTCMinutes()).padStart(2, "0");
-
-    // Use local noon to format the venue day with date-fns.
-    const tempDate = new Date(utcYear, utcMonth - 1, utcDay, 12);
-    const currentYear = currentOfferYear();
-    const dateStr =
-      currentYear === utcYear ? format(tempDate, "d MMM") : format(tempDate, "d MMM yyyy");
-
-    return `${dateStr} ${utcHours}:${utcMinutes}`;
-  };
-
-  // If only one date is provided, format that single datetime
-  if (startDate && !endDate) {
-    return formatUTCDateTime(startDate);
-  }
-  if (!startDate && endDate) {
-    return formatUTCDateTime(endDate);
-  }
-
-  // If after parsing, both are still null
-  if (!startDate && !endDate) {
-    return "";
-  }
-
-  // Both dates are valid
-  const actualStartDate = startDate as Date;
-  const actualEndDate = endDate as Date;
-
-  // Ensure chronological order
-  if (actualStartDate.getTime() > actualEndDate.getTime()) {
-    return `${formatUTCDateTime(actualEndDate)} – ${formatUTCDateTime(actualStartDate)}`;
-  }
-
-  return `${formatUTCDateTime(actualStartDate)} – ${formatUTCDateTime(actualEndDate)}`;
+  const sameYear = from.getUTCFullYear() === to.getUTCFullYear();
+  const includeYear = style === "long" || !sameYear || to.getUTCFullYear() !== currentOfferYear();
+  const pattern = style === "long" ? "d MMMM" : "d MMM";
+  const day = (value: string, year: boolean) =>
+    format(parseISO(value), year ? pattern + " yyyy" : pattern, { locale: pl });
+  return [
+    { date: day(fromDay, !sameYear), time: time(from) },
+    { date: day(toDay, includeYear), time: time(to) },
+  ];
 }
 
 /**
@@ -369,47 +258,25 @@ export function formatDateYMD(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/**
- * Calculates the duration in hours between two dates.
- * @param startDateStr The start date as an ISO 8601 string (e.g., "2025-07-06T12:00:00Z"). Can be undefined or null.
- * @param endDateStr The end date as an ISO 8601 string (e.g., "2025-07-07T13:00:00Z"). Can be undefined or null.
- * @returns A formatted duration string (e.g., "25 godzin", "1.5 godziny") or an empty string if dates are missing.
- */
+const wholeHours = new Intl.NumberFormat("pl-PL", {
+  style: "unit",
+  unit: "hour",
+  unitDisplay: "long",
+});
+
 export function formatDurationInHours(
   startDateStr?: string | null,
   endDateStr?: string | null,
 ): string {
-  if (!startDateStr || !endDateStr) {
-    return "";
-  }
+  if (!startDateStr || !endDateStr) return "";
 
-  try {
-    const startDate = parseISO(startDateStr);
-    const endDate = parseISO(endDateStr);
+  const elapsed = parseISO(endDateStr).getTime() - parseISO(startDateStr).getTime();
+  const totalMinutes = Math.round(elapsed / 60_000);
+  if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) return "";
 
-    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
-      return "";
-    }
-
-    const durationMs = Math.abs(endDate.getTime() - startDate.getTime());
-    const durationHours = durationMs / (1000 * 60 * 60);
-
-    // Format the duration
-    if (durationHours === 1) {
-      return "1 godzina";
-    }
-
-    // Remove .0 from whole numbers
-    const formattedHours =
-      durationHours % 1 === 0 ? Math.floor(durationHours) : durationHours.toFixed(1);
-
-    if (durationHours < 5) {
-      return `${formattedHours} godziny`;
-    } else {
-      return `${Math.round(durationHours)} godzin`;
-    }
-  } catch (error) {
-    console.error("Error calculating duration:", error);
-    return "";
-  }
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (!hours) return `${minutes} min`;
+  if (!minutes) return wholeHours.format(hours);
+  return `${hours} godz. ${minutes} min`;
 }

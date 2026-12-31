@@ -33,9 +33,9 @@ export function StudioCard({ studio }: { studio: StudioCardData }) {
         />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold text-[#222222]">{studio.name}</p>
+        <p className="wrap-anywhere font-semibold text-[#222222]">{studio.name}</p>
         {studio.address && (
-          <p className="mt-0.5 truncate text-xs text-[#717171]">{studio.address}</p>
+          <p className="mt-0.5 wrap-anywhere text-reading text-gray-700">{studio.address}</p>
         )}
       </div>
       {href && <ChevronRight className="h-5 w-5 shrink-0 text-gray-500" />}

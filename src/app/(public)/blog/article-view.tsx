@@ -30,7 +30,7 @@ export function ArticleView({
 }) {
   const edition = researchFor(article);
   return (
-    <main className="mx-auto max-w-3xl px-5 md:px-8 py-8 md:py-14">
+    <main className="mx-auto max-w-3xl px-5 md:px-8 py-8 md:py-14 wrap-anywhere">
       <nav aria-label="Okruszki" className="mb-8 text-sm text-gray-600">
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <li>
@@ -52,7 +52,7 @@ export function ArticleView({
       </nav>
       <article className="text-gray-800">
         <header className="mb-10">
-          <h1 className="text-3xl md:text-4xl font-semibold leading-tight text-gray-900 break-words">
+          <h1 className="text-[1.75rem] md:text-4xl font-semibold leading-tight text-gray-900 wrap-anywhere">
             {article.title}
           </h1>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
@@ -62,18 +62,18 @@ export function ArticleView({
             )}
             <ArticleDate value={article.updated_at} label="Aktualizacja" />
           </div>
-          <div className="mt-6 text-xl leading-relaxed">
+          <div className="mt-6 text-lg leading-relaxed md:text-xl">
             <ArticleText text={article.content.lead} />
           </div>
           {article.content.headline && article.content.headline !== article.title && (
             <p className="mt-6 text-lg font-semibold">{article.content.headline}</p>
           )}
         </header>
-        <div className="space-y-10 text-lg leading-relaxed">
+        <div className="space-y-8 text-reading md:space-y-10 md:text-lg md:leading-relaxed">
           {article.content.sections.map((section, index) => (
             <section key={index}>
               {section.title && (
-                <h2 className="mb-4 text-2xl font-semibold leading-snug text-gray-900">
+                <h2 className="mb-4 text-section-title md:text-2xl text-gray-900">
                   {section.title}
                 </h2>
               )}
@@ -86,13 +86,13 @@ export function ArticleView({
           ))}
           {!!article.content.faq.length && (
             <section aria-labelledby="article-faq">
-              <h2 id="article-faq" className="mb-6 text-2xl font-semibold">
+              <h2 id="article-faq" className="mb-4 text-section-title md:mb-6 md:text-2xl">
                 Pytania i odpowiedzi
               </h2>
               <div className="space-y-6">
                 {article.content.faq.map((faq, index) => (
                   <div key={index}>
-                    <h3 className="mb-3 text-xl font-semibold">{faq.question}</h3>
+                    <h3 className="mb-3 text-item-title md:text-xl">{faq.question}</h3>
                     <ArticleText text={faq.answer} />
                   </div>
                 ))}
@@ -115,7 +115,7 @@ export function ArticleView({
           ) : (
             !!article.citations.length && (
               <section aria-labelledby="article-sources" className="text-base">
-                <h2 id="article-sources" className="mb-4 text-2xl font-semibold">
+                <h2 id="article-sources" className="mb-4 text-section-title md:text-2xl">
                   Źródła
                 </h2>
                 <ol className="list-decimal pl-6 space-y-3">

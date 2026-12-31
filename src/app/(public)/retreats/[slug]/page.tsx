@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import React from "react";
 
+import {
+  OfferColumns,
+  OfferPageContent,
+} from "@/app/(public)/retreats/[slug]/components/OfferLayout";
 import { PublicLocation } from "@/components/common/location/PublicLocation";
 import { OfferPhotoGallery } from "@/components/custom/PhotoGallery/OfferPhotoGallery";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -89,29 +93,27 @@ const EventDetailPage = async ({ params }: EventDetailPageProps) => {
           })}
         />
       )}
-      <div className="container-wy mx-auto p-4 pb-3 md:p-8">
+      <OfferPageContent>
         <EventHeader title={event.title} eventId={slug} />
         <OfferPhotoGallery images={event.image_ids} alt={event.title} className="mt-3" />
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_400px] gap-y-10 lg:gap-y-0 lg:gap-x-16 mt-3 md:mt-[44px]">
+        <OfferColumns>
           <EventSidebar
             event={event}
-            className="lg:col-span-1 order-1 lg:order-2"
+            className="order-1 lg:order-2"
             project="retreats"
             isMultiDay={isMultiDay}
           />
           <EventMainContent
             event={event}
-            className="lg:col-span-2 order-2 lg:order-1"
+            className="order-2 lg:order-1"
             project="retreats"
             isMultiDay={isMultiDay}
           />
-        </div>
+        </OfferColumns>
 
-        <div className="mt-[44px]">
-          <PublicLocation variant="venue" id="map" location={event.location} title={event.title} />
-        </div>
-      </div>
+        <PublicLocation variant="venue" id="map" location={event.location} title={event.title} />
+      </OfferPageContent>
     </div>
   );
 };

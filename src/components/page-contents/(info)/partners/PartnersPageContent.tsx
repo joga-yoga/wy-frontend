@@ -90,7 +90,7 @@ function Hero() {
   return (
     <section
       aria-labelledby="partners-title"
-      className="relative isolate h-[580px] overflow-hidden rounded-b-lg lg:h-[695px] lg:rounded-t-[22px]"
+      className="relative isolate min-h-[580px] overflow-hidden rounded-b-lg lg:h-[695px] lg:rounded-t-[22px]"
     >
       <Image
         src="/images/partners/hero-coast.png"
@@ -102,8 +102,8 @@ function Hero() {
         className="-z-20 object-cover lg:object-bottom"
       />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(25,47,40,0.188),rgba(26,46,40,0.05))] lg:hidden" />
-      <div className="mx-auto flex h-full max-w-[1201px] flex-col items-center px-8 lg:flex-row lg:justify-between lg:gap-12">
-        <div className="flex h-full w-full flex-col items-center pt-8 pb-[49px] lg:max-w-[478px] lg:items-start lg:pt-20 lg:pb-[142px]">
+      <div className="mx-auto flex min-h-[580px] max-w-[1201px] lg:h-full flex-col items-center px-8 lg:flex-row lg:justify-between lg:gap-12">
+        <div className="flex min-h-[580px] w-full flex-col items-center pt-8 pb-[49px] lg:h-full lg:max-w-[478px] lg:items-start lg:pt-20 lg:pb-[142px]">
           <Link
             href="/"
             aria-label="joga.yoga — strona główna"
@@ -122,13 +122,11 @@ function Hero() {
               joga<span className="rounded bg-gray-800 py-0.5 pr-1.5">.yoga</span>
             </span>
           </Link>
-          <p className="mt-1 text-[15px] leading-[22px] text-white lg:hidden">
-            Dla ludzi jogi w Polsce
-          </p>
-          <div className="mt-[42px] w-full text-center text-gray-50 lg:mt-auto lg:text-left">
+          <p className="mt-1 text-reading text-white lg:hidden">Dla ludzi jogi w Polsce</p>
+          <div className="mt-[42px] mb-6 w-full text-center lg:mb-0 text-gray-50 lg:mt-auto lg:text-left">
             <h1
               id="partners-title"
-              className="text-[46px] leading-[50px] font-semibold tracking-[-0.03em] lg:text-[80px] lg:leading-[70px]"
+              className="wrap-anywhere text-[clamp(2rem,10vw,2.5rem)] leading-[1.12] font-semibold tracking-[-0.03em] lg:text-[80px] lg:leading-[70px]"
             >
               Pokaż
               <br />
@@ -141,7 +139,7 @@ function Hero() {
           <Button
             asChild
             variant="outline"
-            className="mt-auto h-[33px] w-[min(100%,248px)] rounded-[22px] border border-gray-700 bg-white px-3 py-2 text-[15px] leading-[17px] font-normal text-gray-700 hover:bg-gray-100 lg:mt-9 lg:h-[43px] lg:w-full lg:text-[20px] lg:font-medium"
+            className="mt-auto h-auto min-h-10 w-[min(100%,248px)] whitespace-normal rounded-[22px] border border-gray-700 bg-white px-3 py-2 text-[15px] leading-[17px] font-normal text-gray-700 hover:bg-gray-100 lg:mt-9 lg:h-[43px] lg:w-full lg:text-[20px] lg:font-medium"
           >
             <Link href="/account/login" prefetch={false}>
               Zacznij tworzyć
@@ -164,11 +162,11 @@ function Offers() {
     >
       <h2
         id="partners-offers-title"
-        className="text-[20px] leading-[30px] font-medium tracking-[-0.01em] text-gray-800 lg:mx-auto lg:max-w-[1234px] lg:text-[46px] lg:leading-[50px] lg:font-semibold lg:tracking-[-0.03em]"
+        className="text-section-title tracking-[-0.01em] text-gray-800 lg:mx-auto lg:max-w-[1234px] lg:text-[46px] lg:leading-[50px] lg:font-semibold lg:tracking-[-0.03em]"
       >
         Co można stworzyć na joga.yoga
       </h2>
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:mt-[45px] lg:grid-cols-3 lg:gap-6 lg:px-8">
+      <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-4 sm:grid-cols-2 lg:mt-[45px] lg:grid-cols-3 lg:gap-6 lg:px-8">
         {offers.map((offer) => (
           <Link
             key={offer.icon}
@@ -192,10 +190,10 @@ function Offers() {
               className="absolute top-4 right-2 lg:hidden"
             />
             <div>
-              <h3 className="text-[16px] leading-[18px] font-medium text-gray-800 lg:text-[18px] lg:leading-7 lg:tracking-[-0.01em]">
+              <h3 className="wrap-anywhere text-item-title text-gray-800 lg:text-[18px] lg:leading-7 lg:tracking-[-0.01em]">
                 {offer.title}
               </h3>
-              <p className="mt-2 text-[14px] leading-[18px] font-medium text-gray-500 lg:mt-0 lg:text-[18px] lg:leading-[25px] lg:tracking-[-0.02em]">
+              <p className="mt-2 wrap-anywhere text-reading text-gray-700 lg:font-medium lg:mt-0 lg:text-[18px] lg:leading-[25px] lg:tracking-[-0.02em]">
                 {offer.description}
               </p>
             </div>
@@ -212,7 +210,7 @@ function Benefit({ title, children }: { title: string; children: string }) {
       <h3 className="text-[18px] leading-7 font-medium tracking-[-0.01em] text-gray-800">
         {title}
       </h3>
-      <p className="text-[18px] leading-[22px] font-medium tracking-[-0.02em] text-gray-500">
+      <p className="mt-1 wrap-anywhere text-reading text-gray-700 lg:text-[18px] lg:leading-[22px] lg:font-medium lg:tracking-[-0.02em]">
         {children}
       </p>
     </div>
@@ -277,11 +275,11 @@ function Benefits() {
           </div>
         </div>
         <div className="flex flex-col gap-6 lg:gap-3">
-          <div className="order-2 flex items-center justify-center gap-8 rounded-[11px] border border-gray-300 bg-white px-3 py-4 lg:order-none">
+          <div className="order-2 flex flex-wrap items-center justify-center gap-4 lg:flex-nowrap lg:gap-8 rounded-[11px] border border-gray-300 bg-white px-3 py-4 lg:order-none">
             <CustomPartnersComunityIcon className="h-[54px] w-24 shrink-0" aria-hidden="true" />
-            <div className="max-w-[186px] text-[15px] leading-[18px]">
+            <div className="min-w-0 max-w-[186px] wrap-anywhere text-reading">
               <h3 className="font-medium text-gray-800">Siła wspólnoty</h3>
-              <p className="font-normal text-gray-500">
+              <p className="font-normal text-gray-700">
                 Społeczność joga.yoga wspiera Twoją działalność
               </p>
             </div>
@@ -366,13 +364,11 @@ function ExampleCard({ example }: { example: PartnerExample }) {
         )}
       </div>
       <div className="px-6 lg:px-0">
-        <p className="text-[15px] leading-[18px] font-medium text-gray-700 lg:text-[18px] lg:leading-7">
+        <p className="wrap-anywhere text-item-title text-gray-800 lg:text-[18px] lg:leading-7">
           {example.name}
         </p>
         {example.subtitle && (
-          <p className="mt-1 text-[15px] leading-[18px] font-normal text-gray-500">
-            {example.subtitle}
-          </p>
+          <p className="mt-1 wrap-anywhere text-reading text-gray-700">{example.subtitle}</p>
         )}
       </div>
       <div className="mt-auto flex items-center justify-end lg:justify-between">

@@ -330,7 +330,7 @@ function ReservationDetailContent() {
                 <Fact label="Sala" value={detail.room_name} />
               </div>
               {detail.important_info && (
-                <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-relaxed text-amber-900">
+                <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-amber-50 px-3.5 py-3 text-reading text-amber-900">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{detail.important_info}</span>
                 </div>
@@ -415,12 +415,12 @@ function ReservationDetailContent() {
               <section className="border-t border-gray-100 px-4 py-5">
                 <p className="text-[18px] font-semibold text-[#222222]">Odwołanie</p>
                 {booking.cancellation_policy_text && (
-                  <p className="mt-2 text-sm leading-relaxed text-gray-600">
+                  <p className="mt-2 text-reading text-gray-700">
                     {booking.cancellation_policy_text}
                   </p>
                 )}
                 {booking.free_cancellation_deadline && (
-                  <p className="mt-1.5 text-sm text-gray-500">
+                  <p className="mt-1.5 text-reading text-gray-700">
                     Bezpłatnie do {formatDeadline(booking.free_cancellation_deadline)}.
                   </p>
                 )}
@@ -452,7 +452,7 @@ function ReservationDetailContent() {
             <DrawerTitle className="text-lg font-bold text-gray-900">
               Odwołać rezerwację?
             </DrawerTitle>
-            <DrawerDescription className="mt-2 text-sm leading-relaxed text-gray-600">
+            <DrawerDescription className="mt-2 text-reading text-gray-700">
               {booking?.cancellation_is_free === false
                 ? // The consequence sentence is the studio's real rule, resolved server-side —
                   // the same string shown above, repeated here because this is the moment it

@@ -237,7 +237,7 @@ export function InstructorProfileContent({
               type="button"
               aria-label={bottomPrimaryAction?.label ?? `Napisz do: ${instructor.name}`}
               onClick={handlePrimaryAction}
-              className="h-12 w-full items-center gap-3 rounded-xl px-4 text-md font-medium text-white transition-colors bg-gray-700 hover:bg-gray-800"
+              className="min-h-12 w-full wrap-anywhere rounded-xl px-4 py-2 text-reading font-medium text-white transition-colors bg-gray-700 hover:bg-gray-800"
             >
               {bottomPrimaryAction?.label ?? "Napisz do mnie"}
             </button>

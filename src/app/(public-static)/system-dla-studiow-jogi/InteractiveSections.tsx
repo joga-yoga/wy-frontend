@@ -33,7 +33,7 @@ export function ScheduleTabs() {
               aria-controls="schedule-panel"
               tabIndex={isActive ? 0 : -1}
               className={cn(
-                "relative h-10 px-4 text-[15px] font-medium text-black outline-none focus-visible:ring-2 focus-visible:ring-gray-600 focus-visible:ring-offset-2",
+                "relative min-h-10 px-4 text-reading font-medium text-black outline-none focus-visible:ring-2 focus-visible:ring-gray-600 focus-visible:ring-offset-2",
                 isActive &&
                   "after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-gray-600",
               )}

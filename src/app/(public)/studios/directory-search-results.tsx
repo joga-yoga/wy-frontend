@@ -44,7 +44,9 @@ export function StudioSearchPage({
   return (
     <DirectoryDocument className="flex flex-col gap-6 p-4 pb-10">
       <header className="space-y-3">
-        <h1 className="text-h-middle text-gray-900">Wyniki dla „{q}”</h1>
+        <h1 className="wrap-anywhere text-page-title text-gray-900 md:text-h-middle">
+          Wyniki dla „{q}”
+        </h1>
         <DirectorySearch key={q} initialQuery={q} />
       </header>
       <AddStudioLink />

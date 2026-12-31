@@ -121,10 +121,7 @@ test("solo setup uses the shared clock and preserves zero hours before", async (
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await time.fill("00:01");
   await page.getByRole("button", { name: "Zapisz ustawienia", exact: true }).click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Potwierdź i zapisz", exact: true })
-    .click();
+  await expect(page).toHaveURL(/\/account\/partner\/menu$/);
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0]).toMatchObject({
     cancellation_policy_mode: "by_time_of_day",

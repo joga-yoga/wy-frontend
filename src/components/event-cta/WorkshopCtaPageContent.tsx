@@ -105,8 +105,8 @@ function WorkshopSourceUrlForm({ id }: { id: "mobile" | "desktop" }) {
         router.push(AUTH_IMPORT_WORKSHOP_HREF);
       }}
       className="flex w-full flex-col gap-4 md:gap-6"
-      inputClassName="h-9 rounded-m border-[#71717A] bg-white px-3 text-[12px] placeholder:text-[#D4D4D8] md:h-11 md:p-[10px] md:text-[18px]"
-      buttonClassName="h-[34px] w-full rounded-[22px] text-[15px] font-normal md:h-[44px] md:text-[20px]"
+      inputClassName="h-auto min-h-10 rounded-m border-[#71717A] bg-white px-3 text-base placeholder:text-gray-500 md:h-11 md:p-[10px] md:text-[18px]"
+      buttonClassName="h-auto min-h-10 w-full rounded-[22px] text-reading whitespace-normal font-normal md:min-h-[44px] md:text-[20px]"
     />
   );
 }
@@ -114,16 +114,16 @@ function WorkshopSourceUrlForm({ id }: { id: "mobile" | "desktop" }) {
 function HeroSection() {
   return (
     <>
-      <section className="relative h-[430px] overflow-hidden rounded-b-lg rounded-t-none md:h-[640px] md:rounded-none md:bg-[#F2F2F3] md:px-24 md:py-[72px]">
-        <div className="absolute inset-0 md:static md:grid md:h-full md:grid-cols-[576px_1fr] md:items-center md:gap-16">
-          <div className="relative z-10 flex h-full flex-col items-start justify-between px-8 py-9 md:h-auto md:items-center md:justify-start md:px-0 md:py-0">
+      <section className="relative min-h-[430px] overflow-hidden rounded-b-lg rounded-t-none md:rounded-none md:bg-[#F2F2F3] md:px-8 xl:px-24 md:py-[72px]">
+        <div className="md:grid md:min-h-[496px] md:grid-cols-2 md:items-center md:gap-8 xl:grid-cols-[minmax(0,576px)_1fr] xl:gap-16">
+          <div className="relative z-10 flex min-h-[430px] flex-col gap-y-6 md:min-h-0 md:gap-y-0 items-start justify-between px-8 py-9 md:h-auto md:items-center md:justify-start md:px-0 md:py-0">
             <JogaYogaLogo variant="on-dark" size="mobile" className="self-center md:hidden" />
             <JogaYogaLogo variant="on-light" size="desktop" className="hidden md:flex" />
             <div className="w-full md:mt-6">
-              <h1 className="text-[30px] font-semibold leading-[30px] tracking-[-0.6px] text-white md:text-[46px] md:leading-[50px] md:tracking-[-1.38px] md:text-[#52525B]">
+              <h1 className="text-[28px] font-semibold leading-[34px] tracking-[-0.6px] text-white md:text-[46px] md:leading-[50px] md:tracking-[-1.38px] md:text-[#52525B]">
                 Dodaj wydarzenie jogowe
               </h1>
-              <p className="mt-3 text-[18px] font-medium leading-[22px] tracking-[-0.36px] text-[#E4E4E7] md:mt-6 md:max-w-[520px] md:text-[18px] md:font-normal md:leading-7 md:tracking-normal md:text-[#71717A]">
+              <p className="mt-3 text-reading font-medium text-white md:mt-6 md:max-w-[520px] md:text-[18px] md:font-normal md:leading-7 md:tracking-normal md:text-[#71717A]">
                 Publikuj kursy, warsztaty i wydarzenia jogowe w jednym miejscu
               </p>
               <div className="mt-6 hidden md:block">
@@ -132,7 +132,7 @@ function HeroSection() {
             </div>
           </div>
 
-          <div className="absolute inset-0 md:relative md:h-full md:overflow-hidden md:rounded-[24px]">
+          <div className="absolute inset-0 md:relative md:self-stretch md:overflow-hidden md:rounded-[24px]">
             <Image
               src="/images/cta/workshops/hero.webp"
               alt="Kobieta praktykująca jogę w spokojnym wnętrzu"
@@ -150,7 +150,7 @@ function HeroSection() {
         <h2 className="text-[20px] font-medium leading-[30px] text-[#3F3F46]">
           Masz już stronę wydarzenia?
         </h2>
-        <p className="mt-1 text-[15px] leading-5 text-[#71717A]">
+        <p className="mt-1 text-reading text-gray-700">
           Wklej link, a joga.yoga przygotuje szkic strony wydarzenia na podstawie istniejących
           informacji
         </p>
@@ -176,7 +176,7 @@ function ProcessSection() {
       </h2>
       <ProcessSteps
         steps={processSteps}
-        className="mt-6 grid gap-6 md:grid-cols-4 md:gap-6"
+        className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-4"
         itemClassName="gap-4 md:items-center"
         titleClassName="text-[18px] font-medium leading-6 text-[#27272A] md:text-[20px] md:leading-[30px]"
         descriptionClassName="text-[18px] leading-5 text-[#71717A] md:text-[18px] md:font-medium md:leading-7"
@@ -198,7 +198,7 @@ function BenefitCopy({ title, description }: { title: string; description: strin
       <h3 className="text-[18px] font-medium leading-[22px] text-[#27272A] md:text-[20px] md:leading-[30px]">
         {title}
       </h3>
-      <p className="mt-1 text-[18px] font-medium leading-[22px] text-[#71717A] md:text-[20px] md:leading-[25px]">
+      <p className="mt-1 text-reading text-gray-700 md:text-[20px] md:leading-[25px]">
         {description}
       </p>
     </div>
@@ -221,10 +221,8 @@ function InstagramProofCard() {
         />
       </div>
       <div className="min-w-0">
-        <p className="text-[15px] font-medium leading-[18px] text-[#27272A]">
-          Zaproś na Instagramie
-        </p>
-        <p className="mt-1 text-[15px] leading-[18px] text-[#71717A]">
+        <p className="text-item-title text-[#27272A]">Zaproś na Instagramie</p>
+        <p className="mt-1 text-reading text-gray-700">
           W relacji dodaj link do strony z programem i terminami.
         </p>
       </div>
@@ -241,7 +239,7 @@ function BenefitsSection() {
       >
         Jakie masz z tego korzyści
       </h2>
-      <div className="mt-4 rounded-[24px] bg-[#F2F2F3] px-8 py-8 md:mx-24 md:mt-9 md:grid md:h-[545.5px] md:grid-cols-2 md:gap-6 md:p-8">
+      <div className="mt-4 rounded-[24px] bg-[#F2F2F3] px-8 py-8 md:mx-8 xl:mx-24 md:mt-9 md:grid md:min-h-[545.5px] md:grid-cols-2 md:gap-6 md:p-8">
         <div className="grid gap-6 md:block">
           <div className="md:hidden">
             <BenefitCopy
@@ -296,9 +294,9 @@ function PropertiesSection() {
       </h2>
       <PagePropertiesGrid
         properties={pageProperties}
-        className="mt-6 grid gap-y-2 md:grid-cols-3 md:gap-x-20 md:gap-y-4"
+        className="mt-6 grid gap-y-2 md:grid-cols-2 md:gap-x-8 md:gap-y-4 lg:grid-cols-3 xl:gap-x-20"
         itemClassName="gap-4"
-        textClassName="text-[15px] font-medium leading-[24px] text-[#52525B] md:text-[20px] md:leading-[30px]"
+        textClassName="text-reading text-[#52525B] md:text-[20px] md:leading-[30px]"
       />
     </section>
   );
@@ -307,7 +305,7 @@ function PropertiesSection() {
 function ExamplesSection({ events }: { events: Event[] }) {
   return (
     <section
-      className="px-8 pb-6 md:h-[402px] md:px-24 md:pt-[72px] md:pb-[72px]"
+      className="px-8 pb-6 md:min-h-[402px] md:px-24 md:pt-[72px] md:pb-[72px]"
       aria-labelledby="workshop-examples-title"
     >
       <h2
@@ -316,12 +314,12 @@ function ExamplesSection({ events }: { events: Event[] }) {
       >
         Wydarzenia na joga.yoga
       </h2>
-      <p className="mt-1 text-[15px] leading-[18px] text-[#71717A] md:text-[20px] md:leading-[30px]">
+      <p className="mt-1 text-reading text-gray-700 md:text-[20px] md:leading-[30px]">
         Zobacz przykłady wydarzeń już opublikowanych na platformie
       </p>
 
       {events.length > 0 ? (
-        <div className="mt-6 grid gap-3 md:mt-9 md:grid-cols-3 md:gap-6">
+        <div className="mt-6 grid gap-3 md:mt-9 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
           {events.map((event) => (
             <CompactEventCard
               key={event.id}
@@ -333,7 +331,7 @@ function ExamplesSection({ events }: { events: Event[] }) {
           ))}
         </div>
       ) : (
-        <p className="mt-6 text-[15px] text-[#757580]">
+        <p className="mt-6 text-reading text-gray-700">
           Wkrótce pojawią się tutaj pierwsze wydarzenia
         </p>
       )}
@@ -343,7 +341,7 @@ function ExamplesSection({ events }: { events: Event[] }) {
 
 export function WorkshopCtaPageContent({ events }: { events: Event[] }) {
   return (
-    <main className="bg-white text-[#27272A]">
+    <main className="wrap-anywhere bg-white text-[#27272A]">
       <HeroSection />
       <ProcessSection />
       <SectionDivider />

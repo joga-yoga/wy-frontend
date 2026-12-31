@@ -1,15 +1,14 @@
 "use client";
 
-import { IoChevronForward, IoLanguage } from "react-icons/io5";
+import { IoLanguage } from "react-icons/io5";
 
 import type {
   OccurrenceDetail,
   OccurrenceDetailInstructor,
 } from "@/app/(public)/studio/[slug]/schedule/types";
-import { HashedAvatar } from "@/components/common/HashedAvatar";
+import { InstructorRow } from "@/components/common/InstructorRow";
 import { PublicLocation } from "@/components/common/location/PublicLocation";
 import { StudioCard } from "@/components/common/StudioCard";
-import { DetailPageLink } from "@/components/navigation/DetailPageLink";
 import { joinPolish } from "@/lib/joinPolish";
 
 /**
@@ -85,42 +84,21 @@ export function InstructorSection({
   const instructor = detail.instructor;
   if (!instructor) return null;
   const languageLines = buildLanguageLines(detail.language, instructor);
-  const href = instructor.slug ? `/instruktor/${instructor.slug}` : null;
-
-  const row = (
-    <div className="flex items-center gap-3">
-      <HashedAvatar
-        seed={instructor.id}
-        name={instructor.name}
-        imageId={instructor.image_id}
-        size={48}
-      />
-      <div className="min-w-0 flex-1">
-        {showInstructorChange && detail.previous_instructor_name && (
-          <p className="truncate text-sm text-gray-400 line-through">
-            {detail.previous_instructor_name}
-          </p>
-        )}
-        <p className="truncate text-base font-semibold text-gray-900">{instructor.name}</p>
-        {instructor.short_bio && (
-          <p className="truncate text-sm text-gray-500">{instructor.short_bio}</p>
-        )}
-      </div>
-      {href && <IoChevronForward className="h-5 w-5 shrink-0 text-gray-500" />}
-    </div>
-  );
 
   return (
     <section className="flex flex-col gap-3 px-4 py-4">
       <p className="text-[18px] font-semibold text-[#222222]">Instruktor</p>
-      {href ? <DetailPageLink href={href}>{row}</DetailPageLink> : row}
+      <InstructorRow
+        instructor={instructor}
+        previousName={showInstructorChange ? detail.previous_instructor_name : null}
+      />
       {showInstructorChange && (
         <div className="flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-2.5 text-sm font-medium text-amber-800">
           <span>Zastępstwo</span>
         </div>
       )}
       {languageLines && (
-        <div className="flex items-start gap-2.5 rounded-xl bg-gray-50 px-3.5 py-3 text-sm leading-relaxed text-gray-600">
+        <div className="flex items-start gap-2.5 rounded-xl bg-gray-50 px-3.5 py-3 text-reading text-gray-700">
           <IoLanguage className="mt-0.5 h-[18px] w-[18px] shrink-0 text-gray-500" />
           <span>
             Zajęcia prowadzone po{" "}

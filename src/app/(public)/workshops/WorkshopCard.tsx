@@ -130,10 +130,10 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ event, className, sh
         </div>
         <div className="flex flex-col gap-[20px] w-full">
           <div className="flex flex-col items-start gap-2 md:gap-3 w-full">
-            <h2 className="text-m-subtitle md:text-h-middle text-gray-800 self-stretch line-clamp-2">
+            <h2 className="self-stretch wrap-anywhere text-section-title text-gray-800 md:line-clamp-2 md:text-h-middle">
               {event.title || "Tytuł Wyjazdu"}
             </h2>
-            <p className="text-m-descript md:text-descrip-under-header text-gray-500 self-stretch line-clamp-3 sm:line-clamp-4 md:line-clamp-5">
+            <p className="self-stretch line-clamp-4 wrap-anywhere text-reading text-gray-700 md:line-clamp-5 md:text-descrip-under-header">
               {event.description || "Brak opisu."}
             </p>
           </div>
@@ -171,7 +171,7 @@ export const WorkshopCard: React.FC<WorkshopCardProps> = ({ event, className, sh
                 </div>
                 {/* {event.price !== null && event.start_date && (
               <div className="flex flex-row justify-end items-center w-full h-[22px]">
-                <span className="text-m-sunscript-font md:text-sub-descript-18 text-gray-400 text-right flex-grow">
+                <span className="text-reading text-gray-600 md:text-sub-descript-18 text-right flex-grow">
                   {calculatePricePerDay(event.price, event.start_date, event.end_date)}
                 </span>
               </div>

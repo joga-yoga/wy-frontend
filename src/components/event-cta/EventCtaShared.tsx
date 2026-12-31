@@ -172,7 +172,7 @@ export function SourceUrlForm({
           className={inputClassName}
         />
         {error && (
-          <p id={errorId} role="alert" className="mt-2 text-[13px] leading-4 text-destructive">
+          <p id={errorId} role="alert" className="mt-2 text-sm text-destructive">
             {error}
           </p>
         )}
@@ -210,40 +210,27 @@ export function CompactEventCard({
   return (
     <Link
       href={`${hrefPrefix}/${event.slug}`}
-      className={cn(
-        "flex w-full shrink-0 snap-start overflow-hidden rounded-xl border border-[#E5E0D8] bg-white shadow-[0_8px_9px_rgba(0,0,0,0.06)]",
-        isWorkshop ? "h-[88px] md:h-[134px]" : "h-[75px] md:h-[108px]",
-      )}
+      className="flex w-full min-w-0 shrink-0 snap-start overflow-hidden rounded-xl border border-[#E5E0D8] bg-white shadow-[0_8px_9px_rgba(0,0,0,0.06)]"
     >
-      <div
-        className={cn(
-          "relative w-[72px] shrink-0 overflow-hidden bg-[#E4E4E7]",
-          isWorkshop ? "h-[88px] md:h-[134px]" : "h-[75px] md:h-[108px]",
-        )}
-      >
+      <div className="relative w-[72px] shrink-0 overflow-hidden bg-[#E4E4E7]">
         {imageId ? (
           <WyImage src={imageId} alt={event.title} fill className="object-cover" sizes="72px" />
         ) : null}
       </div>
       <div
         className={cn(
-          "min-w-0 flex-1 px-4",
+          "min-w-0 flex-1 px-4 wrap-anywhere",
           isWorkshop ? "py-[14px] md:py-[18px]" : "py-2 md:py-[18px]",
         )}
       >
-        <h3 className="truncate text-[15px] font-semibold text-[#27272A]">{event.title}</h3>
-        <p
-          className={cn(
-            "mt-1 truncate leading-4 text-[#757580]",
-            isWorkshop ? "text-[13px]" : "text-[12px] md:text-[13px]",
-          )}
-        >
+        <h3 className="text-item-title text-[#27272A]">{event.title}</h3>
+        <p className="mt-1 line-clamp-4 text-reading text-gray-700">
           {event.description || fallbackDescription}
         </p>
         {location && (
           <div className="mt-1 flex items-center gap-1">
-            <CardMapPinIcon className="h-[11px] w-[10px]" aria-hidden="true" />
-            <span className="truncate text-[12px] text-[#9D9DA5]">{location}</span>
+            <CardMapPinIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span className="text-sm text-gray-600">{location}</span>
           </div>
         )}
       </div>

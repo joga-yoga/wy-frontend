@@ -129,6 +129,30 @@
     --font-serif: var(--font-hind-siliguri);
     --font-mono: var(--font-hind-siliguri);
 
+    /* Mobile content scale. Unitless line heights grow with the reader's font size. */
+    --text-reading: 1rem;
+    --text-reading--line-height: 1.5;
+
+    /* Public offer details. Keep the compact type used on catalogue cards unchanged. */
+    --color-offer-ink: #222222;
+    --text-offer-intro: 1.25rem;
+    --text-offer-intro--line-height: 1.5;
+    --text-offer-intro--font-weight: 500;
+    --text-offer-body: 1.125rem;
+    --text-offer-body--line-height: 1.5;
+
+    --text-item-title: 1.125rem;
+    --text-item-title--line-height: calc(24 / 18);
+    --text-item-title--font-weight: 600;
+
+    --text-section-title: 1.375rem;
+    --text-section-title--line-height: calc(30 / 22);
+    --text-section-title--font-weight: 600;
+
+    --text-page-title: 1.5rem;
+    --text-page-title--line-height: 1.25;
+    --text-page-title--font-weight: 600;
+
     /* h_big: Font(family: "Hind Siliguri", style: SemiBold, size: 46, weight: 600, lineHeight: 50) */
     --text-h-big: 46px;
     --text-h-big--line-height: 50px;
@@ -180,6 +204,7 @@
     --text-sub-descript-18--line-height: 22px;
     --text-sub-descript-18--font-weight: 500;
 
+    /* Historical mobile styles for prototypes. Use text-reading in the product. */
     /* m_descript: Font(family: "Hind Siliguri", style: Regular, size: 16, weight: 400, lineHeight: 18) */
     --text-m-descript: 16px;
     --text-m-descript--line-height: 18px;
@@ -211,8 +236,8 @@
     --text-calendar--font-weight: 400;
 
     /* footer_links */
-    --text-footer-links: 16px;
-    --text-footer-links--line-height: 15px;
+    --text-footer-links: 1rem;
+    --text-footer-links--line-height: 1.1875;
     --text-footer-links--font-weight: 400;
 }
 

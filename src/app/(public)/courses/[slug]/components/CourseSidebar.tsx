@@ -1,116 +1,72 @@
-"use client";
+import { CalendarDays, Clock, GraduationCap, Laptop, MapPin, Shuffle } from "lucide-react";
 
-import { CreditCard, Receipt } from "lucide-react";
-import React, { useState } from "react";
-
-import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/OfferAvailability";
-import { ReservationModal } from "@/app/(public)/retreats/[slug]/components/ReservationModal";
-import { Button } from "@/components/ui/button";
+import { SidebarCancellationPolicy } from "@/app/(public)/retreats/[slug]/components/CancellationPolicySection";
+import { EventReservation } from "@/app/(public)/retreats/[slug]/components/EventReservation";
+import { SidebarInstructors } from "@/app/(public)/retreats/[slug]/components/InstructorSection";
+import {
+  OfferAside,
+  OfferFact,
+  offerIconProps,
+  OfferPrice,
+  OfferSummary,
+} from "@/app/(public)/retreats/[slug]/components/OfferSummary";
 import { getCurrencySymbol } from "@/lib/currency";
+import { formatDateRange } from "@/lib/formatDateRange";
 import { offerFacts } from "@/lib/offerFacts";
 
-import { BALANCE_METHOD_SHORT, formatPolishDate } from "../helpers";
-import { CourseEventDetail } from "../types";
-import { CourseBottomBar } from "./CourseBottomBar";
+import type { CourseEventDetail } from "../types";
 
-interface CourseSidebarProps {
-  event: CourseEventDetail;
+const courseHours = new Intl.NumberFormat("pl-PL", {
+  style: "unit",
+  unit: "hour",
+  unitDisplay: "long",
+});
+
+function courseFormat({ is_online, is_onsite }: CourseEventDetail) {
+  if (is_online && is_onsite) return { label: "Hybrydowo", Icon: Shuffle };
+  if (is_online) return { label: "Online", Icon: Laptop };
+  if (is_onsite) return { label: "Stacjonarnie", Icon: MapPin };
+  return null;
 }
 
-export const CourseSidebar: React.FC<CourseSidebarProps> = ({ event }) => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const canInquire = event.price != null && event.can_inquire !== false;
-
+export function CourseSidebar({ event }: { event: CourseEventDetail }) {
   const currency = getCurrencySymbol(event.currency);
-  const hasDates = !!event.start_date;
+  const { price } = offerFacts(event);
+  const format = courseFormat(event);
 
   return (
-    <>
-      <div className="hidden lg:block sticky top-[100px] self-start border border-gray-200 rounded-2xl shadow-sm p-5 space-y-4 lg:mt-[56px]">
-        {event.price != null && (
-          <div>
-            <p className="text-3xl font-bold text-gray-900">
-              {offerFacts(event).price?.toLocaleString("pl-PL")} {currency}
-            </p>
-            {event.deposit_amount != null && (
-              <p className="text-sm text-gray-500 mt-1">
-                zadatek {event.deposit_amount.toLocaleString("pl-PL")} {currency}
-              </p>
-            )}
-            {event.balance_payment_methods && event.balance_payment_methods.length > 0 && (
-              <div className="flex items-start gap-2 text-sm text-gray-500 mt-1.5">
-                <Receipt className="w-4 h-4 shrink-0 mt-0.5 text-gray-400" />
-                <span>
-                  Pozostała kwota:{" "}
-                  {event.balance_payment_methods
-                    .map((m) => BALANCE_METHOD_SHORT[m] ?? m)
-                    .join(" lub ")}
-                </span>
-              </div>
-            )}
-          </div>
+    <OfferAside className="lg:order-2">
+      <OfferSummary
+        project="courses"
+        event={event}
+        header={<EventReservation event={event} project="courses" />}
+      >
+        {event.total_hours != null && event.total_hours > 0 && (
+          <OfferFact icon={<Clock {...offerIconProps} />} label="Czas trwania">
+            {courseHours.format(event.total_hours)}
+          </OfferFact>
         )}
-
-        {/* Dates — border-t replaces the standalone <hr> to avoid double space-y gap */}
-        {hasDates && (
-          <div
-            className={
-              event.price != null ? "border-t border-gray-200 pt-4 space-y-2" : "space-y-2"
-            }
-          >
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Początek</span>
-              <span className="text-gray-900 font-medium">
-                {formatPolishDate(event.start_date!)}
-              </span>
-            </div>
-            {event.end_date && (
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Koniec</span>
-                <span className="text-gray-900 font-medium">
-                  {formatPolishDate(event.end_date)}
-                </span>
-              </div>
-            )}
-            {event.enrollment_closes && (
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Zapisy do</span>
-                <span className="text-gray-900 font-medium">
-                  {formatPolishDate(event.enrollment_closes)}
-                </span>
-              </div>
-            )}
-          </div>
+        <OfferPrice currency={currency} event={event}>
+          {price != null ? `${price.toLocaleString("pl-PL")} ${currency}` : "Cena niepodana"}
+        </OfferPrice>
+        {format && (
+          <OfferFact icon={<format.Icon {...offerIconProps} />} label="Forma zajęć">
+            {format.label}
+          </OfferFact>
         )}
-
-        <OfferAvailability event={event} />
-        {canInquire && (
-          <Button variant="cta" size="cta" className="w-full" onClick={() => setIsModalOpen(true)}>
-            {event.can_contact_organizer === false ? "Kontakt" : "Zapytaj o miejsce"}
-          </Button>
+        {event.is_teacher_training && (
+          <OfferFact icon={<GraduationCap {...offerIconProps} />} label="Rodzaj kursu">
+            Kurs nauczycielski
+          </OfferFact>
         )}
-
-        {/* Payment terms */}
-        {event.payment_terms && (
-          <div className="flex items-start gap-2 text-xs text-gray-500">
-            <CreditCard className="w-3.5 h-3.5 shrink-0 mt-0.5 text-gray-400" />
-            <span>{event.payment_terms}</span>
-          </div>
+        {event.enrollment_closes && (
+          <OfferFact icon={<CalendarDays {...offerIconProps} />} label="Zapisy do">
+            {formatDateRange(event.enrollment_closes, null, "long")}
+          </OfferFact>
         )}
-      </div>
-
-      {canInquire && (
-        <>
-          <CourseBottomBar event={event} onAsk={() => setIsModalOpen(true)} />
-          <ReservationModal
-            event={event}
-            isOpen={isModalOpen}
-            onOpenChange={setIsModalOpen}
-            project="courses"
-          />
-        </>
-      )}
-    </>
+      </OfferSummary>
+      <SidebarInstructors event={event} title="Prowadzący" />
+      <SidebarCancellationPolicy event={event} />
+    </OfferAside>
   );
-};
+}

@@ -171,7 +171,7 @@ function LimitField({
           {label}
         </span>
         <label
-          className="flex cursor-pointer items-center gap-2 text-xs text-zinc-600"
+          className="flex cursor-pointer items-center gap-2 text-sm text-zinc-600"
           htmlFor={`${id}-unlimited`}
         >
           {unlimitedLabel}
@@ -274,7 +274,7 @@ function LimitField({
             </>
           )}
           {error && (
-            <p id={`${id}-error`} className="text-xs text-destructive">
+            <p id={`${id}-error`} className="text-sm text-destructive">
               {error}
             </p>
           )}
@@ -421,7 +421,7 @@ export function PassModal({
                 </span>
               </DrawerClose>
             </div>
-            <DrawerDescription className="text-left text-sm text-zinc-600">
+            <DrawerDescription className="text-left text-reading text-zinc-600">
               <span className="md:hidden">Ustaw zasady i cenę karnetu.</span>
               <span className="hidden md:inline">
                 Ustaw zasady i cenę. Podgląd pokaże efekt od razu.
@@ -528,7 +528,7 @@ export function PassModal({
                         value={form.description}
                         onChange={(e) => field("description", e.target.value)}
                         rows={2}
-                        className="rounded-xl border-zinc-200 p-4 text-sm shadow-none"
+                        className="rounded-xl border-zinc-200 p-4 shadow-none"
                         placeholder="Dodatkowe informacje dla klientów"
                       />
                     </div>
@@ -560,7 +560,7 @@ export function PassModal({
                       }
                     />
                     {touched.name && errors.name && (
-                      <p id={`${id}-name-error`} className="text-xs text-destructive">
+                      <p id={`${id}-name-error`} className="text-sm text-destructive">
                         {errors.name}
                       </p>
                     )}
@@ -568,16 +568,16 @@ export function PassModal({
                 </fieldset>
               </form>
               <aside aria-label="Podgląd karnetu" className="hidden min-w-0 space-y-5 md:block">
-                <p className="text-[11px] font-semibold text-zinc-600">TAK ZOBACZY GO KLIENT</p>
+                <p className="text-sm font-semibold text-zinc-600">TAK ZOBACZY GO KLIENT</p>
                 <div className="space-y-5 rounded-[20px] bg-[var(--pass-tint)] p-6 text-[var(--pass-green)]">
-                  <p className="flex items-center gap-2 text-[13px]">
+                  <p className="flex items-center gap-2 text-sm">
                     <DesignIcon name="icon-leaf" width={24} />
                     <span className="break-words">{studioName || "Twoje studio"}</span>
                   </p>
                   <h3 className="break-words text-[26px] font-semibold leading-9">
                     {form.name.trim() || "Nazwa karnetu"}
                   </h3>
-                  <div className="space-y-3 text-[15px]">
+                  <div className="space-y-3 text-reading">
                     <p className="flex items-center gap-2.5">
                       {form.visits.unlimited ? (
                         <InfiniteIcon aria-hidden="true" className="size-[18px] shrink-0" />
@@ -598,7 +598,9 @@ export function PassModal({
                     </p>
                   </div>
                   {form.description.trim() && (
-                    <p className="whitespace-pre-wrap break-words text-sm">{form.description}</p>
+                    <p className="whitespace-pre-wrap wrap-anywhere text-reading">
+                      {form.description}
+                    </p>
                   )}
                   <div className="border-t border-zinc-200 pt-5">
                     <span className="break-words text-[40px] font-semibold leading-[56px]">
@@ -607,12 +609,12 @@ export function PassModal({
                     {price !== null && <span className="ml-1.5 text-lg">{symbol}</span>}
                   </div>
                   {perVisit !== null && (
-                    <p className="text-[13px]">
+                    <p className="text-sm">
                       {decimal(perVisit)} {symbol} / wejście
                     </p>
                   )}
                 </div>
-                <p className="text-[13px] text-zinc-600">
+                <p className="text-sm text-zinc-600">
                   Podgląd aktualizuje się podczas
                   <br />
                   wypełniania formularza.
@@ -628,12 +630,12 @@ export function PassModal({
             )}
             <div
               aria-label="Podsumowanie karnetu"
-              className="flex items-center justify-between gap-2 text-[13px] md:hidden"
+              className="flex items-center justify-between gap-2 text-sm md:hidden"
             >
               <span className="text-zinc-600">
                 {visitSummary} · {daySummary}
               </span>
-              <strong className="shrink-0 text-[15px]">{total}</strong>
+              <strong className="shrink-0 text-reading">{total}</strong>
             </div>
             <div className="flex gap-3">
               <Button

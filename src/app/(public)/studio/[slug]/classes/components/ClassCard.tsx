@@ -49,11 +49,11 @@ export function ClassCard({
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[18px] font-semibold text-gray-900">{item.title}</p>
+        <p className="wrap-anywhere text-item-title text-gray-900">{item.title}</p>
         {metaLine && <p className="mt-0.5 truncate text-[15px] text-gray-500">{metaLine}</p>}
-        {studioName && <p className="mt-0.5 truncate text-[13px] text-gray-400">{studioName}</p>}
+        {studioName && <p className="mt-0.5 wrap-anywhere text-sm text-gray-600">{studioName}</p>}
         {!hideDescription && item.description && (
-          <p className="mt-1 line-clamp-2 text-[15px] leading-[1.45] text-gray-500">
+          <p className="mt-1 line-clamp-4 wrap-anywhere text-reading text-gray-700">
             {item.description}
           </p>
         )}

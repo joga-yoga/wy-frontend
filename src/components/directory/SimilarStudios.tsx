@@ -26,7 +26,7 @@ export async function SimilarStudios({ slug, className }: { slug: string; classN
 
   return (
     <section aria-labelledby="similar-studios-heading" className={className}>
-      <h2 id="similar-studios-heading" className="mb-4 text-[18px] font-semibold text-[#222222]">
+      <h2 id="similar-studios-heading" className="mb-4 text-section-title text-[#222222]">
         Studia jogi w pobliżu
       </h2>
       <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 [&>li>*]:h-full">
@@ -39,7 +39,7 @@ export async function SimilarStudios({ slug, className }: { slug: string; classN
       {city && (
         <Link
           href={cityStudiosPath(city.slug)}
-          className="text-m-header mt-4 inline-block text-gray-900 underline underline-offset-4 hover:text-gray-600"
+          className="text-reading font-medium wrap-anywhere mt-4 inline-block text-gray-900 underline underline-offset-4 hover:text-gray-600"
         >
           {city.locative
             ? `Wszystkie studia jogi ${city.locative}`

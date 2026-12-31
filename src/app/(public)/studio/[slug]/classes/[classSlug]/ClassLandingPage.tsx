@@ -117,7 +117,7 @@ function InstructorsSection({ classTemplate }: { classTemplate: ClassTemplateDet
   return (
     <section className="border-b px-4 py-5">
       <div className="mx-auto max-w-5xl">
-        <h2 className="mb-3 text-[18px] font-semibold text-[#222222]">Instruktorzy</h2>
+        <h2 className="mb-3 text-section-title text-[#222222] md:text-lg">Instruktorzy</h2>
         <InstructorList instructors={classTemplate.instructors} />
       </div>
     </section>
@@ -145,7 +145,7 @@ function NajblizszeZajeciaSection({
   return (
     <section className="border-b px-4 py-5">
       <div className="mx-auto max-w-5xl">
-        <h2 className="mb-4 text-[18px] font-semibold text-[#222222]">Najbliższe zajęcia</h2>
+        <h2 className="mb-4 text-section-title text-[#222222] md:text-lg">Najbliższe zajęcia</h2>
         <div className="space-y-5">
           {groups.map((group) => (
             <div key={group.date}>
@@ -175,7 +175,7 @@ function StudioCardSection({ studio }: { studio: StudioPublic }) {
   return (
     <section className="border-b px-4 py-5">
       <div className="mx-auto max-w-5xl">
-        <h2 className="mb-3 text-[18px] font-semibold text-[#222222]">Studio</h2>
+        <h2 className="mb-3 text-section-title text-[#222222] md:text-lg">Studio</h2>
         <StudioCard studio={studio} />
       </div>
     </section>
@@ -218,8 +218,8 @@ export function ClassLandingPage({
       {classTemplate.description && (
         <section className="border-b px-4 py-5">
           <div className="mx-auto max-w-5xl">
-            <h2 className="mb-3 text-[18px] font-semibold text-[#222222]">Opis</h2>
-            <div className="whitespace-pre-line text-base leading-[1.65] text-[#222222]">
+            <h2 className="mb-3 text-section-title text-[#222222] md:text-lg">Opis</h2>
+            <div className="whitespace-pre-line text-reading wrap-anywhere text-[#222222]">
               {classTemplate.description}
             </div>
           </div>

@@ -42,7 +42,7 @@ const CARD_MANAGED = "border-2 border-brand-green-700 bg-white hover:bg-b2b-gree
  *  business, and the copy must never imply that: this is a page about a third party. */
 function ManagedBadge() {
   return (
-    <span className="text-m-sunscript-font text-b2b-green-strong inline-flex items-center gap-1">
+    <span className="text-reading text-b2b-green-strong inline-flex items-center gap-1">
       <BadgeCheck className="size-3.5" aria-hidden />
       Zweryfikowane
     </span>
@@ -127,9 +127,9 @@ export function RaisedStudioCard({ studio }: { studio: StudioDirectoryItem }) {
           {studio.is_managed && <ManagedBadge />}
           {/* Wraps to two lines rather than truncating: the page's job is naming studios,
               and the real data includes a 119-character name. */}
-          <p className="text-m-header line-clamp-2 text-gray-900">{studio.name}</p>
+          <p className="text-item-title wrap-anywhere text-gray-900">{studio.name}</p>
           {studio.address && (
-            <p className="text-m-sunscript-font mt-0.5 truncate text-gray-500">{studio.address}</p>
+            <p className="mt-1 text-reading wrap-anywhere text-gray-700">{studio.address}</p>
           )}
           <StyleChips styles={studio.styles} />
         </div>
@@ -146,9 +146,9 @@ export function RecessedStudioCard({ studio }: { studio: StudioDirectoryItem }) 
       <div className="flex items-start gap-3">
         <StudioTile studio={studio} muted />
         <div className="min-w-0 flex-1">
-          <p className="text-m-header line-clamp-2 text-gray-900">{studio.name}</p>
+          <p className="text-item-title wrap-anywhere text-gray-900">{studio.name}</p>
           {studio.address && (
-            <p className="text-m-sunscript-font mt-0.5 text-gray-500">{studio.address}</p>
+            <p className="mt-1 text-reading wrap-anywhere text-gray-700">{studio.address}</p>
           )}
         </div>
       </div>
@@ -156,7 +156,7 @@ export function RecessedStudioCard({ studio }: { studio: StudioDirectoryItem }) 
         {studio.phone && (
           <a
             href={`tel:${studio.phone.replace(/\s/g, "")}`}
-            className="text-m-header inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 hover:border-gray-400"
+            className="text-reading font-medium wrap-anywhere inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 hover:border-gray-400"
           >
             <Phone className="size-4" aria-hidden />
             {studio.phone}

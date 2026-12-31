@@ -127,7 +127,7 @@ export default async function CityPage({ params }: CityPageProps) {
           <DirectoryBreadcrumb
             trail={[{ label: "Studia", href: "/studia" }, { label: summary.name }]}
           />
-          <h1 className="text-h-middle mt-1 text-gray-900">
+          <h1 className="text-page-title mt-1 wrap-anywhere text-gray-900 md:text-h-middle">
             Studia jogi {summary.city_locative ?? `– ${summary.name}`}
           </h1>
         </div>
@@ -186,7 +186,7 @@ function StylePageLinks({
   return (
     <nav
       aria-label="Style jogi"
-      className="text-m-sunscript-font border-t border-gray-100 pt-5 text-gray-500"
+      className="text-reading border-t border-gray-100 pt-5 text-gray-600"
     >
       Zobacz też:{" "}
       {links.map((link, index) => (
@@ -213,7 +213,7 @@ function StylePageLinks({
  */
 function FactChip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-m-sunscript-font border-b2b-green-border bg-b2b-green-bg text-b2b-green-strong rounded-full border px-3 py-1">
+    <span className="text-reading wrap-anywhere border-b2b-green-border bg-b2b-green-bg text-b2b-green-strong rounded-full border px-3 py-1">
       {children}
     </span>
   );
