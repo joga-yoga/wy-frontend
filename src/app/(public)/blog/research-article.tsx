@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ArticleText } from "./article-text";
+import indraDevi from "./research/indra-devi-kobieta-ktora-przyniosla-joge-na-zachod.json";
 import tattoos from "./research/symbolika-tatuazy-w-jodze.json";
 import type { ArticleDetail } from "./types";
 
@@ -23,7 +24,7 @@ type Supplement = {
   sources: { url: string; name: string; note: string }[];
 };
 
-const editions: Supplement[] = [tattoos];
+const editions: Supplement[] = [tattoos, indraDevi];
 
 // Deploy the credited static files first. The article switches to this layout
 // only after its published API record has the corresponding media.
