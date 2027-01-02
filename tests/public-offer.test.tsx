@@ -13,6 +13,7 @@ import { OfferAvailability } from "@/app/(public)/retreats/[slug]/components/Off
 import { OfferPayment } from "@/app/(public)/retreats/[slug]/components/OfferPayment";
 import type { EventDetail } from "@/app/(public)/retreats/[slug]/types";
 import { formatTime } from "@/components/page-contents/instructor/components/helpers";
+import { canAskOrganizer } from "@/lib/canAskOrganizer";
 import { catalogueOffset, cataloguePath, nextCatalogueLink } from "@/lib/offerPagination";
 import { withoutFinalPeriod } from "@/lib/offerText";
 import { buildEventJsonLd, buildPageMetadata, shouldRenderOfferEvent } from "@/lib/seo";
@@ -137,6 +138,20 @@ test("course short text keeps internal punctuation and original partner data", a
   assert.match(training, /Kurs nauczycielski/);
   assert.match(training, /Czego się nauczysz/);
   assert.match(training, /<li>Praktyka indywidualna<\/li><li>Medytacja\. Praca z oddechem<\/li>/);
+});
+
+test("sold-out retreats keep a catalogue link without inquiries or a setup message", () => {
+  const sold = { ...event, is_sold_out: true, can_inquire: true, can_contact_organizer: true };
+  assert.equal(canAskOrganizer(sold), false);
+  const sidebar = renderToStaticMarkup(<EventSidebar event={sold} project="retreats" isMultiDay />);
+  assert.match(sidebar, /<p[^>]*>[^<]*\d{4}[^<]*<span[^>]*>Brak miejsc<\/span><\/p>/);
+  assert.doesNotMatch(
+    renderToStaticMarkup(<EventSidebar event={event} project="retreats" isMultiDay />),
+    /Brak miejsc/,
+  );
+  const markup = renderToStaticMarkup(<OfferAvailability event={sold} project="retreats" />);
+  assert.match(markup, /Zobacz aktualne wyjazdy/);
+  assert.doesNotMatch(markup, /Ogłoszenie ma charakter|Rezerwacja przez/);
 });
 
 const availability = renderToStaticMarkup(<OfferAvailability event={event} />);
