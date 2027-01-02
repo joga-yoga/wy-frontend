@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import test from "node:test";
 
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -12,6 +14,7 @@ import { OfferPayment } from "@/app/(public)/retreats/[slug]/components/OfferPay
 import type { EventDetail } from "@/app/(public)/retreats/[slug]/types";
 import { formatTime } from "@/components/page-contents/instructor/components/helpers";
 import { catalogueOffset, cataloguePath, nextCatalogueLink } from "@/lib/offerPagination";
+import { withoutFinalPeriod } from "@/lib/offerText";
 import { buildEventJsonLd, buildPageMetadata, shouldRenderOfferEvent } from "@/lib/seo";
 
 assert.equal(formatTime("2031-02-12"), null);
@@ -19,15 +22,26 @@ assert.equal(formatTime("2031-02-12T00:00:00Z"), null);
 assert.equal(formatTime("2031-07-12T14:00:00Z"), "14:00");
 
 const description = (text: string) => renderToStaticMarkup(<ExpandableDescription text={text} />);
-const sentence = "Spokojny oddech. ".repeat(20).trim();
-const preview = description(sentence + " Kolejne spotkanie zaczniemy na macie.");
-assert.ok(preview.includes(sentence));
+const sentence = "Spokojny oddech. ".repeat(16) + "Poznasz kilka pozycji. Ćwiczymy w parze.";
+const fullText = sentence + " Kolejne spotkanie zaczniemy na macie przy spokojnej muzyce.";
+const preview = description(fullText);
+assert.match(preview, /pozycji\. Ćwiczymy w parze<\/p>/);
 assert.doesNotMatch(preview, /Kolejne/);
 assert.match(preview, /Czytaj więcej/);
 assert.match(description("a".repeat(346) + " spotkanie z grupą"), /a…/);
 assert.match(description("a".repeat(346) + " cel spotkania"), /cel…/);
 assert.doesNotMatch(description("krótki opis"), /Czytaj więcej|…/);
 assert.doesNotMatch(description("a".repeat(360)), /Czytaj więcej|…/);
+assert.match(description("Pełny opis."), /Pełny opis\.<\/p>/);
+
+for (const ending of ["15.30", "m.in.", "2027 r.", "itd.", "...", "…", "?", "!"]) {
+  const text = `Praktyka.\n\n${ending} \n`;
+  assert.equal(withoutFinalPeriod(text), text);
+}
+assert.equal(
+  withoutFinalPeriod("Zaczynamy o 15.30.\n\nMożna skorzystać z nagrań. \n"),
+  "Zaczynamy o 15.30.\n\nMożna skorzystać z nagrań \n",
+);
 
 const event = {
   title: "Course",
@@ -70,21 +84,61 @@ assert.doesNotMatch(html, /Początek|Koniec/);
 assert.match(html, /200 zł/);
 const emptyGoals = renderToStaticMarkup(<CourseSidebar event={{ ...event, goals: ["", "   "] }} />);
 assert.doesNotMatch(emptyGoals, /Czego się nauczysz|Zasady rezygnacji|Czas trwania|Rodzaj kursu/);
-const training = renderToStaticMarkup(
-  <CourseSidebar
-    event={{
-      ...event,
-      is_teacher_training: true,
-      total_hours: 2,
-      goals: ["Praktyka indywidualna"],
-    }}
-  />,
-);
-assert.match(training, /2 godziny/);
-assert.match(training, /Hybrydowo/);
-assert.match(training, /Kurs nauczycielski/);
-assert.match(training, /Czego się nauczysz/);
-assert.match(training, /Praktyka indywidualna/);
+
+test("course short text keeps internal punctuation and original partner data", async () => {
+  // The course page imports the map stylesheet, which Node cannot load during SSR.
+  const cssHook = registerHooks({
+    resolve(specifier, context, next) {
+      if (specifier === "leaflet/dist/leaflet.css") {
+        return { url: "data:text/javascript,export default {}", shortCircuit: true };
+      }
+      return next(specifier, context);
+    },
+  });
+  const { CourseMainContent } = await import(
+    "@/app/(public)/courses/[slug]/components/CourseMainContent"
+  ).finally(() => cssHook.deregister());
+  const teacher = { id: "1", name: "Anna", slug: null, image_id: null, description: "Uczę jogi." };
+  const course = {
+    ...event,
+    description: fullText,
+    is_teacher_training: true,
+    total_hours: 2,
+    instructors: [
+      { ...teacher, short_bio: "O mnie.\nProwadzę zajęcia." },
+      { ...teacher, id: "2", short_bio: null },
+    ],
+    program: ["2099-05-01", "2099-05-02"].map((start_date) => ({
+      start_date,
+      description: "Zaczynamy o 15.30.\nMożna skorzystać z nagrań.",
+    })),
+    modules: [
+      { title: "Oddech.", description: "Wdech. Wydech." },
+      { title: "Ruch.", description: "Praktyka w parze." },
+    ],
+    goals: ["Praktyka indywidualna.", "Medytacja. Praca z oddechem."],
+    prerequisites: "Zabierz matę.\n\nDoświadczenie nie jest wymagane.",
+  };
+  const original = structuredClone(course);
+  const main = renderToStaticMarkup(<CourseMainContent event={course} />);
+  const training = renderToStaticMarkup(<CourseSidebar event={course} />);
+  assert.deepEqual(course, original);
+  for (const layout of [main, training]) {
+    assert.match(layout, /O mnie\.\nProwadzę zajęcia<\/p>/);
+    assert.match(layout, /Uczę jogi<\/p>/);
+  }
+  assert.ok(main.includes(preview));
+  assert.equal(main.match(/Można skorzystać z nagrań<\/p>/g)?.length, 2);
+  assert.match(main, /Oddech<\/h3>.*Wdech\. Wydech<\/p>/);
+  assert.match(main, /Ruch<\/h3>.*Praktyka w parze<\/p>/);
+  assert.match(main, /Zabierz matę\.<\/p>.*Doświadczenie nie jest wymagane<\/p>/);
+  assert.match(training, /2 godziny/);
+  assert.match(training, /Hybrydowo/);
+  assert.match(training, /Kurs nauczycielski/);
+  assert.match(training, /Czego się nauczysz/);
+  assert.match(training, /<li>Praktyka indywidualna<\/li><li>Medytacja\. Praca z oddechem<\/li>/);
+});
+
 const availability = renderToStaticMarkup(<OfferAvailability event={event} />);
 assert.doesNotMatch(availability, /200|Cena|2099|10:00/);
 const pending = { ...event, inquiry_unavailable_reason: "unclaimed_studio" } as const;

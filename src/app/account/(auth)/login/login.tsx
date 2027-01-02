@@ -91,9 +91,9 @@ export function LoginPage() {
 
   useEffect(() => {
     if (step === "forgot") {
-      resetForgotForm({ email: "" });
+      resetForgotForm({ email: emailValue });
     }
-  }, [resetForgotForm, step]);
+  }, [emailValue, resetForgotForm, step]);
 
   async function onSubmitEmail(data: { email: string }) {
     setEmailValue(data.email);
@@ -294,22 +294,20 @@ export function LoginPage() {
             Zaloguj się
           </Button>
           <div className="flex flex-col items-start">
-            <p className="text-center text-md font-medium underline mt-2">
-              <span
-                className="text-gray-800 hover:underline cursor-pointer"
-                onClick={() => setStep("forgot")}
-              >
-                Nie pamiętasz hasła?
-              </span>
-            </p>
-            <p className="text-center text-md font-medium underline mt-4">
-              <span
-                className="text-gray-800 hover:underline cursor-pointer"
-                onClick={() => setStep("email")}
-              >
-                Inne możliwości logowania
-              </span>
-            </p>
+            <button
+              type="button"
+              className="mt-2 text-center text-md font-medium text-gray-800 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+              onClick={() => setStep("forgot")}
+            >
+              Nie pamiętasz hasła?
+            </button>
+            <button
+              type="button"
+              className="mt-4 text-center text-md font-medium text-gray-800 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+              onClick={() => setStep("email")}
+            >
+              Inne możliwości logowania
+            </button>
           </div>
         </form>
       )}

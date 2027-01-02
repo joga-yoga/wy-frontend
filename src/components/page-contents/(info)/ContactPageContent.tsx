@@ -19,8 +19,8 @@ export const ContactPageContent: React.FC<ContactPageContentProps> = ({ eventId 
 
   const pageTitle = isTakeoverFlow ? "Przejęcie i edycja wyjazdu lub wydarzenia" : "Kontakt";
   const pageDescription = isTakeoverFlow
-    ? `Wyjazd lub Wydarzenie zostało opublikowany na naszej platformie i chcesz przejąć nad nim kontrolę? Wypełnij formularz. Po weryfikacji skontaktujemy się z Tobą i pomożemy przypisać do Twojego konta.`
-    : `Twoja wiadomość zostanie przesłana przez bezpieczne połączenie (SSL) i trafi bezpośrednio do zespołu joga.yoga. Zostaw w wiadomości preferowany sposób kontaktu - e-mail, telefon (WhatsApp) lub social media itd.`;
+    ? `Napisz, jaką rolę pełnisz przy organizacji wyjazdu lub wydarzenia. Nie musisz wklejać linku.`
+    : `Piszesz do zespołu joga.yoga. Jeśli sprawa dotyczy profilu, wydarzenia lub wyjazdu, dołącz link.`;
 
   return (
     <div className="wrap-anywhere bg-gray-50 dark:bg-gray-900 py-12 px-4">
@@ -29,7 +29,9 @@ export const ContactPageContent: React.FC<ContactPageContentProps> = ({ eventId 
           <CardTitle className="text-3xl font-bold">{pageTitle}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-left text-gray-600 dark:text-gray-400 mb-6">{pageDescription}</p>
+          <p className="text-left text-balance text-gray-600 dark:text-gray-400 mb-6">
+            {pageDescription}
+          </p>
           <ContactForm eventId={eventId} />
         </CardContent>
       </Card>

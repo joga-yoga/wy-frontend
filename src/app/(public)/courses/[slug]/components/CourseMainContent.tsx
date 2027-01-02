@@ -12,6 +12,7 @@ import { PublicLocation } from "@/components/common/location/PublicLocation";
 import { canAskAboutCourse } from "@/lib/canAskOrganizer";
 import { formatDateRange } from "@/lib/formatDateRange";
 import { offerFacts } from "@/lib/offerFacts";
+import { withoutFinalPeriod } from "@/lib/offerText";
 import { cn } from "@/lib/utils";
 
 import { CourseEventDetail } from "../types";
@@ -84,7 +85,7 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
                 return (
                   <OfferProgramItem
                     key={index}
-                    day={block}
+                    day={{ ...block, description: withoutFinalPeriod(block.description) }}
                     title={title || (event.program!.length > 1 ? `Blok ${index + 1}` : undefined)}
                   />
                 );
@@ -110,14 +111,16 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
               {event.modules!.map((module, i) => (
                 <div key={i} className="border-l-[3px] border-brand-green pl-4">
                   <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-item-title text-offer-ink">{module.title}</h3>
+                    <h3 className="text-item-title text-offer-ink">
+                      {withoutFinalPeriod(module.title)}
+                    </h3>
                     {module.hours != null && module.hours > 0 && (
                       <span className="text-sm text-gray-600 shrink-0">{module.hours}h</span>
                     )}
                   </div>
                   {module.description && (
                     <p className="mt-2 text-reading text-offer-ink md:text-offer-body">
-                      {module.description}
+                      {withoutFinalPeriod(module.description)}
                     </p>
                   )}
                   {module.topics && module.topics.length > 0 && (
@@ -215,7 +218,7 @@ export const CourseMainContent: React.FC<CourseMainContentProps> = ({ event }) =
           <div className="pt-6 md:pt-8">
             <h2 className="mb-4 text-section-title">Wymagania</h2>
             <div className="text-reading text-offer-ink md:text-offer-body">
-              {formatMultiLineText(event.prerequisites!)}
+              {formatMultiLineText(withoutFinalPeriod(event.prerequisites!))}
             </div>
           </div>
         </>
