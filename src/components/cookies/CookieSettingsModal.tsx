@@ -35,23 +35,28 @@ export function CookieSettingsModal({
         <div className="space-y-6 py-4">
           <div className="flex items-start justify-between space-x-4">
             <div className="space-y-1 pr-3">
-              <h4 className="text-sm font-medium">Niezbędne</h4>
+              <h4 id="necessary-cookies-label" className="text-sm font-medium">
+                Niezbędne
+              </h4>
               <p className="text-xs text-muted-foreground">
                 Wymagane do logowania i bezpiecznych płatności.
               </p>
             </div>
-            <Switch disabled checked />
+            <Switch aria-labelledby="necessary-cookies-label" disabled checked />
           </div>
 
           <div className="flex items-start justify-between space-x-4">
             <div className="space-y-1 pr-3">
-              <h4 className="text-sm font-medium">Analityczne</h4>
+              <h4 id="analytics-cookies-label" className="text-sm font-medium">
+                Analityczne
+              </h4>
               <p className="text-xs text-muted-foreground">
                 Pomagają nam ulepszać platformę (Mixpanel, GA).
               </p>
             </div>
             <Switch
               id="analytics-cookies"
+              aria-labelledby="analytics-cookies-label"
               checked={analyticsEnabled}
               onCheckedChange={onAnalyticsChange}
             />
@@ -59,13 +64,16 @@ export function CookieSettingsModal({
 
           <div className="flex items-start justify-between space-x-4">
             <div className="space-y-1 pr-3">
-              <h4 className="text-sm font-medium">Marketingowe</h4>
+              <h4 id="marketing-cookies-label" className="text-sm font-medium">
+                Marketingowe
+              </h4>
               <p className="text-xs text-muted-foreground">
                 Personalizacja ofert i reklamy (Meta Pixel).
               </p>
             </div>
             <Switch
               id="marketing-cookies"
+              aria-labelledby="marketing-cookies-label"
               checked={marketingEnabled}
               onCheckedChange={onMarketingChange}
             />

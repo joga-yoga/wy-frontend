@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
@@ -75,7 +75,7 @@ export function CookieConsentManager() {
   };
 
   const consentButtonClass =
-    "h-auto min-h-11 w-full whitespace-normal rounded-xl text-base font-semibold focus-visible:border-transparent focus-visible:ring-0 focus-visible:shadow-[inset_0_0_0_2px_#E5E7EB,0_0_0_2px_#2F3136]";
+    "h-auto min-h-11 w-full min-w-0 whitespace-normal rounded-xl px-1.5 text-base font-semibold focus-visible:border-transparent focus-visible:ring-0 focus-visible:shadow-[inset_0_0_0_2px_#E5E7EB,0_0_0_2px_#2F3136]";
 
   const handleSettingsOpenChange = (open: boolean) => {
     setIsSettingsOpen(open);
@@ -92,31 +92,27 @@ export function CookieConsentManager() {
   return (
     <>
       {isBannerOpen ? (
-        <div data-toast-anchor="" className="fixed inset-x-0 bottom-3 z-50 px-3 sm:px-4">
-          <div className="mx-auto max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain wrap-anywhere rounded-2xl border border-gray-200 bg-gray-50 px-5 py-5 shadow-2xl sm:px-6 sm:py-6">
-            <h2 className="text-2xl leading-tight font-semibold text-gray-900">
-              Twoje dane, Twoja przestrzeń
-            </h2>
-
-            <p className="mt-3 text-reading text-gray-800">
-              Używamy plików cookie i podobnych technologii, aby analizować ruch na stronie oraz
-              dopasowywać treści i reklamy do Twoich zainteresowań. Dzięki temu możemy stale
-              ulepszać naszą platformę i ułatwiać Ci planowanie kolejnych warsztatów i retreatów.
-            </p>
-
-            <p className="mt-3 text-reading text-gray-800">
-              Klikając „Zaakceptuj wszystko”, wyrażasz zgodę na{" "}
-              <Link href="/policy" prefetch={false} className="font-semibold underline">
-                Politykę plików cookie joga.yoga
+        <div
+          data-toast-anchor=""
+          className="pointer-events-none fixed inset-x-0 bottom-3 z-50 px-3 sm:px-4"
+        >
+          <div className="pointer-events-auto mx-auto max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain wrap-anywhere rounded-2xl border border-gray-200 bg-gray-50 p-3 shadow-2xl sm:p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <h2 className="text-item-title font-semibold text-gray-900">Pliki cookie</h2>
+              <Link href="/policy" prefetch={false} className="text-sm font-medium underline">
+                Polityka prywatności
               </Link>
-              . Swoje preferencje możesz zmienić w dowolnym momencie.
+            </div>
+
+            <p className="mt-1 text-reading text-gray-800">
+              Pliki cookie i podobne technologie służą do obsługi strony, analizy ruchu oraz
+              dopasowania treści i reklam. Ustawienia zmienisz w każdej chwili.
             </p>
 
-            <div className="mt-6 flex flex-col gap-3">
+            <div className="mt-3 grid grid-cols-[auto_auto] gap-2">
               <Button
                 variant="default"
                 className={consentButtonClass}
-                autoFocus
                 onClick={() => saveConsent({ analytics: true, marketing: true })}
               >
                 Zaakceptuj wszystko
@@ -131,7 +127,7 @@ export function CookieConsentManager() {
               </Button>
             </div>
 
-            <div className="mt-5 text-center">
+            <div className="mt-2 text-center">
               <button
                 type="button"
                 className="text-base font-semibold text-gray-900 underline decoration-1 underline-offset-2 hover:text-gray-700"

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import CustomLangIcon from "@/components/icons/CustomLangIcon";
 import CustomOnlineIcon from "@/components/icons/CustomOnlineIcon";
 import CustomSkillLevelIcon from "@/components/icons/CustomSkillLevelIcon";
+import { withoutFinalPeriod } from "@/lib/offerText";
 
 import type { EventDetail } from "../types";
 import { EventSidebarLocation } from "./EventSidebarLocation";
@@ -172,7 +173,9 @@ export function OfferSummary({ event, project, header, children }: OfferSummaryP
         )}
         <OfferAvailability event={event} project={project === "courses" ? undefined : project} />
       </div>
-      {course && <OfferHighlights title="Czego się nauczysz" items={event.goals} />}
+      {course && (
+        <OfferHighlights title="Czego się nauczysz" items={event.goals?.map(withoutFinalPeriod)} />
+      )}
       {project === "workshops" && <OfferHighlights title="Cele i intencje" items={event.goals} />}
       <OfferHighlights title="Najważniejsze atrakcje" items={event.main_attractions} />
     </section>

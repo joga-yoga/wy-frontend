@@ -2,6 +2,7 @@ import React from "react";
 
 import { HashedAvatar } from "@/components/common/HashedAvatar";
 import { DetailPageLink } from "@/components/navigation/DetailPageLink";
+import { withoutFinalPeriod } from "@/lib/offerText";
 
 import { EventDetail } from "../types";
 
@@ -33,6 +34,7 @@ export const InstructorSection: React.FC<InstructorSectionProps> = ({
     <div className="flex flex-col gap-4">
       <h2 className="text-section-title text-offer-ink">{title}</h2>
       {event.instructors.map((instructor) => {
+        const bio = instructor.short_bio ?? instructor.description;
         const card = (
           <div
             key={instructor.id}
@@ -47,9 +49,9 @@ export const InstructorSection: React.FC<InstructorSectionProps> = ({
               className="mb-3"
             />
             <h3 className="text-balance text-item-title text-offer-ink">{instructor.name}</h3>
-            {(instructor.short_bio ?? instructor.description) && (
+            {bio && (
               <p className="w-full text-reading text-offer-ink md:text-offer-body text-left whitespace-pre-line mt-2">
-                {instructor.short_bio ?? instructor.description}
+                {withoutFinalPeriod(bio)}
               </p>
             )}
             {instructor.slug && (

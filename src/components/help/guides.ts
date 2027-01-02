@@ -71,6 +71,12 @@ export const guides = {
         link: contact,
       },
       {
+        question: "Jak poprosić o usunięcie zdjęcia?",
+        answer:
+          "Prześlij nam link do profilu studia. Wskaż zdjęcie i krótko wyjaśnij, dlaczego chcesz je usunąć.",
+        link: contact,
+      },
+      {
         question: "Czy muszę od razu dodać cały grafik?",
         answer:
           "Możesz zacząć od jednych zajęć. Wybierz termin, osobę prowadzącą i liczbę miejsc. W przykładzie zobaczysz, jak wygląda zapis z perspektywy uczestnika.",
