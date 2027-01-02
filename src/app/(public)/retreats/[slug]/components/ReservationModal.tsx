@@ -41,7 +41,7 @@ export function ReservationModal({ event, isOpen, onOpenChange, project }: Reser
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
   const draftKey = "event-question:" + event.id;
-  const available = event.can_contact_organizer !== false && event.is_public;
+  const available = !event.is_sold_out && event.can_contact_organizer !== false && event.is_public;
 
   // Restore only the draft submitted for login in this tab, never send on return.
   useEffect(() => {

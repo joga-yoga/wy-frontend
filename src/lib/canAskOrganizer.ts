@@ -5,6 +5,7 @@ import type { EventDetail } from "@/app/(public)/retreats/[slug]/types";
 export function canAskOrganizer(event: EventDetail) {
   return (
     event.is_public === true &&
+    !event.is_sold_out &&
     event.can_inquire === true &&
     event.can_contact_organizer === true &&
     event.inquiry_unavailable_reason == null &&

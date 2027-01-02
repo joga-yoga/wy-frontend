@@ -19,7 +19,8 @@ export function OfferAvailability({
 }) {
   const { phase } = event;
   const organizers = publicOrganizers(event);
-  const catalogue = phase === "completed" && project ? catalogues[project] : null;
+  const soldOut = event.is_sold_out && phase !== "completed" && phase !== "cancelled";
+  const catalogue = (phase === "completed" || soldOut) && project ? catalogues[project] : null;
   const status =
     phase === "completed"
       ? "Wydarzenie zakończone"
@@ -28,8 +29,9 @@ export function OfferAvailability({
         : phase === "ongoing"
           ? "W trakcie"
           : null;
-  const unavailable = !canAskOrganizer(event) && phase !== "completed" && phase !== "cancelled";
-  if (!organizers.length && !status && !unavailable) return null;
+  const unavailable =
+    !soldOut && !canAskOrganizer(event) && phase !== "completed" && phase !== "cancelled";
+  if (!organizers.length && !status && !unavailable && !catalogue) return null;
 
   return (
     <section

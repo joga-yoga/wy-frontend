@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import useIsMobile from "@/hooks/useIsMobile";
 import { formatDateRange, formatDateTimeParts } from "@/lib/formatDateRange";
@@ -60,6 +61,11 @@ export function ReservationBox({
   onReserveClick,
 }: ReservationBoxProps) {
   const isMobile = useIsMobile(1024);
+  const soldOut =
+    project === "retreats" &&
+    event.is_sold_out &&
+    event.phase !== "completed" &&
+    event.phase !== "cancelled";
   const multiple = (sessions?.length ?? 0) > 1;
   const dates = formatDateRange(event.start_date, event.end_date, "long");
   const slots = sessions?.map((session) => ({
@@ -74,9 +80,21 @@ export function ReservationBox({
           multiple ? "flex-col" : "flex-wrap justify-between items-center",
         )}
       >
-        <div className="min-w-0 text-balance text-offer-ink">
+        <div className={cn("min-w-0 text-balance text-offer-ink", soldOut && "w-full")}>
           {project !== "workshops" ? (
-            <p className={dateStyle}>{dates.replace(/(– \d+) /, "$1\u00a0")}</p>
+            <p
+              className={cn(
+                dateStyle,
+                soldOut && "flex items-center justify-between gap-2 max-[360px]:text-base",
+              )}
+            >
+              {dates.replace(/(– \d+) /, "$1\u00a0")}
+              {soldOut && (
+                <Badge className="rounded-full bg-gray-100 px-2.5 py-1 text-sm font-medium text-red-700 max-[360px]:px-2">
+                  Brak miejsc
+                </Badge>
+              )}
+            </p>
           ) : slots?.length ? (
             <ul aria-label="Terminy wydarzenia">
               {slots.map(({ id, parts, status }, index) => {
